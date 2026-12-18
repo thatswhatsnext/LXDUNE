@@ -16,8 +16,8 @@
 //   config/science-teaching-studio/<UNIT>-<TRIMESTER>.json   DRAFT overlay: studio framing and fictional cases
 // State is private browser-local storage only: no network writes, analytics, identity or Moodle completion.
 
-import { artwork, CSS_TEXT, studioIcon } from './science-teaching-atelier.js';
-import { buildJourney, safeUrl } from './learning-journey.js';
+import { artwork, CSS_TEXT, studioIcon } from './science-teaching-atelier.js?v=weekly-1';
+import { buildJourney, safeUrl } from './learning-journey.js?v=weekly-1';
 
 const BASE = new URL('..', import.meta.url).href;
 const DAY = 86400000;
@@ -230,7 +230,7 @@ export async function renderScienceTeachingStudio({
   mount.innerHTML = '<p>Loading Science Teaching Studio…</p>';
   let overlay, jCfg, unitCfg, unitMap;
   try {
-    overlay = await fetchJson(`config/science-teaching-studio/${forUnit}-${trimester}.json`);
+    overlay = await fetchJson(`config/science-teaching-studio/${forUnit}-${trimester}.json?v=weekly-1`);
     [jCfg, unitCfg, unitMap] = await Promise.all([
       fetchJson(overlay.journeyConfig), fetchJson(`config/units/${forUnit}.json`),
       fetchJson(`${forUnit.toLowerCase()}-unit-map.json`).catch(() => null),
@@ -393,12 +393,70 @@ function createStudio(mount, { overlay, jCfg, unitCfg, unitMap }, { initialWeek,
 
   const chooser = () => `<section class="sts-choose" aria-labelledby="${id('h-choose')}"><h4 class="sts-h4" id="${id('h-choose')}">Choose a studio</h4><ol>${studios.map(s => `<li>${btn('week', `<span class="sts-choose-n">${pad2(s.week)}</span> ${esc(s.studioTitle)}`, `id="${id(`choose-${s.week}`)}" data-week="${s.week}"`, 'sts-link')}</li>`).join('')}</ol></section>`;
 
+  // Use the validated journey for destinations, timing and assessment details.
+  // Short descriptions are editorial and never supply a URL or a due date.
+  function resourceRow(title, icon, points, item, compact = false) {
+    const heading = `<span>${esc(title)}</span>${studioIcon(icon)}`;
+    const source = item?.label && item.label !== title ? item.label : '';
+    const row = item?.url
+      ? `<a class="resource-heading" href="${esc(item.url)}" target="_blank" rel="noopener"
+          ${source ? `title="${esc(source)}"` : ''}>${heading}${source ? `<span class="sts-sr"> — ${esc(source)}</span>` : ''}${newTab}</a>`
+      : `<div class="resource-heading">${heading}</div>`;
+    const lines = [item?.note, ...(points ?? [])].filter(Boolean);
+    return `<li class="resource-part${compact ? ' resource-extra' : ''}">${row}
+      ${lines.length ? `<ul>${lines.map(line => `<li>${esc(line)}</li>`).join('')}</ul>` : ''}</li>`;
+  }
+
+  function weeklyResources(w, studio, stage) {
+    const notes = studio.resourceNotes ?? {};
+    const activities = w.stages[stage];
+    const rows = [];
+    for (const it of activities) {
+      if (it.kind === 'suggested' || (stage === 'apply' && it.kind === 'scheduled')) continue;
+      switch (it.field ?? it.type) {
+        case 'materials':
+          rows.push(resourceRow('Readings', 'Book', notes.readings, it));
+          break;
+        case 'lecture':
+          rows.push(resourceRow('Learning path', 'Learning pathway', notes.path, it));
+          break;
+        case 'slides':
+          rows.push(resourceRow('Lecture', 'Slides', notes.lecture, it));
+          break;
+        case 'forum':
+          rows.push(resourceRow('Forum', 'Forum', notes.forum, it));
+          break;
+        case 'liveHub':
+          rows.push(resourceRow('Live Hub', 'Live Hub', [], it));
+          break;
+        case 'Zoom':
+          rows.push(resourceRow('Zoom Link', 'Zoom', [it.sessionTime, it.focus], it));
+          break;
+        case 'Assessment Portal':
+          rows.push(resourceRow('Assessment Portal', 'Assessment Portal', [
+            it.label, `Due ${dayMonth(w.next.dueMs)} ${w.next.due.slice(0,4)} · ${w.next.weight}%`
+          ], it));
+          break;
+        default:
+          rows.push(resourceRow(it.label, resourceType(it, stage), [], it, stage !== 'connect'));
+      }
+    }
+    if (stage === 'apply') {
+      const schedule = activities.filter(it => it.kind === 'scheduled').map(it => it.label);
+      if (schedule.length) rows.push(resourceRow('Study schedule', 'Calendar', schedule));
+      rows.push(resourceRow('Suggested application', 'Apply', [
+        studio.suggestedApplication, 'Optional. Moodle does not record this as a task.'
+      ]));
+    }
+    return `<ul class="weekly-resources">${rows.join('')}</ul>`;
+  }
+
   function learnHtml() {
     if (ui.week == null) return orientationHtml()+chooser();
     const w=weekById.get(ui.week), s=studioByWeek.get(ui.week), c=s.case, doc=c.artefact.document;
     const phrases=['responsible for','science teaching','develop and transform','more than a','recognise learning','trustworthy evidence','demonstrate','communicate quality'];
     const question=accent(s.guidingQuestion,phrases[w.week-1],true);
-    const reading=w.stages.explore.find(it=>it.url && /readings/i.test(it.label));
+    const reading=w.stages.explore.find(it=>it.url && it.field==='materials');
     const rows=[['Explore','Research and evidence'],['Discuss','Perspectives and critique'],['Connect','Professional dialogue'],['Apply','Design and reflection']];
     const further=w.stages.further, fk='further-'+w.week, ck='case-'+c.id;
     const sample = w.week===4 ? ['Introduce definitions','Potato tissue investigation','Membrane processes','Review questions'] : doc.rows.slice(0,2).map(r=>r.slice(0,2).join(' · '));
@@ -411,9 +469,8 @@ function createStudio(mount, { overlay, jCfg, unitCfg, unitMap }, { initialWeek,
       ${rows.map(([title,sub],i)=>{
         const key=title.toLowerCase();
         return `<section class="stage-row"><span class="stage-number">${pad2(i+1)}</span><div class="stage-name"><h3 id="${id('st-'+key)}" tabindex="-1">${title}${studioIcon(title)}</h3><p class="small">${sub}</p></div>
-        <div class="stage-content">${list(w.stages[key].filter(x=>x.kind!=='suggested'), key)}
-        ${i===0&&further.length?`<div class="further">${disclosureBtn(fk,`Further resources (${further.length})`)}${disclosurePanel(fk,list(further))}</div>`:''}
-        ${i===3?`<p class="application"><strong>Suggested application</strong><br>${esc(s.suggestedApplication)} Optional. Moodle does not record this as a task.</p>`:''}</div></section>`;
+        <div class="stage-content">${weeklyResources(w, s, key)}
+        ${key==='explore' && further.length ? `<div class="further">${disclosureBtn(fk,`Further resources (${further.length})`)}${disclosurePanel(fk,weeklyResources(w, s, 'further'))}</div>` : ''}</div></section>`;
       }).join('')}</section>
       <aside class="case-column"><section class="casefolio"><p class="case-origin">From the science department</p>
       <div class="folder"><figure class="working-paper"><div class="paper-header"><p class="small">Fictional department document</p><p class="paper-title">${w.week===4?'Membrane transport':esc(c.artefact.title)}</p>${illustration('strip',w.week)}</div>
