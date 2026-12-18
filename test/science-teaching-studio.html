@@ -6,7 +6,7 @@
 <title>Science Teaching Studio prototype — EDSE358</title>
 <style>
   body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: #e4e7de; color: #222; }
-  .bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 10px 16px; background: #192f29; color: #fff; font-size: .9rem; }
+  .bar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 10px 16px; background: #192f29; color: #fff; font-size: .9rem; }
   .bar label { display: flex; gap: 6px; align-items: center; }
   .bar select, .bar input, .bar button { font: inherit; }
   .frame { margin: 24px auto; padding: 0; }
@@ -14,67 +14,176 @@
   .frame[data-w="desktop"] { max-width: 1240px; }
   .frame[data-w="tablet"] { max-width: 600px; }
   .frame[data-w="mobile"] { max-width: 320px; }
+  .bar [hidden] { display:none; }
+  .bar a { color:#def580; }
+  .bar select { max-width:100%; }
+  .bar label { flex-wrap:wrap; }
+  .bar button, .bar select, .bar input[type=date] { min-height:32px; padding:4px 7px; background:#fcfbf4; border:1px solid #bccbbf; border-radius:4px; color:#192f29; }
+  .bar button { cursor:pointer; color:#e1f683; border-color:#96aa96; background:transparent; }
+  .bar button:hover { background:#314a40; }
+  .bar :focus-visible { outline:2px solid #def580; outline-offset:2px; }
+  .bar #generator { font-weight:600; text-underline-offset:3px; }
+  .bar label { min-width:0; }
+  .bar strong { margin-right:4px; }
+  .frame.sandpit { background:#fff; }
+  /* Local stress test, based on the SANDPIT screenshot. These rules belong
+     to the surrounding page and deliberately conflict with the Studio. */
+  .sandpit .no-overflow { max-height:1200px; overflow:auto; letter-spacing:.04em; font:16px/1.7 Arial,sans-serif; }
+  .sandpit .no-overflow .content { padding-top:0 !important; }
+  .sandpit .no-overflow :is(h1,h2,h3,h4,a,a:visited) { color:#312b2b !important; }
+  .sandpit .no-overflow :is(p,ul,ol) { margin-bottom:1rem !important; }
+  .sandpit .no-overflow :is(button,input,textarea,select) { font-family:Arial,sans-serif !important; border-radius:8px !important; }
+  .sandpit .no-overflow table { width:100%; margin-bottom:1rem; }
+  #measure { font-variant-numeric:tabular-nums; color:#def580; }
+  .shell-info { background:#e6ddef; padding:10px 16px; font-size:.9rem; line-height:1.5; }
 </style>
 </head>
 <body>
 <div class="bar">
-  <strong>Science Teaching Studio · Contemporary Atelier · Moodle preview</strong>
+  <strong id="title">Science Teaching Studio · Contemporary Atelier · Moodle preview</strong>
+  <label hidden id="shell-label">Shell
+    <select id="shell">
+      <option value="full">Full Studio</option>
+      <option value="weekly">Weekly Studio</option>
+    </select>
+  </label>
+  <label>Theme
+    <select id="theme">
+      <option value="sandpit">SANDPIT simulation</option>
+      <option value="plain">Plain page</option>
+    </select>
+  </label>
+  <label>Composition
+    <select id="layout">
+      <option value="classic">Original · 770 px</option>
+      <option value="wide">Responsive · up to 1080 px</option>
+    </select>
+  </label>
   <label>Content width
     <select id="width">
       <option value="moodle">Moodle content (770px)</option>
-      <option value="desktop">Wide (~1200px)</option>
+      <option value="desktop">Available width (up to 1240px)</option>
       <option value="tablet">Tablet (600px)</option>
       <option value="mobile">Narrow (320px)</option>
     </select>
   </label>
-  <label>Entry
+  <label id="fit-label" hidden><input id="fit" type="checkbox"> Fit desktop preview</label>
+  <output id="measure" aria-live="polite"></output>
+  <label id="entry"><span id="week-label">Entry</span>
     <select id="week">
       <option value="">Historical default (Week 4)</option>
       <option value="1">Week 1</option><option value="2">Week 2</option><option value="3">Week 3</option><option value="4">Week 4</option><option value="5">Week 5</option><option value="6">Week 6</option><option value="7">Week 7</option><option value="8">Week 8</option>
       <option value="calendar">Calendar mode</option>
     </select>
   </label>
-  <label>Calendar date <input id="date" type="date"></label>
+  <label id="calendar"><span id="date-label">Calendar date</span> <input id="date" type="date"></label>
+  <button type="button" id="simulate" hidden>Try 15 July 2026</button>
+  <a id="generator" hidden>View snippet ↗</a>
   <label><input id="nostore" type="checkbox"> Simulate blocked storage</label>
 </div>
+<div id="info" class="shell-info" hidden></div>
 <main class="frame" id="frame" data-w="moodle">
-  <div id="lxdune-science-studio"></div>
+  <div class="no-overflow"><div id="lxdune-science-studio"></div></div>
 </main>
 <script type="module">
-  import { renderScienceTeachingStudio } from '../moodle-blocks/science-teaching-studio.js?v=workspaces-1';
+  import { studioOptions, studioModule } from '../generate/studio-shell.js?v=atelier-wide-1';
+  const { renderScienceTeachingStudio } = await import('../' + studioModule);
   const q = new URLSearchParams(location.search);
   const $ = id => document.getElementById(id);
-  $('width').value = q.get('w') ?? 'moodle';
+  $('layout').value = q.get('layout') === 'classic' ? 'classic' : 'wide';
+  $('width').value = q.get('w') ?? ($('layout').value === 'wide' ? 'desktop' : 'moodle');
+  $('fit').checked = q.has('fit');
   $('week').value = q.get('week') ?? '';
   $('date').value = q.get('date') ?? '';
   $('nostore').checked = q.has('nostore');
-  $('frame').dataset.w = $('width').value;
-  $('width').onchange = () => { $('frame').dataset.w = $('width').value; };
+  const shell = ['full', 'weekly'].includes(q.get('shell')) ? q.get('shell') : null;
+  const weekly = shell === 'weekly';
+  $('theme').value = q.get('theme') === 'sandpit' || (shell && !q.has('theme')) ? 'sandpit' : 'plain';
+  const setTheme = () => $('frame').classList.toggle('sandpit', $('theme').value === 'sandpit');
+  setTheme();
+  $('theme').onchange = setTheme;
+  const mount = $('lxdune-science-studio');
+  let options = { forUnit: 'EDSE358', initialWeek: q.get('week') || undefined };
+  if (shell) {
+    $('title').textContent = 'Moodle preview · EDSE358';
+    $('shell-label').hidden = false;
+    $('shell').value = shell;
+    $('entry').hidden = !weekly;
+    $('week-label').textContent = 'Opening week';
+    $('week').querySelectorAll('option[value=""],option[value="calendar"]').forEach(o => o.remove());
+    $('week').value = /^[1-8]$/.test(q.get('week')) ? q.get('week') : '1';
+    $('calendar').hidden = weekly;
+    $('date-label').textContent = 'Simulate date';
+    $('simulate').hidden = weekly;
+    $('simulate').textContent = $('date').value ? 'Use today' : 'Try 15 July 2026';
+    $('simulate').onclick = () => { $('date').value = $('date').value ? '' : '2026-07-15'; reload(); };
+    options = studioOptions(weekly ? Number($('week').value) : 'calendar');
+    mount.id = options.containerId;
+    $('info').hidden = false;
+    $('info').textContent = (weekly
+      ? `Opens on Week ${options.initialWeek} on every visit. You can still explore the other weeks.`
+      : ($('date').value ? 'Simulated date. ' : 'Today in Sydney. ') + 'The teaching calendar selects the opening view.') +
+      ' Preview notes and plans stay separate from the live Studio.';
+    $('generator').hidden = false;
+    $('generator').href = '../generate/?studio=' + (weekly ? options.initialWeek : 'full');
+  }
+  const frame = $('frame');
+  function sizePreview() {
+    frame.dataset.w = $('width').value;
+    const desktop = frame.dataset.w === 'desktop';
+    $('fit-label').hidden = !desktop;
+    const fit = desktop && $('fit').checked && document.documentElement.clientWidth < 1080;
+    frame.style.width = fit ? '1080px' : '';
+    frame.style.zoom = fit ? document.documentElement.clientWidth / 1080 : '';
+    const studio = mount.shadowRoot?.querySelector('.studio');
+    $('measure').textContent = studio ? `${studio.offsetWidth} px${fit ? ' · scaled' : ''}` : '';
+  }
+  sizePreview();
+  $('width').onchange = $('fit').onchange = sizePreview;
+  window.addEventListener('resize', sizePreview);
   const reload = () => {
-    const p = new URLSearchParams({ w: $('width').value });
-    if ($('week').value) p.set('week', $('week').value);
+    const p = new URLSearchParams({ w: $('width').value, theme: $('theme').value });
+    p.set('layout', $('layout').value);
+    if ($('fit').checked) p.set('fit', '');
+    if (shell) p.set('shell', $('shell').value);
+    if ((!shell || $('shell').value === 'weekly') && $('week').value) p.set('week', $('week').value);
     if ($('date').value) p.set('date', $('date').value);
     if ($('nostore').checked) p.set('nostore', '');
     if (q.get('workspace')) p.set('workspace', q.get('workspace'));
     if (q.get('store')) p.set('store', q.get('store'));
     location.search = p;
   };
-  for (const k of ['week', 'date', 'nostore']) $(k).onchange = reload;
+  for (const k of ['shell', 'week', 'date', 'nostore']) $(k).onchange = reload;
   if (q.has('nostore')) {
     // Test only: make localStorage throw, as in a locked-down or private browser.
     Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('blocked', 'SecurityError'); } });
   }
   // ?store=<name> uses a disposable storage key, so testing never touches saved reflections.
-  await renderScienceTeachingStudio({ forUnit: 'EDSE358', initialWeek: q.get('week') || undefined, forDate: q.get('date') || undefined,
-    storage: q.get('store') ? `lxdune:sts-test:${q.get('store')}` : undefined });
+  const store = q.get('store') || (shell ? 'studio-shells' : '');
+  await renderScienceTeachingStudio({
+    ...options, forDate: weekly ? undefined : $('date').value || undefined,
+    storage: store ? `lxdune:sts-test:${store}` : undefined,
+  });
   // Direct review links use the same workspace controls as the student view.
   const workspace = q.get('workspace');
-  const tab = [...document.querySelectorAll('.workspace-bar button')].find(button =>
+  const root = mount.shadowRoot;
+  // The shared Studio is responsive. Constrain only the original comparison.
+  const setLayout = () => {
+    mount.style.maxWidth = $('layout').value === 'classic' ? '770px' : '';
+    mount.style.marginInline = 'auto';
+    sizePreview();
+  };
+  $('layout').onchange = () => {
+    if ($('layout').value === 'wide' && $('width').value === 'moodle') $('width').value = 'desktop';
+    setLayout();
+  };
+  setLayout();
+  const tab = [...root.querySelectorAll('.workspace-bar button')].find(button =>
     button.dataset.ws === workspace || (workspace === 'notebook' && button.dataset.act === 'notebook'));
   if (tab) {
     tab.click();
     if (workspace === 'reason' && q.get('stage') === 'investigate') {
-      document.querySelector('[data-stage="investigate"]')?.click();
+      root.querySelector('[data-stage="investigate"]')?.click();
     }
     window.scrollTo(0, 0);
   }

@@ -16,7 +16,7 @@
 //   config/science-teaching-studio/<UNIT>-<TRIMESTER>.json   DRAFT overlay: studio framing and fictional cases
 // State is private browser-local storage only: no network writes, analytics, identity or Moodle completion.
 
-import { artwork, CSS_TEXT, studioIcon } from './science-teaching-atelier.js?v=workspaces-1';
+import { artwork, CSS_TEXT, studioIcon } from './science-teaching-atelier.js?v=atelier-wide-1';
 import { buildJourney, safeUrl } from './learning-journey.js?v=weekly-1';
 
 const BASE = new URL('..', import.meta.url).href;
@@ -191,11 +191,22 @@ export function toMarkdown(state, studios, meta, exportedIso) {
 }
 
 // ── data loading ────────────────────────────────────────────────────────────────
-async function fetchJson(path) {
-  const res = await fetch(new URL(path, BASE));
-  if (!res.ok) throw new Error(`${res.status} ${path}`);
-  return res.json();
+// Concurrent weekly shells use the same JSON. Share in-flight requests only.
+const pendingData = new Map();
+function fetchJson(path) {
+  if (!pendingData.has(path)) {
+    const request = fetch(new URL(path, BASE)).then(res => {
+      if (!res.ok) throw new Error(`${res.status} ${path}`);
+      return res.json();
+    }).finally(() => pendingData.delete(path));
+    pendingData.set(path, request);
+  }
+  return pendingData.get(path);
 }
+
+// Multiple Moodle sections can be mounted on the same page. Keep their plan
+// and notebook in sync so saving one week cannot overwrite a different week.
+const pageStates = new Map();
 
 function makeStore(key) {
   let s = null;
@@ -206,6 +217,7 @@ function makeStore(key) {
     s.removeItem(`${key}:probe`);
   } catch { ok = false; }
   return {
+    key,
     get ok() { return ok; },
     load() {
       if (!ok) return null;
@@ -225,8 +237,12 @@ function makeStore(key) {
 export async function renderScienceTeachingStudio({
   forUnit = 'EDSE358', trimester = 'T2-2026', initialWeek, forDate, containerId = 'lxdune-science-studio', storage,
 } = {}) {
-  const mount = document.getElementById(containerId);
-  if (!mount) { console.warn(`[science-teaching-studio] No element with id="${containerId}"`); return; }
+  const host = document.getElementById(containerId);
+  if (!host) { console.warn(`[science-teaching-studio] No element with id="${containerId}"`); return; }
+  // Keep Moodle selectors (including !important link and heading rules) outside
+  // the Studio. One open root per embed preserves native page scrolling.
+  const mount = host.shadowRoot ?? host.attachShadow({ mode: 'open' });
+  host.replaceChildren();
   mount.innerHTML = '<p>Loading Science Teaching Studio…</p>';
   let overlay, jCfg, unitCfg, unitMap;
   try {
@@ -240,7 +256,7 @@ export async function renderScienceTeachingStudio({
     mount.innerHTML = '<p role="alert">The Science Teaching Studio prototype could not load. Unit resources remain available on the Moodle site.</p>';
     return;
   }
-  injectStyles();
+  expandStudioWrapper(host);
   createStudio(mount, { overlay, jCfg, unitCfg, unitMap }, {
     initialWeek, forDate, prefix: containerId,
     store: makeStore(storage ?? `lxdune:science-teaching-studio:${forUnit}:${trimester}:v1`),
@@ -257,14 +273,15 @@ function createStudio(mount, { overlay, jCfg, unitCfg, unitMap }, { initialWeek,
   const ms = d.milestones;
   const id = s => `${prefix}-${s}`;
   const meta = { product: overlay.product, unit: overlay.unit, trimesterLabel: overlay.trimesterLabel };
-  const today = calendarEntry(sydneyToday(), d.weeks, d.pe, d.ap);
+  const today = calendarEntry(forDate ?? sydneyToday(), d.weeks, d.pe, d.ap);
   const todayWeek = today.period ? null : today.week;
 
-  let state = validateState(store.load(), episodeIds, weekIds);
+  if (!pageStates.has(store.key)) pageStates.set(store.key, validateState(store.load(), episodeIds, weekIds));
+  const state = pageStates.get(store.key);
   const resumeFrom = state.lastWeek ? { week: state.lastWeek, workspace: state.lastWorkspace ?? 'learn' } : null;
 
   const defaultEntry = () => {
-    if (initialWeek === 'calendar') return calendarEntry(forDate ?? sydneyToday(), d.weeks, d.pe, d.ap);
+    if (initialWeek === 'calendar') return today;
     const w = Number(initialWeek ?? overlay.historicalWeek);
     return { week: weekIds.includes(w) ? w : weekIds[0], period: null };
   };
@@ -280,8 +297,11 @@ function createStudio(mount, { overlay, jCfg, unitCfg, unitMap }, { initialWeek,
   mount.innerHTML = `<div class="sts" id="${id('root')}">
     <div class="sts-sr" aria-live="polite" id="${id('live')}"></div>
     <div id="${id('app')}"></div></div>`;
-  const app = mount.querySelector(`#${CSS.escape(id('app'))}`);
-  const live = mount.querySelector(`#${CSS.escape(id('live'))}`);
+  const styles = document.createElement('style');
+  styles.textContent = CSS_TEXT;
+  mount.prepend(styles);
+  const app = mount.getElementById(id('app'));
+  const live = mount.getElementById(id('live'));
   const announce = msg => { live.textContent = ''; setTimeout(() => { live.textContent = msg; }, 50); };
 
   const illustration = (kind,value,slot=kind) => artwork(kind,value,esc(id(slot)));
@@ -341,7 +361,7 @@ function createStudio(mount, { overlay, jCfg, unitCfg, unitMap }, { initialWeek,
     const step = (dir,name,off) => textButton('step',dir<0?'‹':'›',`id="${id(name)}" data-dir="${dir}" aria-label="${dir<0?'Previous':'Next'} week" ${off?'disabled':''}`);
     const resume = !ui.focus && ui.resumeShown && resumeFrom && (resumeFrom.week!==ui.week || resumeFrom.workspace!==ui.workspace);
     const rail = d.weeks.map(x=>`<li ${x===w?'aria-current="step"':''}>${textButton('week',x.week,`id="${id('wk-'+x.week)}" data-week="${x.week}" aria-pressed="${x===w}" aria-label="${esc(studioName(x.week))}"`)}</li>`).join('');
-    const summary = w ? `${step(-1,'prev',idx<=0)}<b>Week ${w.week}</b> · ${weekRange(w.startMs)}${todayWeek===w.week?' · This week':''}${step(1,'next',idx===weekIds.length-1)}` : esc(ui.period==='pe'?d.pe.label:d.ap.label);
+    const summary = w ? `${step(-1,'prev',idx<=0)}<b>Week ${w.week}</b> · ${weekRange(w.startMs)}${todayWeek===w.week?' · This week':''}${step(1,'next',idx===weekIds.length-1)}` : esc(ui.period==='ended'?'After teaching weeks':ui.period==='pe'?d.pe.label:d.ap.label);
     const due = wk => ms.filter(m=>m.week===wk || (wk==='9–13' && m.week>=9 && m.week<=13)).map(m=>`<small>${esc(m.label)} · ${dayMonth(m.dueMs)} / ${m.weight}%</small>`).join('');
     const journey = overlay.phases.map(p=>`<section><h3>${esc(p.id)} · ${esc(p.label)}</h3>
       ${p.weeks.length ? p.weeks.map(n=>{
@@ -695,12 +715,12 @@ function createStudio(mount, { overlay, jCfg, unitCfg, unitMap }, { initialWeek,
 
   // ── render / events ──
   function render(focusId, { record = true } = {}) {
-    const active = app.contains(document.activeElement) ? document.activeElement.id : null;
+    const active = mount.activeElement?.id;
     const view = ui.notebook ? notebookHtml() : { learn: learnHtml, reason: reasonHtml, assess: assessHtml, plan: planHtml }[ui.workspace]();
     const current = ui.notebook ? 'notebook' : ui.workspace;
     app.innerHTML = `<div class="studio learn-v02 ${current}-v01" ${ui.focus?'data-focus-mode':''}>
       ${shellHtml()}<main class="content" aria-label="${ui.notebook?'Notebook':wsLabel(current)}">${view}</main></div>`;
-    const target = (focusId ? document.getElementById(id(focusId)) : null) ?? (active ? document.getElementById(active) : null);
+    const target = (focusId ? mount.getElementById(id(focusId)) : null) ?? (active ? mount.getElementById(active) : null);
     target?.focus({ preventScroll: !focusId });
     if (record && ui.week != null) { state.lastWeek = ui.week; state.lastWorkspace = ui.workspace; save(); }
   }
@@ -750,7 +770,7 @@ function createStudio(mount, { overlay, jCfg, unitCfg, unitMap }, { initialWeek,
     let focusId;
     if (!['plan-go', 'jump', 'focus', 'toggle', 'reveal', 'doc', 'stage', 'proto'].includes(a)) ui.fromPlan = false;
     if (a === 'jump') {
-      const el = document.getElementById(id(b.dataset.target));
+      const el = mount.getElementById(id(b.dataset.target));
       el?.focus(); el?.scrollIntoView({block:'start'}); return;
     } else if (a === 'entry') {
       ui.entry=Number(b.dataset.week); announce(studioName(ui.entry));
@@ -790,7 +810,7 @@ function createStudio(mount, { overlay, jCfg, unitCfg, unitMap }, { initialWeek,
       delete state.episodes[b.dataset.ep]; save(); focusId = 'h-reason'; announce('Episode cleared');
     } else if (a === 'clear-all') {
       if (!window.confirm('Clear all Science Teaching Studio notes and your plan from this browser? This cannot be undone.')) return;
-      store.clear(); state = blankState(); ui = freshUi(); ui.resumeShown = false; announce('All Studio data cleared');
+      store.clear(); Object.assign(state, blankState()); ui = freshUi(); ui.resumeShown = false; announce('All Studio data cleared');
       render(ui.week ? 'h-learn' : 'h-orient', { record: false }); return;
     } else if (a === 'resume') { setWeek(resumeFrom.week); ui.workspace = resumeFrom.workspace; ui.resumeShown = false; focusId = `ws-${ui.workspace}`; }
     else if (a === 'resume-dismiss') { ui.resumeShown = false; focusId = `ws-${ui.workspace}`; }
@@ -853,11 +873,19 @@ function createStudio(mount, { overlay, jCfg, unitCfg, unitMap }, { initialWeek,
   render(undefined, { record: false });
 }
 
-// ── styles (scoped to .sts) ───────────────────────────────────────────────────
-function injectStyles() {
-  if (document.getElementById('lxdune-sts-css')) return;
-  const s = document.createElement('style');
-  s.id = 'lxdune-sts-css';
-  s.textContent = CSS_TEXT;
-  document.head.appendChild(s);
+// Only release a Moodle overflow wrapper dedicated to this embed. Leave
+// shared course content, the page scroller and collapsed sections alone.
+function expandStudioWrapper(host) {
+  const wrapper = host.closest('.no-overflow');
+  if (!wrapper || wrapper === host || wrapper.matches('[hidden], .collapse, .collapsing')) return;
+  for (let child = host; child !== wrapper; child = child.parentElement) {
+    for (const node of child.parentElement.childNodes) {
+      if (node === child || node.nodeType === Node.COMMENT_NODE) continue;
+      if (node.nodeType === Node.TEXT_NODE && !node.textContent.trim()) continue;
+      if (!node.matches?.('script, style, br')) return;
+    }
+  }
+  wrapper.style.setProperty('max-height', 'none', 'important');
+  wrapper.style.setProperty('height', 'auto', 'important');
+  wrapper.style.setProperty('overflow', 'visible', 'important');
 }
