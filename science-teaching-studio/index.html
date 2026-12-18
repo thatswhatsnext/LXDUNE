@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Science Teaching Studio · EDSE358 · Prototype</title>
+  <style>
+    body { margin: 0; background: #e4e7de; font-family: system-ui, sans-serif; }
+    #lxdune-science-studio { max-width: 770px; margin: 0 auto; }
+    @media (min-width: 818px) { body { padding-block: 24px; } }
+  </style>
+</head>
+<body>
+  <div id="lxdune-science-studio">
+    <noscript>Enable JavaScript to use the Science Teaching Studio prototype.</noscript>
+  </div>
+  <script type="module">
+    import { renderScienceTeachingStudio } from '../moodle-blocks/science-teaching-studio.js';
+    await renderScienceTeachingStudio({ forUnit: 'EDSE358' });
+  </script>
+</body>
+</html>
