@@ -25,6 +25,18 @@ for (const file of readdirSync(new URL('config/science-teaching-studio/', root))
   const ids = new Set();
   for (const s of o.studios) {
     for (const f of ['studioTitle', 'guidingQuestion', 'focus', 'takeaway', 'suggestedApplication']) check(s[f], `studio ${s.week} ${f} missing`);
+    for (const key of ['readings', 'path', 'lecture', 'forum']) {
+      const points = s.resourceNotes?.[key];
+      check(Array.isArray(points) && points.length === 2 && points.every(p => typeof p === 'string' && p.trim()),
+        `studio ${s.week} needs two short points for ${key}`);
+    }
+    const { explore, discuss, connect } = d.weeks.find(w => w.week === s.week).stages;
+    for (const field of ['materials', 'lecture', 'slides', 'forum', 'liveHub']) {
+      check([...explore, ...discuss, ...connect].filter(it => it.field === field).length === 1,
+        `studio ${s.week} needs one ${field} resource`);
+    }
+    const zoom = connect.find(it => it.type === 'Zoom');
+    check(zoom?.sessionTime && zoom.focus, `studio ${s.week} needs a Zoom time and focus`);
     const c = s.case;
     check(c && !ids.has(c.id), `studio ${s.week} case id missing or duplicated`); ids.add(c?.id);
     for (const f of ['discipline', 'title', 'scenario', 'initialQuestion', 'additionalEvidence', 'reconsiderQuestion']) check(c?.[f], `${c?.id} ${f} missing`);

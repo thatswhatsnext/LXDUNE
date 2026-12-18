@@ -94,7 +94,7 @@ export function buildJourney(unitCfg, jCfg) {
       const url = reason ? null : safeUrl(raw);
       if (raw && !url) issues.push(`Week ${j.week} links.${field}: ${reason ?? 'malformed URL'} — ${raw}`);
       const t = titles[field] ? splitTitle(titles[field]) : { type: null, label: fallback };
-      return { ...t, url, kind: 'existing', note: url ? null : raw ? 'Link to be confirmed' : 'Link not yet available' };
+      return { ...t, field, url, kind: 'existing', note: url ? null : raw ? 'Link to be confirmed' : 'Link not yet available' };
     };
     const linkItem = (label, raw, type) => {
       const url = safeUrl(raw);
@@ -116,10 +116,11 @@ export function buildJourney(unitCfg, jCfg) {
 
     const liveMs = startMs + liveOffset * DAY;
     const liveName = (w.live ?? '').replace(/^[^\p{L}\p{N}]+/u, '');
+    const sessionTime = `${longDate(liveMs)}, ${unitCfg.liveTime ?? ''}`.trim();
     const connect = [
       activity('liveHub', `Live Hub — Module ${j.module}`),
       {
-        label: `Live session · ${longDate(liveMs)}, ${unitCfg.liveTime ?? ''}`.trim(),
+        label: `Live session · ${sessionTime}`, sessionTime, focus: w.liveSessionFocus,
         type: 'Zoom', url: zoom, kind: 'scheduled', desc: [liveName, w.liveSessionFocus].filter(Boolean).join(' — '),
         note: zoom ? null : 'Link not yet available',
       },

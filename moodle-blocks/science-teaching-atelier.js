@@ -237,8 +237,6 @@ small, .small, .meta { color: var(--muted); font-size: 12px; line-height: 1.45; 
 .further { margin-top: 8px; font-size: 12px; }
 .further summary { color: var(--purple); padding: 5px 0; min-height: 28px; }
 .further ul { margin-top: 7px; }
-.application { margin-top: 12px; font-size: 12px; color: var(--muted); padding-left: 10px; border-left: 2px solid var(--rule); }
-.application strong { color: var(--ink); }
 .carry { margin-top: 23px; background: var(--canvas); border-left: 3px solid var(--rule); padding: 16px 17px; }
 .carry h2 { font-size: 19px; line-height: 1.25; }
 .carry p { margin-top: 5px; font-size: 13px; }
@@ -454,7 +452,6 @@ textarea { width: 100%; border: 1px solid var(--rule); background: var(--paper);
 .learn-v02 .links .description { font-size:13px; line-height:1.45; }
 .learn-v02 .further { margin-top:7px; font-size:13px; }
 .learn-v02 .further summary { font-weight:550; padding-block:5px; }
-.learn-v02 .application { font-size:13px; line-height:1.5; }
 .learn-v02 .carry { padding:13px 0 0; background:none; border:0; border-top:1px solid var(--line); }
 .learn-v02 .carry h2 { font-size:20px; }
 .learn-v02 .carry p { font-size:14px; }
@@ -1555,4 +1552,28 @@ textarea { width: 100%; border: 1px solid var(--rule); background: var(--paper);
   .studio .workspace-nav .sts-tab{flex-direction:column;justify-content:center;gap:3px;min-height:56px;flex:1;padding-inline:0}
   .studio .journal-toolbar>div{gap:2px 10px}
 }
+
+/* Learn resource index. The heading and its icon share a single link. */
+.studio .weekly-resources{padding:0;margin:0;list-style:none}
+.studio .resource-part{padding:12px 0 13px;border-bottom:1px solid var(--line)}
+.studio .resource-part:first-child{padding-top:0}
+.studio .resource-part:last-child{border-bottom:0;padding-bottom:0}
+.studio .resource-part .resource-heading{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--ink);
+  font:650 18px/1.35 var(--sans);letter-spacing:-.025em;text-decoration:none
+}
+.studio .resource-part a.resource-heading{color:var(--purple)}
+.studio .resource-heading .studio-icon{width:22px;height:22px;color:var(--ink-sage)}
+.studio a.resource-heading span:first-child{
+  text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:#b69ac8
+}
+.studio a.resource-heading:is(:focus-visible,:hover) span:first-child{text-decoration-color:currentColor}
+.studio a.resource-heading:is(:focus-visible,:hover) .studio-icon{color:var(--purple)}
+.studio .resource-part ul{margin:6px 0 0;padding:0 0 0 16px;list-style:disc}
+.studio .resource-part ul li{font:400 14px/1.48 var(--sans);color:var(--ink-sage);padding:0 0 0 1px;text-wrap:pretty}
+.studio .resource-part ul li::marker{color:var(--purple);font-size:.82em}
+.studio .resource-extra .resource-heading{font-size:15px;letter-spacing:-.01em;min-height:24px}
+.studio .resource-extra .studio-icon{width:17px;height:17px}
+.studio .weekly-resources + .further{border-top:1px solid var(--line);margin-top:13px;padding-top:12px}
+.studio .further .weekly-resources{margin-top:10px}
 }`;
