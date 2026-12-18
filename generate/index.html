@@ -40,6 +40,10 @@
     .snippet-note { font-size:.83em; color:#6F7B84; margin-top:8px; line-height:1.5; }
     .snippet-note code { font-family:'Courier New',monospace; background:#f4f6f8; padding:1px 4px; border-radius:3px; font-size:.95em; }
     .snippet-note strong { color:#1F2A33; }
+    .studio-hint { margin:0 0 16px; font-size:.91em; color:#405466; }
+    .studio-preview { display:inline-block; margin-top:12px; color:#135b96; font-weight:bold; }
+    .snippet-title { flex-wrap:wrap; }
+    @media(max-width:540px) { .page { padding:18px 12px; } .card { padding:16px; } }
   </style>
 </head>
 <body>
@@ -106,6 +110,11 @@
         <option value="topic-section">Topic section (announcement + orientation + forum prompts + worked example)</option>
       </select>
     </div>
+    <div class="form-row" id="studio-week-row" hidden>
+      <label for="studio-week">Opening week</label>
+      <select id="studio-week"></select>
+    </div>
+    <p class="studio-hint" id="studio-hint" hidden></p>
     <div class="form-row" id="task-row" style="display:none;">
       <label for="sel-task">Assessment task</label>
       <select id="sel-task">
@@ -122,7 +131,7 @@
       <label for="sel-topic">Topic</label>
       <select id="sel-topic"></select>
     </div>
-    <button class="btn" id="gen-btn">Generate shell</button>
+    <button class="btn" id="gen-btn" disabled>Generate shell</button>
   </div>
 
   <div id="error-box"></div>
@@ -131,7 +140,15 @@
 </div>
 
 <script type="module">
+  import { studioUnit, studioTerm, studioSnippet } from './studio-shell.js?v=atelier-wide-1';
   const PAGES_BASE = 'https://thatswhatsnext.github.io/LXDUNE';
+
+  const unitSel = document.getElementById('sel-unit');
+  const studioWeek = document.getElementById('studio-week');
+  const studioHint = document.getElementById('studio-hint');
+  const preset = new URLSearchParams(location.search).get('studio');
+  let studioWeeks = [];
+  let formRevision = 0;
 
   // ── Config loading ────────────────────────────────────────────────────────
   async function loadJson(path) {
@@ -158,19 +175,76 @@
       triSel.innerHTML = Object.keys(triConfig[yearSel.value] ?? {}).map(t => `<option value="${t}">${t}</option>`).join('');
     }
     yearSel.addEventListener('change', populateTri);
+    const studioPreset = /^(full|[1-8])$/.test(preset);
+    if (studioPreset) {
+      unitSel.value = studioUnit;
+      yearSel.value = studioTerm.split('-')[1];
+    }
     populateTri();
+    if (studioPreset) triSel.value = studioTerm.split('-')[0];
 
     // Show/hide task/week selectors based on page type
     const typeSel = document.getElementById('sel-type');
     const taskRow = document.getElementById('task-row');
     const weekRow = document.getElementById('week-row');
+    const group = document.createElement('optgroup');
+    group.label = 'Science Teaching Studio';
+    group.append(new Option('Full Studio', 'studio-full'), new Option('Weekly Studio', 'studio-weekly'));
     function syncSelectors() {
+      const weekly = typeSel.value === 'studio-weekly';
+      document.getElementById('studio-week-row').hidden = !weekly;
+      studioHint.hidden = !weekly && typeSel.value !== 'studio-full';
+      studioHint.textContent = weekly
+        ? 'Opens on the selected week. Students can still move between all eight weeks.'
+        : 'Follows the teaching calendar in Sydney time. Outside teaching weeks the Studio shows the relevant period.';
       taskRow.style.display = ['assessment-page', 'assessment-hybrid', 'presubmission-checklist'].includes(typeSel.value) ? '' : 'none';
       weekRow.style.display = ['synthesis-template', 'full-section', 'orientation-note', 'forum-prompts', 'worked-example'].includes(typeSel.value) ? '' : 'none';
       document.getElementById('topic-row').style.display = typeSel.value === 'topic-section' ? '' : 'none';
     }
+    let scheduleRequest;
+    async function loadStudioWeeks() {
+      const schedule = await loadJson(`../config/learning-journey/${studioUnit}.json`);
+      if (schedule.unit !== studioUnit || schedule.trimester !== studioTerm ||
+          schedule.weeks.map(w => w.week).join() !== '1,2,3,4,5,6,7,8') throw new Error('Unexpected Studio schedule');
+      for (const w of schedule.weeks) {
+        studioWeek.add(new Option(`Week ${w.week} · Module ${w.module} — ${w.title}`, w.week));
+      }
+      studioWeeks = schedule.weeks;
+    }
+    async function syncOffering() {
+      const available = unitSel.value === studioUnit && `${triSel.value}-${yearSel.value}` === studioTerm;
+      if (available && !studioWeeks.length) {
+        document.getElementById('gen-btn').disabled = true;
+        scheduleRequest ??= loadStudioWeeks().catch(() => { scheduleRequest = null; });
+        await scheduleRequest;
+        if (unitSel.value !== studioUnit || `${triSel.value}-${yearSel.value}` !== studioTerm) return;
+      }
+      document.getElementById('gen-btn').disabled = false;
+      if (available && studioWeeks.length && !group.isConnected) typeSel.options[0].after(group);
+      if (!available && group.isConnected) {
+        if (typeSel.value.startsWith('studio-')) typeSel.value = 'all';
+        group.remove();
+      }
+      syncSelectors();
+      if (available && !studioWeeks.length) {
+        studioHint.textContent = 'The Studio schedule is unavailable. Reload to try again.';
+        studioHint.hidden = false;
+      }
+    }
+    document.querySelector('.card').addEventListener('change', () => {
+      formRevision++;
+      document.getElementById('output').replaceChildren();
+      clearError();
+    });
+    for (const sel of [unitSel, yearSel, triSel]) sel.addEventListener('change', syncOffering);
     typeSel.addEventListener('change', syncSelectors);
-    syncSelectors();
+    await syncOffering();
+    if (studioPreset && group.isConnected && !formRevision) {
+      typeSel.value = preset === 'full' ? 'studio-full' : 'studio-weekly';
+      if (preset !== 'full') studioWeek.value = preset;
+      syncSelectors();
+      document.getElementById('gen-btn').click();
+    }
   }
 
   // ── Shell builders ────────────────────────────────────────────────────────
@@ -451,7 +525,7 @@
   }
 
   // ── Snippet card builder ──────────────────────────────────────────────────
-  function snippetCard({ title, badge, badgeClass, code, note, rows = 10 }) {
+  function snippetCard({ title, badge, badgeClass, code, note, preview, rows = 10 }) {
     const id = 'snip-' + Math.random().toString(36).slice(2, 9);
     const escaped = code.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     return `<div class="snippet-card">
@@ -460,7 +534,8 @@
         <button class="copy-btn" data-target="${id}">Copy</button>
       </div>
       <div class="snippet-body">
-        <textarea id="${id}" readonly rows="${rows}" spellcheck="false">${escaped}</textarea>
+        <textarea id="${id}" aria-label="Shell snippet" readonly rows="${rows}" spellcheck="false">${escaped}</textarea>
+        ${preview ? `<a class="studio-preview" href="${preview}" target="_blank" rel="noopener">Preview in Moodle harness ↗</a>` : ''}
         ${note ? `<div class="snippet-note">${note}</div>` : ''}
       </div>
     </div>`;
@@ -488,6 +563,7 @@
   // ── Generate ──────────────────────────────────────────────────────────────
   document.getElementById('gen-btn').addEventListener('click', async () => {
     clearError();
+    const revision = formRevision;
     const unit     = document.getElementById('sel-unit').value;
     const year     = document.getElementById('sel-year').value;
     const tri      = document.getElementById('sel-tri').value;
@@ -507,6 +583,11 @@
       return;
     }
 
+    if (revision !== formRevision) {
+      btn.disabled = false;
+      btn.textContent = 'Generate shell';
+      return;
+    }
     const startDate = triConfig[year]?.[tri]?.start;
     if (!startDate) {
       showError(`No start date configured for ${tri} ${year}.`);
@@ -893,6 +974,25 @@
       return;
     }
 
+    if (unit === studioUnit && triKey === studioTerm && studioWeeks.length) {
+      const entries = pageType === 'all' ? ['calendar', ...studioWeeks.map(w => w.week)]
+        : pageType === 'studio-full' ? ['calendar']
+        : pageType === 'studio-weekly' ? [Number(studioWeek.value)] : [];
+      const cards = entries.map(entry => {
+        const full = entry === 'calendar';
+        return {
+          key: full ? 'studio-full' : 'studio-weekly',
+          title: full ? 'Science Teaching Studio — Full Studio' : `Weekly Studio — Week ${entry}`,
+          badge: 'Prototype', badgeClass: 'badge-ready',
+          code: studioSnippet(PAGES_BASE, entry), rows: 13,
+          preview: '../test/science-teaching-studio.html?shell=' + (full ? 'full' : `weekly&week=${entry}`),
+          note: (full ? 'Use on the unit home page. The calendar selects the opening view in Sydney time.'
+            : `Use in the Week ${entry} section. All eight weeks remain available.`) +
+            ' Paste once in Moodle’s HTML editor. The Studio fits the available column up to 1080 px. The preview saves notes separately.',
+        };
+      });
+      allShells.unshift(...cards);
+    }
     const toShow = pageType === 'all' ? allShells : allShells.filter(s => s.key === pageType);
     const cards = toShow.map(s => snippetCard(s)).join('');
 
