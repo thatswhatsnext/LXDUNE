@@ -41,7 +41,7 @@
   <div id="lxdune-science-studio"></div>
 </main>
 <script type="module">
-  import { renderScienceTeachingStudio } from '../moodle-blocks/science-teaching-studio.js?v=weekly-1';
+  import { renderScienceTeachingStudio } from '../moodle-blocks/science-teaching-studio.js?v=workspaces-1';
   const q = new URLSearchParams(location.search);
   const $ = id => document.getElementById(id);
   $('width').value = q.get('w') ?? 'moodle';
@@ -73,6 +73,9 @@
     button.dataset.ws === workspace || (workspace === 'notebook' && button.dataset.act === 'notebook'));
   if (tab) {
     tab.click();
+    if (workspace === 'reason' && q.get('stage') === 'investigate') {
+      document.querySelector('[data-stage="investigate"]')?.click();
+    }
     window.scrollTo(0, 0);
   }
 </script>
