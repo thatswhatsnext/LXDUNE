@@ -16,7 +16,7 @@
 //   config/science-teaching-studio/<UNIT>-<TRIMESTER>.json   DRAFT overlay: studio framing and fictional cases
 // State is private browser-local storage only: no network writes, analytics, identity or Moodle completion.
 
-import { artwork, CSS_TEXT, studioIcon } from './science-teaching-atelier.js?v=weekly-1';
+import { artwork, CSS_TEXT, studioIcon } from './science-teaching-atelier.js?v=workspaces-1';
 import { buildJourney, safeUrl } from './learning-journey.js?v=weekly-1';
 
 const BASE = new URL('..', import.meta.url).href;
@@ -323,11 +323,6 @@ function createStudio(mount, { overlay, jCfg, unitCfg, unitMap }, { initialWeek,
     if (path.endsWith('/mod/quiz/view.php')) return 'Quiz';
     return 'Link';
   }
-  function resourceLabel(type, note = '', cls = 'type', mark = type || note || 'Link') {
-    const words = [type, note].filter(Boolean).join(' · ') || 'Link';
-    return `<span class="${cls}"><span>${esc(words)}</span>${studioIcon(mark)}</span>`;
-  }
-
   function resourceType(it, stage) {
     // Moodle uses the same text area for the module pathway and the Live Hub.
     if (it.type === 'Text and media area') {
@@ -337,12 +332,6 @@ function createStudio(mount, { overlay, jCfg, unitCfg, unitMap }, { initialWeek,
     return it.type || (!it.note && it.url ? linkedFormat(it.url) : '');
   }
 
-  function itemHtml(it, stage) {
-    const label = it.url ? link(it.url,it.label) : `<span>${esc(it.label)}</span>`;
-    const type = resourceType(it, stage);
-    return `<li>${label}${resourceLabel(type, it.note)}${it.desc ? `<p class="description">${esc(it.desc)}</p>` : ''}</li>`;
-  }
-  const list = (items, stage) => `<ul class="links">${items.map(it => itemHtml(it, stage)).join('') || '<li>No activity listed in the unit data</li>'}</ul>`;
   function shellHtml() {
     const w = weekById.get(ui.week);
     const idx = weekIds.indexOf(ui.week);
@@ -393,10 +382,14 @@ function createStudio(mount, { overlay, jCfg, unitCfg, unitMap }, { initialWeek,
 
   const chooser = () => `<section class="sts-choose" aria-labelledby="${id('h-choose')}"><h4 class="sts-h4" id="${id('h-choose')}">Choose a studio</h4><ol>${studios.map(s => `<li>${btn('week', `<span class="sts-choose-n">${pad2(s.week)}</span> ${esc(s.studioTitle)}`, `id="${id(`choose-${s.week}`)}" data-week="${s.week}"`, 'sts-link')}</li>`).join('')}</ol></section>`;
 
+  const markedTitle = (title, mark) => `<span>${esc(title)}</span>${studioIcon(mark)}`;
+  const pointsHtml = points => points.length
+    ? `<ul class="study-points">${points.map(point => `<li>${esc(point)}</li>`).join('')}</ul>` : '';
+
   // Use the validated journey for destinations, timing and assessment details.
   // Short descriptions are editorial and never supply a URL or a due date.
   function resourceRow(title, icon, points, item, compact = false) {
-    const heading = `<span>${esc(title)}</span>${studioIcon(icon)}`;
+    const heading = markedTitle(title, icon);
     const source = item?.label && item.label !== title ? item.label : '';
     const row = item?.url
       ? `<a class="resource-heading" href="${esc(item.url)}" target="_blank" rel="noopener"
@@ -404,7 +397,7 @@ function createStudio(mount, { overlay, jCfg, unitCfg, unitMap }, { initialWeek,
       : `<div class="resource-heading">${heading}</div>`;
     const lines = [item?.note, ...(points ?? [])].filter(Boolean);
     return `<li class="resource-part${compact ? ' resource-extra' : ''}">${row}
-      ${lines.length ? `<ul>${lines.map(line => `<li>${esc(line)}</li>`).join('')}</ul>` : ''}</li>`;
+      ${pointsHtml(lines)}</li>`;
   }
 
   function weeklyResources(w, studio, stage) {
@@ -503,8 +496,8 @@ function createStudio(mount, { overlay, jCfg, unitCfg, unitMap }, { initialWeek,
         return `<${tag}><span class="field-label" aria-hidden="true">${esc(doc.columns[i])}</span><span class="field-value">${esc(v)}</span></${i?'td':'th'}>`;
       }).join('')}</tr>`).join('')}</tbody></table>`;
     const paper=(title,content)=>`<div class="source-folio"><div class="source-heading"><div><p class="micro-label">Science department / fictional source</p><h3>${esc(title)}</h3></div><p class="source-stamp">Draft<br>Under review</p></div>${content}</div>`;
-    const notes=`<aside class="notes-margin"><p class="micro-label">Your draft</p><h3>Initial working notes</h3><p>${esc(choice?.label??'No starting point recorded.')}</p><p class="sts-pre">${esc(e.initial.trim()||'No initial reasoning recorded.')}</p>${textButton('stage','Edit in Activate','data-stage="activate"')}</aside>`;
-    const write=(field,title,text)=>`<div class="writing-column"><label for="${id(c.id+'-'+field)}">${title}${studioIcon('Apply')} <small>(optional)</small></label>
+    const notes=`<aside class="notes-margin"><p class="micro-label">Your draft</p><h3 class="marked-title">${markedTitle('First thoughts','Notebook')}</h3>${pointsHtml([choice?.label??'No starting point recorded.'])}<p class="sts-pre">${esc(e.initial.trim()||'No initial reasoning recorded.')}</p>${textButton('stage','Edit in Activate','data-stage="activate"')}</aside>`;
+    const write=(field,title,text)=>`<div class="writing-column"><label for="${id(c.id+'-'+field)}" class="marked-title"><span>${title} <small>(optional)</small></span>${studioIcon('Apply')}</label>
       <textarea id="${id(c.id+'-'+field)}" data-ep="${c.id}" data-field="${field}" maxlength="${MAX_TEXT}" rows="6">${esc(text)}</textarea>${persistNote()}</div>`;
     let body;
     if(stage==='activate'){
@@ -512,25 +505,30 @@ function createStudio(mount, { overlay, jCfg, unitCfg, unitMap }, { initialWeek,
       const toggle=`<button type="button" class="sts-disc" id="${id('doc-'+c.id)}" data-act="doc" data-ep="${c.id}" aria-expanded="${e.docOpen}" aria-controls="${id('docp-'+c.id)}">${e.docOpen?'▾':'▸'} ${responses?'Read the full source document':'What the document shows'}</button>`;
       const observations=`<dl class="observation-list">${c.artefact.cards.map(k=>`<div><dt>${esc(k.title)}</dt><dd>${esc(k.text)}</dd></div>`).join('')}</dl>`;
       const summary=responses?doc.rows.map(r=>`<p class="response-line">${esc(r[0])}</p>`).join(''):table;
-      body=`<p class="situation">${esc(c.scenario)}</p>${paper(c.artefact.title,summary)}
+      body=`${pointsHtml([c.scenario, c.initialQuestion])}${paper(c.artefact.title,summary)}
       ${toggle}<div id="${id('docp-'+c.id)}" ${e.docOpen?'':'hidden'}>${responses?table:''}${observations}</div>
-      <section class="judgement-workspace"><div class="working-heading"><h2>Initial professional judgement</h2></div><div class="working-grid">
-      <div><fieldset><legend>${esc(c.initialQuestion)} <small>(optional)</small></legend>
+      <section class="judgement-workspace"><div class="working-heading"><h2>Your judgement</h2></div><div class="working-grid">
+      <div><fieldset><legend>Choose a starting point <small>(optional)</small></legend>
       ${c.choices.map(x=>radio(c.id+'-choice',x.id,x.label,e.choice===x.id,'choice')).join('')}</fieldset>
       ${choice?`<p class="prompt">${esc(choice.prompt)}</p>`:''}</div>${write('initial','Initial reasoning',e.initial)}</div></section>`;
     } else if(stage==='investigate'){
       const reveal=btn('reveal',e.revealed?'Hide additional evidence':'Reveal additional evidence',`id="${id('reveal-'+c.id)}" data-ep="${c.id}" aria-expanded="${e.revealed}" aria-controls="${id('revp-'+c.id)}"`,'sts-disc');
-      const record=`${reveal}<div id="${id('revp-'+c.id)}" ${e.revealed?'':'hidden'}><p>${esc(c.additionalEvidence)}</p><p>What does this evidence add to, or challenge in, your first reading of the case?</p></div>`;
-      body=`<div class="evidence-spread"><div>${paper('Additional evidence',record)}
-        <h3>Connect with this week's resources</h3>${['explore','discuss','connect','apply'].map(k=>{
-          const links=w.stages[k].filter(x=>x.url);
-          const title = k[0].toUpperCase() + k.slice(1);
-          return links.length?`<details><summary>${title}${studioIcon(title)}</summary>${list(links, k)}</details>`:'';
-        }).join('')}${textButton('ws','Return to Learn','data-ws="learn"')}</div>${notes}</div>`;
+      const record=`${reveal}<div id="${id('revp-'+c.id)}" ${e.revealed?'':'hidden'}> ${pointsHtml([c.additionalEvidence, 'How does this evidence affect your first reading of the case?'])}</div>`;
+      body=`<div class="evidence-spread"><div>${paper('Additional evidence',record)}</div>${notes}</div>
+        <div class="case-resource-spread">
+          <div><h3 class="case-resources-title">Weekly resources</h3>${textButton('ws','Return to Learn','data-ws="learn"')}</div>
+          <div>${['Explore','Discuss','Connect','Apply'].map(title=>{
+            const key = title.toLowerCase();
+            return `<details class="case-resources"${key==='explore'?' open':''}>
+              <summary><span class="marked-title">${markedTitle(title,title)}</span></summary>
+              ${weeklyResources(w, s, key)}
+            </details>`;
+          }).join('')}</div>
+        </div>`;
     } else {
-      body=`<div class="reconsider-spread">${notes}<fieldset><legend>Current judgement <small>(optional)</small></legend>
+      body=`${pointsHtml([c.reconsiderQuestion, 'An unchanged, well-reasoned judgement is equally valid.'])}
+        <div class="reconsider-spread">${notes}<fieldset><legend>Current judgement <small>(optional)</small></legend>
         ${RESPONSES.map(x=>radio(c.id+'-rec',x.id,x.label,e.reconsider===x.id,'reconsider')).join('')}</fieldset></div>
-        <p class="sts-fine">An unchanged, well-reasoned judgement is equally valid.</p>
         ${write('reflection','Written reflection',e.reflection)}<p class="sts-fine">Which evidence most shaped your reasoning, and how?</p>`;
     }
     const end=['senior courses','force and acceleration','dynamic equilibrium','membrane transport','dynamic equilibrium','geological hazards assessment','force and motion task','rubric descriptor'][w.week-1];
@@ -539,7 +537,7 @@ function createStudio(mount, { overlay, jCfg, unitCfg, unitMap }, { initialWeek,
       ${heading('reason',accent(c.title,end),illustration('reason',s.week))}
       <p class="case-provenance">${esc(c.discipline)} · Fictional, optional and ungraded.</p></header>
       <nav class="reason-stages" aria-label="Reason stages">${STAGES.map(x=>textButton('stage',`<span class="stage-ordinal">${x.n}${studioIcon(x.label)}</span>${x.label}`,`id="${id('stage-'+x.id)}" data-stage="${x.id}" ${x.id===stage?'aria-current="step"':''}`)).join('')}</nav>
-      <section class="reason-stage"><div class="section-intro"><div><h2 id="${id('h-stage')}" tabindex="-1">${esc(['Professional situation','Consider further evidence.',c.reconsiderQuestion][si])}</h2></div></div>${body}</section>
+      <section class="reason-stage"><h2 class="marked-title stage-title" id="${id('h-stage')}" tabindex="-1">${markedTitle(['Case brief','Test your first judgement','Review your judgement'][si],STAGES[si].label)}</h2>${body}</section>
       <div class="stage-footer">${move(STAGES[si-1],'prev')}${move(STAGES[si+1],'next')}</div><div class="stage-footer">
       ${textButton('notebook',studioIcon('Notebook')+'Open notebook')}${textButton('clear-ep','Clear this episode…',`data-ep="${c.id}"`)}</div>`;
   }
@@ -548,17 +546,27 @@ function createStudio(mount, { overlay, jCfg, unitCfg, unitMap }, { initialWeek,
     const m = ms.find(x => x.id === ui.assessId) ?? ms[0];
     const task = unitCfg.assessmentTasks?.find(t => t.id === m.task);
     const L = task?.links ?? {};
-    const kitSpec = [['instructions', 'Task instructions'], ['rubric', 'Rubric'], ['template', 'Template'], ['taskFiles', 'Task files'], ['resourceTable', 'Resource table'], ['forum', 'Assessment forum'], ['submit', 'Submission page']];
+    const kitSpec = [
+      ['instructions', 'Instructions', 'File', `Review the ${m.task} requirements`],
+      ['rubric', 'Rubric', 'Documents', 'Check the marking criteria'],
+      ['template', 'Template', 'Apply', 'Use the supplied document'],
+      ['taskFiles', 'Task files', 'Folder', `Browse the ${m.task} files`],
+      ['resourceTable', 'Resource table', 'Index', 'Find assessment resources'],
+      ['forum', 'Assessment forum', 'Forum', `Discuss ${m.task} questions`],
+      ['submit', 'Submission page', 'Upload', `Open the ${m.task} submission area`],
+      ['portal', 'Assessment Portal', 'Assessment Portal', 'View all assessment tasks']
+    ];
     const seen = new Set();
     const kit = [[],[]], unconfirmed=[];
-    for(const [k,label] of [...kitSpec,['portal','Assessment Portal']]){
+    for(const [k,label,mark,hint] of kitSpec){
       const raw=k==='portal'?d.portal:L[k];
       if(!raw||seen.has(raw)) continue;
       seen.add(raw);
       const url=safeUrl(raw);
       if(!url){unconfirmed.push(label);continue;}
-      const type=url.match(/\.(pdf|docx?)\b/i)?.[1]?.toUpperCase()??({forum:'Forum',taskFiles:'Folder'})[k]??'Moodle';
-      kit[Number(['forum','submit','portal'].includes(k))].push(`<li>${link(url,label)}${resourceLabel(type, '', 'doc-type', {submit:'Upload', portal:'Assessment Portal'}[k] ?? type)}</li>`);
+      const format=url.match(/\.(pdf|docx?)\b/i)?.[1]?.toUpperCase();
+      const group=Number(['forum','submit','portal'].includes(k));
+      kit[group].push(resourceRow(label, mark, [format ? `${hint} · ${format}` : hint], {url}));
     }
     const mandatory=(unitMap?.mandatory??[]).filter(x=>x.due===m.due);
     const conn=overlay.assessConnections?.[m.id]??[], gKey='guidance-'+m.task;
@@ -575,8 +583,8 @@ function createStudio(mount, { overlay, jCfg, unitCfg, unitMap }, { initialWeek,
       <dl class="brief-meta"><div><dt>${studioIcon('Calendar')}Due date</dt><dd>${dayMonth(m.dueMs)} ${m.due.slice(0,4)}<span>${esc(m.when)}${m.week>8?' (professional experience window)':''}</span></dd></div>
       <div><dt>${studioIcon('Weighting')}Weighting</dt><dd>${m.weight}%</dd></div></dl></div>
       ${mandatory.map(x=>`<div class="mandatory"><h3>Mandatory Moodle activity</h3><p>${esc(x.activity)}</p></div>`).join('')}</section>
-      <section class="official-index"><header class="official-heading"><h3 id="${id('h-toolkit')}" tabindex="-1">Official documents and actions</h3><p>Access in Moodle</p></header>
-      <div class="document-spread">${kit.map((items,i)=>`<div class="document-group"><h4>${i?'Official actions':'Task documents'}${studioIcon(i?'Assess':'Documents')}</h4><ul class="official-list">${items.join('')}</ul></div>`).join('')}</div>
+      <section class="official-index"><header class="official-heading"><h3 id="${id('h-toolkit')}" tabindex="-1">Documents and actions</h3><p>Access in Moodle</p></header>
+      <div class="document-spread">${kit.map((items,i)=>`<div class="document-group"><h4>${i?'Official actions':'Task documents'}</h4><ul class="official-list weekly-resources">${items.join('')}</ul></div>`).join('')}</div>
       ${unconfirmed.length?`<p>Link to be confirmed · ${esc(unconfirmed.join(', '))}</p>`:''}</section>
       <div class="support-index">${task?.submissionInstructions?.length?disclosureBtn(gKey,'Submission guidance')+disclosurePanel(gKey,`<ul>${task.submissionInstructions.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`):''}
       ${disclosureBtn('connections','Suggested study connections')}${disclosurePanel('connections',conn.map(n=>textButton('week',esc(studioName(n)),`data-week="${n}"`)).join(''))}</div>
@@ -592,23 +600,22 @@ function createStudio(mount, { overlay, jCfg, unitCfg, unitMap }, { initialWeek,
     const m = nextMilestone(ms, weekId) ?? ms.at(-1);
     const read = w.stages.explore.find(it => it.url);
     const instr = safeUrl(unitCfg.assessmentTasks?.find(t => t.id === m.task)?.links?.instructions);
-    const S = `Studio ${pad2(weekId)}`;
     const map = {
-      'u-brief': [`Read the ${S} brief and identify one concept in “${s.guidingQuestion}”`, 'Learn → Brief'],
-      'u-resource': [read ? `Read or watch “${read.label}”` : `Find the Week ${weekId} readings and lecture`, 'Learn → Explore', read],
-      'u-implications': [`Note what the ${S} takeaway means for your own teaching`, 'Learn → Takeaway'],
-      'r-evidence': [`Examine “${c.artefact.title}” (${c.discipline})`, 'Reason → Activate'],
-      'r-connect': [`Investigate the additional evidence in “${c.title}”`, 'Reason → Investigate'],
-      'r-reflect': [`Reconsider: ${c.reconsiderQuestion}`, 'Reason → Reconsider'],
-      'a-instructions': [`Review the ${m.label} task instructions`, `Assess → ${m.label} toolkit`, instr ? { url: instr, label: `${m.label} instructions` } : null],
-      'a-revisit': [`Revisit the Week ${weekId} Explore resources with ${m.label} in mind`, 'Learn → Explore'],
-      'a-implications': [`Consider how the ${S} suggested application relates to ${m.label}`, 'Learn → Apply'],
-      'c-journey': ['Open the full journey overview', 'Journey overview'],
-      'c-locate': [`Locate the Week ${weekId} resources`, 'Learn → Explore'],
-      'c-deadlines': ['Review all three assessment deadlines', 'Assess'],
+      'u-brief': ['Weekly brief', 'Pick one concept from the guiding question', s.guidingQuestion],
+      'u-resource': ['Explore', `Review the Week ${weekId} readings and lecture`, w.title, read],
+      'u-implications': ['Takeaway', s.takeaway, 'What would you change in your own teaching?'],
+      'r-evidence': ['Activate', `Examine “${c.artefact.title}”`, c.initialQuestion],
+      'r-connect': ['Investigate', `Review the extra evidence in “${c.title}”`, 'What challenges your first judgement?'],
+      'r-reflect': ['Reconsider', c.reconsiderQuestion, 'Identify the evidence that shaped your decision'],
+      'a-instructions': ['Task documents', `Review the ${m.label} instructions`, m.detail, instr ? {url:instr, label:`${m.task} instructions`} : null],
+      'a-revisit': ['Explore', `Revisit the Week ${weekId} resources`, `Which ideas could inform ${m.label}?`],
+      'a-implications': ['Apply', s.suggestedApplication, `How could this inform ${m.label}?`],
+      'c-journey': ['Full journey', `Locate Week ${weekId} on the timeline`, s.studioTitle],
+      'c-locate': ['Explore', `Find the Week ${weekId} resources`, w.title],
+      'c-deadlines': ['Assessment schedule', 'Review all three assessment deadlines', `Next up · ${m.label} · ${dayMonth(m.dueMs)}`]
     };
-    const [label, to, res] = map[aid];
-    return { ...a, label, to, res, dest: { ...a.dest, assess: a.dest.assess === 'next' ? m.id : a.dest.assess } };
+    const [title, first, second, res] = map[aid];
+    return { title, points:[first,second], res, dest: { ...a.dest, assess: a.dest.assess === 'next' ? m.id : a.dest.assess } };
   }
 
   function planHtml() {
@@ -626,9 +633,10 @@ function createStudio(mount, { overlay, jCfg, unitCfg, unitMap }, { initialWeek,
         ?? (a.dest.journey ? 'Journey' : wsLabel(a.dest.ws));
       const ticked = tickable && saved.selectedActionIds.includes(aid);
       return `<li class="sts-pact"><span class="action-number" aria-hidden="true">${pad2(i+1)}</span><div class="sts-pact-b">
-        <p class="action-title">${esc(a.label)}</p>
-        <div class="sts-actions">${btn('plan-go', `${studioIcon(mark)}${esc(a.to)} <span aria-hidden="true">→</span>`, `id="${id(`pg-${tickable ? 's' : 'p'}-${aid}`)}" data-action="${aid}" data-week="${weekId}"`, 'text-btn')}
-          ${a.res?.url ? link(a.res.url, a.res.label) : ''}
+        ${textButton('plan-go',markedTitle(a.title,mark),`id="${id(`pg-${tickable ? 's' : 'p'}-${aid}`)}" data-action="${aid}" data-week="${weekId}"`, 'resource-heading')}
+        ${pointsHtml(a.points)}
+        <div class="sts-actions">
+          ${a.res?.url ? link(a.res.url, aid==='u-resource'?'Open readings':a.res.label) : ''}
           ${tickable ? `<label class="personal-tick"><input type="checkbox" id="${id(`pt-${aid}`)}" data-tick="${aid}" ${ticked ? 'checked' : ''}> Personal tick</label>` : ''}</div></div></li>`;
     };
     const session=(p,previewing)=>{
@@ -642,7 +650,8 @@ function createStudio(mount, { overlay, jCfg, unitCfg, unitMap }, { initialWeek,
         <div class="session-foot"><p>Personal ticks are a planning aid. Moodle records official completion.</p>
         <div class="session-buttons">${previewing?btn('plan-replace','Replace current session')+textButton('plan-keep','Keep current session'):textButton('plan-reset','Reset session',`id="${id('plan-reset')}"`)}
         ${planWeek!==ui.week?textButton('week','Go to Week '+planWeek,`data-week="${planWeek}" data-keep-ws="1"`):''}</div></div>`:
-        '<div class="session-empty"><h3>Start with your intention</h3><p>Choose an intention and the time you have to see a short sequence of starting actions.</p></div>'}</section>`;
+        `<div class="session-empty"><div><h3 class="marked-title">${markedTitle('Getting started','Plan')}</h3>
+          ${pointsHtml(['Choose what you want to work on', 'Select your available time to see suggested steps'])}</div></div>`}</section>`;
     };
     return `<header class="plan-intro"><p class="folio-label">${esc(studioName(ui.week??saved.weekId))}</p>
       ${heading('plan','Make your <em>next move</em>',illustration('plan',draft.time))}
@@ -659,10 +668,10 @@ function createStudio(mount, { overlay, jCfg, unitCfg, unitMap }, { initialWeek,
   function notebookHtml(){
     const s=studioByWeek.get(ui.entry??ui.week)??studios[0], c=s.case, e=state.episodes[c.id];
     const fields=has(e)?[
-      ['Initial lens','Activate',c.initialQuestion,c.choices.find(x=>x.id===e.choice)?.label],
-      ['Initial reasoning','Apply','',e.initial.trim()],
-      ['Reconsidered judgement','Reconsider',c.reconsiderQuestion,RESPONSES.find(x=>x.id===e.reconsider)?.label],
-      ['Written reflection','Apply','',e.reflection.trim()]
+      ['Starting point','Activate',c.initialQuestion,c.choices.find(x=>x.id===e.choice)?.label],
+      ['Reasoning','Apply','',e.initial.trim()],
+      ['Judgement','Reconsider',c.reconsiderQuestion,RESPONSES.find(x=>x.id===e.reconsider)?.label],
+      ['Reflection','Apply','',e.reflection.trim()]
     ]:[];
     return `<header class="journal-heading">${heading('nb','Professional learning <em>journal</em>',illustration('notebook'))}
       <p>Return to the choices, reasoning and reflections from each Case Desk episode.</p></header>
@@ -672,8 +681,14 @@ function createStudio(mount, { overlay, jCfg, unitCfg, unitMap }, { initialWeek,
       <label class="small-index"><span>Studio index${studioIcon('Index')}</span><select data-entry id="${id('entry')}">${studios.map(x=>`<option value="${x.week}" ${s===x?'selected':''}>${esc(studioName(x.week))}</option>`).join('')}</select></label>
       <article class="journal-folio"><header class="folio-heading"><p class="journal-kicker">Studio ${pad2(s.week)} / Week ${s.week}</p>
       <h2>${esc(s.studioTitle)}</h2><p class="case-name">${esc(c.title)}</p><p class="case-context">${esc(c.discipline)} · Fictional case</p></header>
-      ${fields.length?`<dl class="journal-fields">${fields.map(([title,mark,q,v])=>`<div class="journal-field"><dt>${studioIcon(mark)}${title}</dt><dd>${q?`<p class="field-prompt">${esc(q)}</p>`:''}<p class="entry-text sts-pre">${esc(v||'Not recorded')}</p></dd></div>`).join('')}</dl>`:'<div class="journal-empty"><h3>Nothing recorded yet</h3><p>Use the Case Desk to work through this episode.</p></div>'}
-      <div class="folio-footer">${textButton('open-reason',studioIcon('Reason')+(fields.length?'Revisit in the Case Desk':'Open in the Case Desk'),`data-week="${s.week}"`)}</div></article></div>
+      ${fields.length ? `<dl class="journal-fields">${fields.map(([title,mark,q,v])=>
+        `<div class="journal-field"><dt class="marked-title">${markedTitle(title,mark)}</dt>
+          <dd>${q ? pointsHtml([q]) : ''}<p class="entry-text sts-pre">${esc(v||'Not recorded')}</p></dd></div>`
+      ).join('')}</dl>` : `<div class="journal-empty"><div>
+        <h3 class="marked-title">${markedTitle('No notes yet','Notebook')}</h3>
+        ${pointsHtml(['Open the Case Desk to record your thinking', c.initialQuestion])}
+      </div></div>`}
+      <div class="folio-footer">${textButton('open-reason',markedTitle(fields.length?'Revisit the Case Desk':'Open the Case Desk','Reason'),`data-week="${s.week}"`,'resource-heading')}</div></article></div>
       <p class="journal-note">${esc(DISCLAIMER)} Exports include all recorded entries.</p>${persistNote()}
       ${textButton('clear-all','Clear all Studio data in this browser…')}`;
   }

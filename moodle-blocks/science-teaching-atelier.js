@@ -756,7 +756,7 @@ textarea { width: 100%; border: 1px solid var(--rule); background: var(--paper);
 .reason-v01 .lens-prompt { color:var(--ink-sage); margin-top:11px; padding:10px 12px; font-size:14px; line-height:1.5; border-left:2px solid var(--rail-marker); background:var(--paper-tint); }
 .reason-v01 .writing-column { border-left:1px solid var(--line); padding-left:21px; min-width:0; }
 .reason-v01 .writing-column label { font-size:15px; font-weight:650; display:block; margin-bottom:8px; }
-.reason-v01 .writing-column label span,.reason-v01 .optional { font:400 12px/1.3 var(--sans); color:var(--muted); }
+.reason-v01 .optional { font:400 12px/1.3 var(--sans); color:var(--muted); }
 .reason-v01 textarea { display:block; border:1px solid var(--rule); min-height:156px; background:var(--paper); padding:11px; font:400 15px/1.5 var(--sans); border-radius:0; }
 .reason-v01 .privacy { color:var(--muted); font-size:12px; margin-top:8px; line-height:1.45; }
 .reason-v01 .stage-footer { display:flex; justify-content:space-between; align-items:baseline; gap:15px; border-top:1px solid var(--line); margin-top:24px; padding-top:11px; }
@@ -913,11 +913,6 @@ textarea { width: 100%; border: 1px solid var(--rule); background: var(--paper);
 .assess-v01 .document-group { min-width:0; }
 .assess-v01 .document-group h4 { font-size:12.5px; color:var(--ink-sage); font-weight:650; margin:0 0 7px; }
 .assess-v01 .action-group { border-left:1px solid var(--line); padding-left:20px; }
-.assess-v01 .official-list { padding:0; margin:0; list-style:none; }
-.assess-v01 .official-list li { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:7px; align-items:baseline; border-top:1px solid var(--line); min-height:43px; padding:10px 0; font-size:15px; line-height:1.4; }
-.assess-v01 .official-list li a { font-weight:550; }
-.assess-v01 .official-list .doc-type { color:var(--muted); font-size:11.5px; text-align:right; }
-.assess-v01 .official-list .submission-link { font-weight:700; }
 .assess-v01 .support-index { margin-top:19px; border-top:1px solid var(--rule); }
 .assess-v01 .task-disclosure { border-bottom:1px solid var(--line); }
 .assess-v01 .task-disclosure summary { color:var(--purple); font-size:14px; font-weight:550; min-height:43px; padding:11px 0; }
@@ -974,7 +969,6 @@ textarea { width: 100%; border: 1px solid var(--rule); background: var(--paper);
   .assess-v01 .official-heading h3 { font-size:24px; }
   .assess-v01 .document-spread { grid-template-columns:minmax(0,1fr); gap:13px; }
   .assess-v01 .action-group { border-left:0; padding-left:0; }
-  .assess-v01 .official-list li { min-height:43px; font-size:15px; }
   .assess-v01 .task-footer { flex-direction:column; align-items:start; gap:6px; }
   .assess-v01 .task-footer p { text-align:left; }
 }
@@ -1011,9 +1005,8 @@ textarea { width: 100%; border: 1px solid var(--rule); background: var(--paper);
 .plan-v01 .session-empty h3 {font:400 21px/1.2 var(--serif);margin-bottom:7px}
 .plan-v01 .session-empty p {font-size:14px;color:var(--muted)}
 .plan-v01 .session-sequence {list-style:none;margin:0;padding:0}
-.plan-v01 .session-sequence li {display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.plan-v01 .session-sequence > li {display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
 .plan-v01 .action-number {font:400 22px/1.2 var(--serif);color:var(--ink-sage);font-variant-numeric:tabular-nums}
-.plan-v01 .action-title {font-size:15px;line-height:1.42;font-weight:550;overflow-wrap:anywhere}
 .plan-v01 .action-links {display:flex;flex-wrap:wrap;column-gap:13px;row-gap:4px;margin-top:4px;font-size:13px;line-height:1.45}
 .plan-v01 .personal-tick {display:inline-flex;align-items:center;gap:6px;color:var(--ink-sage);font-size:12px;min-height:28px;margin-top:3px;cursor:pointer}
 .plan-v01 .personal-tick input {margin:0;accent-color:var(--purple)}
@@ -1044,7 +1037,7 @@ textarea { width: 100%; border: 1px solid var(--rule); background: var(--paper);
  .plan-v01 .planning-spread {grid-template-columns:minmax(0,1fr) minmax(0,1.72fr);gap:18px}
  .plan-v01 .session-folio {padding:14px 14px 12px}
  .plan-v01 .session-head h2 {font-size:26px}
- .plan-v01 .session-sequence li {grid-template-columns:25px minmax(0,1fr);gap:8px}
+ .plan-v01 .session-sequence > li {grid-template-columns:25px minmax(0,1fr);gap:8px}
 }
 @container studio (max-width:500px){
  .plan-v01 h1 {font-size:30px}
@@ -1056,7 +1049,7 @@ textarea { width: 100%; border: 1px solid var(--rule); background: var(--paper);
  .plan-v01 .time-options {grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
  .plan-v01 .time-options .plan-choice {gap:3px;padding-inline:3px;font-size:11.5px;white-space:nowrap}
  .plan-v01 fieldset {margin-bottom:12px}
- .plan-v01 .session-sequence li {padding:11px 0}
+ .plan-v01 .session-sequence > li {padding:11px 0}
  .plan-v01 .session-head h2 {font-size:26px}
 }
 
@@ -1218,7 +1211,6 @@ textarea { width: 100%; border: 1px solid var(--rule); background: var(--paper);
 .assess-v01 .official-index{margin-top:34px}
 .assess-v01 .official-heading{padding:17px 0}
 .assess-v01 .document-group h4{font:italic 24px/1.2 var(--display);letter-spacing:-.023em}
-.assess-v01 .official-list li{padding-block:14px}
 @container studio (max-width:680px){
  .assess-v01 .brief-spread{grid-template-columns:1fr}
  .assess-v01 .brief-meta{border-style:dashed none none;padding:15px 0 0}
@@ -1273,9 +1265,8 @@ textarea { width: 100%; border: 1px solid var(--rule); background: var(--paper);
 .plan-v01 .session-empty{min-height:265px;padding:30px 0 0;background:repeating-linear-gradient(transparent 0 30px,#e2e5dc 30px 31px)}
 .plan-v01 .session-empty h3{font:italic 29px/1.1 var(--display);letter-spacing:-.03em;margin:0;padding-bottom:10px;background:#fffef7}
 .plan-v01 .session-empty p{background:#fffef7;margin:0;padding-bottom:18px}
-.plan-v01 .session-sequence li{padding-block:18px}
-.plan-v01 .action-title{font:600 17px/1.28 var(--sans);letter-spacing:-.02em}
-.plan-v01 .session-sequence li:has(:checked){background:#edf4d7}
+.plan-v01 .session-sequence > li{padding-block:18px}
+.plan-v01 .session-sequence > li:has(:checked){background:#edf4d7}
 .plan-v01 .personal-tick input{accent-color:var(--ink)}
 @container studio (max-width:560px){
  .plan-v01 .planning-spread{grid-template-columns:minmax(0,1fr)}
@@ -1465,7 +1456,7 @@ textarea { width: 100%; border: 1px solid var(--rule); background: var(--paper);
 .studio .text-btn:disabled{opacity:.45;cursor:default}
 .studio .action-number{white-space:nowrap;font-variant-numeric:tabular-nums}
 .studio .source-record .field-value{overflow-wrap:break-word}
-.studio .session-sequence li{grid-template-columns:33px minmax(0,1fr);gap:8px}
+.studio .session-sequence > li{grid-template-columns:33px minmax(0,1fr);gap:8px}
 .studio .session-sequence .action-number{font-size:26px}
 .studio .journal-empty{max-width:none}
 .studio .journal-empty p,.studio .journal-empty h3{background:#fffef6;padding:4px 0;margin:0}
@@ -1494,7 +1485,6 @@ textarea { width: 100%; border: 1px solid var(--rule); background: var(--paper);
 .studio .source-record caption{line-height:1.4}
 .studio .content .source-record thead th{overflow-wrap:normal}
 .studio .title-art h1 em{overflow-wrap:break-word}
-.studio .content .session-sequence .action-title{text-wrap:pretty}
 .studio .content .case-consider{line-height:1.5}
 .studio .content .reading-link .jump{color:#47564b}
 .studio .content .journal-toolbar button:focus-visible,.studio .content .reason-stages button:focus-visible{outline:2px solid white;outline-offset:-4px}
@@ -1507,10 +1497,9 @@ textarea { width: 100%; border: 1px solid var(--rule); background: var(--paper);
 /* Learning stages and resource formats */
 .studio .stage-name h3{display:flex;align-items:center;gap:8px}
 .studio .studio-icon{display:block;flex:none}
-.studio .stage-name .studio-icon,.studio .reason-stage summary .studio-icon{
+.studio .stage-name .studio-icon{
   width:1em;height:1em;color:var(--purple)
 }
-.studio .reason-stage summary .studio-icon{display:inline-block;vertical-align:-.15em;margin-left:6px}
 .studio .links .type,.studio .official-list .doc-type{
   display:inline-flex;align-items:center;justify-self:end;gap:7px;
   max-width:15ch;color:var(--ink-sage);overflow-wrap:normal;text-wrap:balance
@@ -1527,10 +1516,10 @@ textarea { width: 100%; border: 1px solid var(--rule); background: var(--paper);
 .studio .workspace-bar button{gap:5px;white-space:nowrap}
 .studio .workspace-bar .studio-icon{width:17px;height:17px}
 .studio .utilities .studio-icon{width:15px;height:15px}
-.studio .content :is(.document-group h4,.plan-controls legend,.journal-index h2,.small-index span,.writing-column label) .studio-icon{
+.studio .content :is(.plan-controls legend,.journal-index h2,.small-index span) .studio-icon{
   display:inline-block;vertical-align:-.15em;margin-left:7px;color:var(--purple);width:19px;height:19px
 }
-.studio .content :is(.brief-meta dt,.journal-field dt,.journal-toolbar button,.sts-actions button,.folio-footer button,.stage-footer button) .studio-icon{
+.studio .content :is(.brief-meta dt,.journal-toolbar button,.stage-footer button) .studio-icon{
   display:inline-block;vertical-align:-.2em;margin-right:6px;width:16px;height:16px
 }
 .studio .reason-stages .studio-icon{color:var(--rail-lavender);width:20px;height:20px}
@@ -1553,27 +1542,63 @@ textarea { width: 100%; border: 1px solid var(--rule); background: var(--paper);
   .studio .journal-toolbar>div{gap:2px 10px}
 }
 
-/* Learn resource index. The heading and its icon share a single link. */
+/* Shared workspace headings and points. The heading and its icon share a single link. */
 .studio .weekly-resources{padding:0;margin:0;list-style:none}
 .studio .resource-part{padding:12px 0 13px;border-bottom:1px solid var(--line)}
 .studio .resource-part:first-child{padding-top:0}
 .studio .resource-part:last-child{border-bottom:0;padding-bottom:0}
-.studio .resource-part .resource-heading{
+.studio .resource-part .resource-heading,.studio .content button.resource-heading{
   display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--ink);
   font:650 18px/1.35 var(--sans);letter-spacing:-.025em;text-decoration:none
 }
-.studio .resource-part a.resource-heading{color:var(--purple)}
+.studio .resource-part a.resource-heading,.studio .content button.resource-heading{color:var(--purple)}
 .studio .resource-heading .studio-icon{width:22px;height:22px;color:var(--ink-sage)}
-.studio a.resource-heading span:first-child{
+.studio :is(a,button).resource-heading span:first-child{
   text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:#b69ac8
 }
-.studio a.resource-heading:is(:focus-visible,:hover) span:first-child{text-decoration-color:currentColor}
-.studio a.resource-heading:is(:focus-visible,:hover) .studio-icon{color:var(--purple)}
-.studio .resource-part ul{margin:6px 0 0;padding:0 0 0 16px;list-style:disc}
-.studio .resource-part ul li{font:400 14px/1.48 var(--sans);color:var(--ink-sage);padding:0 0 0 1px;text-wrap:pretty}
-.studio .resource-part ul li::marker{color:var(--purple);font-size:.82em}
+.studio :is(a,button).resource-heading:is(:focus-visible,:hover) span:first-child{text-decoration-color:currentColor}
+.studio :is(a,button).resource-heading:is(:focus-visible,:hover) .studio-icon{color:var(--purple)}
+.studio .content .study-points{margin:6px 0 0;padding:0 0 0 16px;list-style:disc}
+.studio .content .study-points li{font:400 14px/1.48 var(--sans);color:var(--ink-sage);padding:0 0 0 1px;text-wrap:pretty}
+.studio .content .study-points li::marker{color:var(--purple);font-size:.82em}
 .studio .resource-extra .resource-heading{font-size:15px;letter-spacing:-.01em;min-height:24px}
 .studio .resource-extra .studio-icon{width:17px;height:17px}
 .studio .weekly-resources + .further{border-top:1px solid var(--line);margin-top:13px;padding-top:12px}
 .studio .further .weekly-resources{margin-top:10px}
+
+.studio .content button.resource-heading{width:100%;padding:0;min-height:28px;text-align:left}
+.studio .content .marked-title{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.studio .content .marked-title .studio-icon{color:var(--ink-sage);width:21px;height:21px}
+.studio .content .stage-title{font:650 clamp(23px,3.6cqw,30px)/1.09 var(--sans);letter-spacing:-.042em;margin-bottom:12px}
+.studio .reason-stage > .study-points{margin-bottom:18px;max-width:69ch}
+.studio .reason-stage > .study-points li{font-size:15px;line-height:1.5;color:var(--ink)}
+.studio .reason-stage > .study-points li+li,.studio .source-folio .study-points li+li{margin-top:5px}
+.studio .content .reason-stage .writing-column label.marked-title{font-size:16px}
+.studio .notes-margin .study-points{margin-bottom:10px}
+.studio .notes-margin .study-points li{color:var(--ink)}
+.studio .case-resource-spread{display:grid;grid-template-columns:minmax(0,.58fr) minmax(0,1fr);gap:18px;align-items:start;border-top:1px solid var(--rule);margin-top:24px;padding-top:12px}
+.studio .content .case-resources-title{margin:8px 0 4px}
+.studio .case-resources+.case-resources{border-top:1px solid var(--line)}
+@container studio (max-width:530px){
+  .studio .case-resource-spread{grid-template-columns:minmax(0,1fr);gap:6px}
+}
+.studio .case-resources summary{color:var(--purple);padding:10px 0;font-size:16px;font-weight:650}
+.studio .case-resources summary .marked-title{display:inline-flex;width:calc(100% - 24px);vertical-align:middle}
+.studio .case-resources .weekly-resources{margin:2px 0 18px 18px}
+.studio .case-resources .resource-part .resource-heading{font-size:16px}
+.studio .case-resources .resource-part .studio-icon{width:18px;height:18px}
+.studio .official-list{border-top:1px solid var(--line);padding-top:12px}
+.studio .official-list .resource-heading{font-size:17px}
+.studio .official-list .study-points{margin-top:4px}
+.studio .session-empty{max-width:none}
+.studio .session-empty>div,.studio .journal-empty>div{background:#fffef7;padding:0 0 18px}
+.studio .session-empty .study-points li+li,.studio .journal-empty .study-points li+li{margin-top:4px}
+.studio .session-sequence .action-number{line-height:1}
+.studio .session-sequence .sts-actions{margin-top:6px;gap:4px}
+.studio .journal-field dt.marked-title{font:650 17px/1.35 var(--sans);letter-spacing:-.025em;text-transform:none;color:var(--ink);margin:0}
+.studio .journal-field .entry-text{margin:7px 0 0}
+.studio .journal-folio .folio-footer{padding-top:14px}
+.studio .journal-empty{padding:16px 0 0;min-height:182px}
+.studio .journal-empty>div{background:#fffef6}
+.studio .journal-empty .study-points{margin-top:5px}
 }`;
