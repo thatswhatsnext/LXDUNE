@@ -2,6 +2,7 @@
 // placement, and the pure logic (entry, planner, storage validation, Markdown export).
 // Run: node scripts/validate-science-teaching-studio.js
 import { readFileSync, readdirSync } from 'node:fs';
+import { studioUnit, studioTerm, studioOptions, studioSnippet } from '../generate/studio-shell.js';
 import { buildJourney } from '../moodle-blocks/learning-journey.js';
 import {
   calendarEntry, nextMilestone, suggestActions, validateState, mdEscape, toMarkdown, sydneyToday, weekRange, RESPONSES,
@@ -95,6 +96,23 @@ check(weekRange(Date.UTC(2026, 6, 27)) === '27 July – 2 August', `weekRange ac
 check(mdEscape('# heading *bold* [x](y) <b>|') === '\\# heading \\*bold\\* \\[x\\](y) \\<b\\>\\|', `mdEscape inline: ${mdEscape('# heading *bold* [x](y) <b>|')}`);
 check(mdEscape('a\n- b\n1. c') === 'a  \n\\- b  \n\\1. c', 'mdEscape keeps lines and escapes list starts');
 const o = read('config/science-teaching-studio/EDSE358-T2-2026.json');
+// Generator shells must load the same offering, even when several sections share a page.
+check(o.unit === studioUnit && o.trimester === studioTerm, 'Studio shell offering must match the overlay');
+const mounts = new Set();
+for (const entry of ['calendar', ...o.studios.map(s => s.week)]) {
+  const opts = studioOptions(entry);
+  const html = studioSnippet('https://example.org', entry);
+  check(opts.initialWeek === entry && html.includes(`"initialWeek": ${JSON.stringify(entry)}`), `shell entry ${entry}`);
+  check(html.includes(`id="${opts.containerId}"`) && !mounts.has(opts.containerId), `unique mount for ${entry}`);
+  check(!/forDate|storage|localhost/.test(html), 'preview settings must stay out of copied shells');
+  mounts.add(opts.containerId);
+}
+for (const entry of [0, 9, 14, '4', null, 1.5]) {
+  let rejected = false;
+  try { studioOptions(entry); } catch (error) { rejected = error instanceof RangeError; }
+  check(rejected, `invalid Weekly Studio entry ${entry}`);
+}
+
 const meta = { product: o.product, unit: o.unit, trimesterLabel: o.trimesterLabel };
 const empty = toMarkdown({ episodes: {} }, o.studios, meta, '2026-12-05');
 check(empty.includes('not an assessment submission or evidence of certified competence') && empty.includes('No reflections recorded yet'), 'empty export');

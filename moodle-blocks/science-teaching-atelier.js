@@ -125,7 +125,22 @@ export function artwork(kind,value,prefix){
 }
 
 
-export const CSS_TEXT = `.sts {
+export const CSS_TEXT = `
+/* Moodle controls the available width. The Studio grows with its content. */
+:host(:not([hidden])) {
+  display:block;
+  min-width:0;
+  height:auto !important;
+  max-height:none !important;
+  overflow:visible !important;
+}
+.sts {
+  /* Reset inherited theme typography too, including tracking and casing. */
+  all:initial;
+  color-scheme:light;
+  -webkit-text-fill-color:currentColor;
+  :focus, [tabindex="-1"] { scroll-margin-block-start:80px; }
+
 
 
 & {
@@ -146,7 +161,7 @@ export const CSS_TEXT = `.sts {
   --serif: Georgia, 'Times New Roman', serif;
   --inset: 28px;
   --gap: 24px;
-  --max: 770px;
+  --max: 1080px;
 }
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -1334,7 +1349,7 @@ textarea { width: 100%; border: 1px solid var(--rule); background: var(--paper);
 }
 .notebook-v01 .small-index select{min-height:42px;padding:7px;background:#fffef6;border:1px solid var(--rule);border-radius:0}
 
-& {display:block;background:#e4e7de;overflow-wrap:anywhere}
+& {display:block;overflow-wrap:anywhere}
 [hidden]{display:none!important}
 .studio{line-height:1.5;text-align:left}
 .sts-sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
@@ -1601,4 +1616,114 @@ textarea { width: 100%; border: 1px solid var(--rule); background: var(--paper);
 .studio .journal-empty{padding:16px 0 0;min-height:182px}
 .studio .journal-empty>div{background:#fffef6}
 .studio .journal-empty .study-points{margin-top:5px}
-}`;
+}
+
+/* Use the available Moodle column width, including when side drawers change. */
+@container studio (width > 770px) {
+  :host .sts {
+    .studio .masthead, .studio .content { --inset:clamp(25px, 6cqw - 21px, 44px); }
+    .studio .brand { font-size:clamp(29px, 2cqw + 14px, 36px); }
+    .studio .imprint { padding-block:clamp(14px, 2cqw - 1px, 21px); }
+    .studio .workspace-nav { gap:clamp(18px, 4cqw - 12px, 32px); }
+    .studio .content { padding-top:clamp(24px, 4cqw - 7px, 36px); }
+    .studio .content .title-art h1 { font-size:min(7.1cqw,66px); }
+    .studio .content .plate { max-width:254px; }
+    .studio .content .study-points li { font-size:clamp(14px, .4cqw + 11px, 15px); }
+
+    /* Learn. Keep the question and department paper on the same spread. */
+    .studio .learn-grid { grid-template-columns:minmax(0,1fr) 30%; gap:40px 3cqw; }
+    .studio .content .question { font-size:min(7.25cqw,67px); }
+    .studio .deck { font-size:clamp(16px, 1cqw + 8px, 19px); max-width:49ch; }
+    .studio .case-column { margin-top:46px; }
+    .studio .case-title { font-size:clamp(20px,2.3cqw,24px); }
+    .studio .working-paper { padding:2cqw 1.7cqw 1.4cqw; }
+    .studio .paper-title { font-size:clamp(19px,2.2cqw,24px); }
+    .studio .working-paper :is(.excerpt,.record td,.record th) { font-size:clamp(11px,1.25cqw,13px); }
+    .studio .working-paper .record th:first-child { width:25%; padding-right:6px; }
+    .studio .index-heading h2 { font-size:min(4.4cqw,40px); }
+    .studio .stage-row { grid-template-columns:6.5cqw 21% minmax(0,1fr); gap:1.5cqw; padding-block:2.6cqw; }
+    .studio .carry p { max-width:48ch; font-size:clamp(28px,3.2cqw,34px); }
+
+    /* Reason. Cap the illustration and preserve a readable writing measure. */
+    .studio .content .reason-intro .title-art h1 { font-size:min(6.35cqw,60px); }
+    .studio .reason-intro .plate { right:1.5%; }
+    .studio :is(.evidence-spread,.reconsider-spread,.working-grid,.case-resource-spread) { gap:3.6cqw; }
+    .studio .writing-column textarea { font-size:16px; line-height:1.5; }
+
+    /* Assess. Give the dates room without stretching the calendar artwork. */
+    .studio .content .assess-intro .title-art h1 { font-size:min(6.95cqw,66px); }
+    .studio .task-schedule { padding-left:30%; }
+    .studio .task-schedule .plate { width:28%; left:0; }
+    .studio .brief-folio { padding:3cqw; }
+    .studio .brief-spread h2 { font-size:min(4cqw,39px); max-width:23ch; text-wrap:balance; }
+    .studio .document-spread { gap:4cqw; }
+
+    /* Plan. Align the session paper with the end of the settings column. */
+    .studio .planning-spread { grid-template-columns:34% minmax(0,1fr); gap:4cqw; }
+    .studio .plan-intro .plate { right:3%; top:58%; }
+    .studio .plan-intro>p:not(.folio-label) { max-width:min(57ch,64%); }
+    .studio .plan-choice { font-size:15px; min-height:50px; }
+    .studio .session-folio { padding-inline:3cqw; }
+    .studio .session-head { margin-inline:-3cqw; padding-inline:3cqw; }
+
+    /* Notebook. Use the same left edge for the heading and the bound page. */
+    .studio .journal-spread { grid-template-columns:28% minmax(0,1fr); gap:4%; }
+    .studio .content .journal-heading .title-art h1 { font-size:min(5.7cqw,54px); }
+    .studio .journal-heading .plate { width:28%; left:0; }
+    .studio .journal-folio { padding:3cqw 3cqw 2.6cqw 4cqw; }
+    .studio .journal-field .entry-text { max-width:65ch; font-size:18px; }
+  }
+}
+
+@container studio (min-width:940px) {
+  :host .sts {
+    .studio .chronology { padding-block:14px; }
+    .studio .workspace-nav .sts-tab { font-size:16px; }
+    .studio :is(.unit,.selected-week,.milestone,.journey,.utilities .utility) { font-size:13px; }
+    .studio .workspace-bar { padding-block:3px 0; }
+    .studio .module-line { margin-bottom:30px; }
+    .studio .module-line strong { font-size:16px; }
+    .studio .deck { margin-top:22px; }
+    .studio .reading-link { margin-top:22px; }
+    .studio .reading-link a:first-child { font-size:16px; padding:12px 18px; }
+    .studio .stage-number { font-size:52px; }
+    .studio .stage-name h3 { font-size:29px; }
+    .studio .content .stage-name p { font-size:13px; }
+    .studio .stage-content > .weekly-resources > .resource-part:has(.study-points) {
+      position:relative; display:grid; grid-template-columns:31% minmax(0,1fr);
+      align-items:start; gap:2cqw; padding-right:36px;
+    }
+    .studio .stage-content > .weekly-resources > .resource-part:has(.study-points) .studio-icon {
+      position:absolute; right:0;
+    }
+    .studio .stage-content > .weekly-resources > .resource-part > .study-points { margin-top:1px; }
+    .studio .carry { display:grid; grid-template-columns:calc(21% + 9.5cqw) 1fr; padding-block:34px; }
+    .studio .carry h2 { margin-top:8px; }
+    .studio .carry p { margin:0; }
+    .studio .reason-stage:has(> .judgement-workspace) {
+      display:grid; grid-template-columns:minmax(0,1fr) 59%;
+      grid-template-rows:max-content max-content 1fr; gap:0 4cqw; align-items:start;
+    }
+    .studio .reason-stage > .source-folio { grid-area:1/2/4/3; margin-top:6px; }
+    .studio .reason-stage > .judgement-workspace { grid-column:1/-1; }
+    .studio .reason-stage > [data-act="doc"] + div {
+      grid-column:1/-1; margin-block:24px; min-width:0; overflow-wrap:anywhere;
+    }
+    .studio .reason-stage > [data-act="doc"] + div:not([hidden]):has(table) {
+      display:grid; grid-template-columns:55% minmax(0,1fr); gap:3cqw; align-items:start;
+    }
+    .studio .reason-stage > [data-act="doc"] + div:not([hidden]):has(table) .observation-list { margin:0; }
+    .studio .reason-stage > .sts-disc { justify-self:start; }
+    .studio .reason-stage > .study-points li { font-size:16px; }
+    .studio .reason-stages .text-btn { padding-block:13px; }
+    .studio .brief-meta { padding-left:28px; }
+    .studio .schedule-row { min-height:52px; font-size:16px; }
+    .studio .official-list .resource-heading { font-size:19px; }
+    .studio .planning-spread .session-empty { min-height:320px; }
+    .studio .content .journal-index .text-btn { font-size:15px; padding-block:16px; }
+    .studio .folio-heading h2 { font-size:43px; }
+    .studio .journal-toolbar { padding-block:13px; }
+    .studio .sts-choose ol { display:grid; grid-template-columns:1fr 1fr; gap:0 3cqw; }
+  }
+}
+`;
