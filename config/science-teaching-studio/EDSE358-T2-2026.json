@@ -66,6 +66,24 @@
       "focus": "Interpret curriculum expectations and translate them into intentional learning.",
       "takeaway": "A syllabus establishes expectations; teachers translate those expectations into purposeful learning.",
       "suggestedApplication": "Identify how syllabus outcomes might inform your plan.",
+      "resourceNotes": {
+        "readings": [
+          "Senior science syllabuses",
+          "Outcomes, content and assessment requirements"
+        ],
+        "path": [
+          "Choose your main teaching area",
+          "Find the outcomes in its senior syllabus"
+        ],
+        "lecture": [
+          "Module 1 presentation slides",
+          "How syllabus structure shapes course planning"
+        ],
+        "forum": [
+          "Describe an assessment task you have seen",
+          "Did it assess the intended syllabus outcomes?"
+        ]
+      },
       "case": {
         "id": "ep01",
         "discipline": "Chemistry and Earth and Environmental Science",
@@ -148,6 +166,24 @@
       "focus": "Connect disciplinary knowledge, scientific practices and the purposes of science teaching.",
       "takeaway": "Science teaching involves purposeful decisions about both scientific knowledge and scientific practices.",
       "suggestedApplication": "Consider assumptions about science teaching in your assessment work.",
+      "resourceNotes": {
+        "readings": [
+          "The nature of science",
+          "How scientific knowledge develops"
+        ],
+        "path": [
+          "Review the materials for Modules 1 and 2",
+          "Which aspect of science is hardest to explain?"
+        ],
+        "lecture": [
+          "Module 2 lecture slides (PDF)",
+          "How scientific practices shape teaching"
+        ],
+        "forum": [
+          "What does it mean to teach in the 21st century?",
+          "Use evidence to support your response"
+        ]
+      },
       "case": {
         "id": "ep02",
         "discipline": "Physics",
@@ -225,6 +261,24 @@
       "focus": "Connect learning models, prior conceptions and instructional choices.",
       "takeaway": "Conceptual development requires more than recall of terminology.",
       "suggestedApplication": "Consider how a named learning model informs your assessment work.",
+      "resourceNotes": {
+        "readings": [
+          "Learning models and constructivist teaching",
+          "How prior ideas shape understanding"
+        ],
+        "path": [
+          "Identify three to five key ideas",
+          "Bring one question to the live session"
+        ],
+        "lecture": [
+          "Module 3A slide folder",
+          "Planning with learning models"
+        ],
+        "forum": [
+          "Outline three to five steps using the 5Es or IGASAR",
+          "Which phase would be hardest to teach, and why?"
+        ]
+      },
       "case": {
         "id": "ep03",
         "discipline": "Chemistry",
@@ -298,6 +352,24 @@
       "focus": "Connect curriculum, learning theory, pedagogy and evidence in a coherent program.",
       "takeaway": "A coherent program connects decisions about what students learn, how they learn and how learning becomes visible.",
       "suggestedApplication": "Use the existing program critique to review sequence and pedagogy in AT1.",
+      "resourceNotes": {
+        "readings": [
+          "Programs and lesson plans",
+          "How learning intentions guide assessment"
+        ],
+        "path": [
+          "Follow the Module 3B sequence",
+          "Prepare a question for the live session"
+        ],
+        "lecture": [
+          "Module 3B lecture slides",
+          "Lesson sequencing and timing"
+        ],
+        "forum": [
+          "Comment on a Module 3B program",
+          "Respond to at least one peer"
+        ]
+      },
       "case": {
         "id": "ep04",
         "discipline": "Biology",
@@ -385,6 +457,24 @@
       "focus": "Use evidence to inform subsequent teaching and learning.",
       "takeaway": "Assessment becomes formative through use of evidence, not its format alone.",
       "suggestedApplication": "Consider how assessment decisions generate actionable evidence.",
+      "resourceNotes": {
+        "readings": [
+          "Assessment for learning",
+          "Feedback, questioning and self-reflection"
+        ],
+        "path": [
+          "Find the Module 4A lecture in the recordings",
+          "Choose a point for feedback in the portfolio task"
+        ],
+        "lecture": [
+          "Module 4 lecture materials",
+          "Using evidence to decide what to teach next"
+        ],
+        "forum": [
+          "Where could teachers or peers offer feedback?",
+          "Suggest a question to prompt student reflection"
+        ]
+      },
       "case": {
         "id": "ep05",
         "discipline": "Chemistry",
@@ -462,6 +552,24 @@
       "focus": "Align intended learning, assessment instruments and defensible interpretations.",
       "takeaway": "Assessment quality depends on the defensibility of interpretations made from evidence.",
       "suggestedApplication": "Consider how AT2 might elicit evidence of intended learning, subject to the actual task instructions.",
+      "resourceNotes": {
+        "readings": [
+          "Designing assessment instruments",
+          "Alignment of outcomes, tasks and criteria"
+        ],
+        "path": [
+          "Review both Module 4B recordings",
+          "Complete the syllabus mapping exercise"
+        ],
+        "lecture": [
+          "Module 4 lecture materials",
+          "Designing Stage 6 assessment tasks"
+        ],
+        "forum": [
+          "Share your syllabus mapping for a task and rubric",
+          "How well do the criteria match the outcomes?"
+        ]
+      },
       "case": {
         "id": "ep06",
         "discipline": "Earth and Environmental Science",
@@ -539,6 +647,24 @@
       "focus": "Reduce unnecessary assessment barriers while preserving the intended construct.",
       "takeaway": "Equity involves reducing unnecessary barriers without changing intended learning expectations.",
       "suggestedApplication": "Review possible assessment barriers and appropriate adjustments.",
+      "resourceNotes": {
+        "readings": [
+          "Designing differentiated assessment",
+          "Access, inclusion and adjustments"
+        ],
+        "path": [
+          "Review the Module 4C recording and NSW resource guide",
+          "Identify a barrier in an assessment task"
+        ],
+        "lecture": [
+          "Module 4 lecture materials",
+          "Adjusting a task while preserving its outcome"
+        ],
+        "forum": [
+          "Where does a task notification support inclusion?",
+          "Explain how you would use one adjustment"
+        ]
+      },
       "case": {
         "id": "ep07",
         "discipline": "Physics",
@@ -616,6 +742,24 @@
       "focus": "Connect criteria, quality descriptors, evidence and feedback to defensible professional judgements.",
       "takeaway": "Rubrics support professional judgement by making expectations and differences in quality visible.",
       "suggestedApplication": "Consider quality descriptors in your assessment design.",
+      "resourceNotes": {
+        "readings": [
+          "Developing rubrics and providing feedback",
+          "Criteria and descriptions of quality"
+        ],
+        "path": [
+          "Review the Module 4D materials in Moodle",
+          "Bring a question about rubrics or feedback"
+        ],
+        "lecture": [
+          "Module 4 lecture materials",
+          "Using feedback to improve learning"
+        ],
+        "forum": [
+          "What makes a rubric useful to teachers and students?",
+          "Share a short reflection on judgement and feedback"
+        ]
+      },
       "case": {
         "id": "ep08",
         "discipline": "Chemistry and Biology",

@@ -41,7 +41,7 @@
   <div id="lxdune-science-studio"></div>
 </main>
 <script type="module">
-  import { renderScienceTeachingStudio } from '../moodle-blocks/science-teaching-studio.js';
+  import { renderScienceTeachingStudio } from '../moodle-blocks/science-teaching-studio.js?v=weekly-1';
   const q = new URLSearchParams(location.search);
   const $ = id => document.getElementById(id);
   $('width').value = q.get('w') ?? 'moodle';
