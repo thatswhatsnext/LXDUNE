@@ -1,0 +1,695 @@
+{
+  "unit": "EDSE358",
+  "trimester": "T2-2026",
+  "trimesterLabel": "Trimester 2, 2026",
+  "product": "Science Teaching Studio",
+  "status": "draft-prototype",
+  "reviewedBy": [],
+  "_note": "DRAFT OVERLAY — newly authored, unreviewed prototype content (handoff: Science Teaching Studio, EDSE358 T2 2026). Studio titles, guiding questions, focus, takeaways, suggested applications, phases and all case material are fictional draft supports that need academic review before any student-facing use. Schedule dates and deadlines come from config/learning-journey/EDSE358.json (checked against the study schedule and config/units/EDSE358.json); activities and links are read from config/units/EDSE358.json at render time. Nothing here is an official Moodle activity.",
+  "journeyConfig": "config/learning-journey/EDSE358.json",
+  "historicalWeek": 4,
+  "phases": [
+    {
+      "id": "I",
+      "label": "Become a designer of learning",
+      "weeks": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "II",
+      "label": "Become an interpreter of learning",
+      "weeks": [
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    {
+      "id": "III",
+      "label": "Connect learning with professional practice",
+      "weeks": []
+    }
+  ],
+  "phaseNote": "Phases are a narrative overlay, not approved curriculum phases or competency levels.",
+  "practiceFraming": "During the professional experience window, you might notice how curriculum, pedagogy, evidence and responsive decisions interact in practice. This is optional framing only: there are no new episodes or activities, and please do not record identifiable school, staff or student information. All eight studios and the assessment resources remain available.",
+  "intensiveFraming": "Week 14 is the Assessment and Intensive Period 2. All eight studios and the assessment resources remain available.",
+  "assessConnections": {
+    "_note": "Draft navigation framing, not exhaustive requirements. Verify against the actual task instructions.",
+    "AT1A": [
+      1,
+      2
+    ],
+    "AT1BD": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "AT2": [
+      5,
+      6,
+      7,
+      8
+    ]
+  },
+  "studios": [
+    {
+      "week": 1,
+      "studioTitle": "Interpret the curriculum",
+      "guidingQuestion": "What am I responsible for teaching, and why?",
+      "focus": "Interpret curriculum expectations and translate them into intentional learning.",
+      "takeaway": "A syllabus establishes expectations; teachers translate those expectations into purposeful learning.",
+      "suggestedApplication": "Identify how syllabus outcomes might inform your plan.",
+      "case": {
+        "id": "ep01",
+        "discipline": "Chemistry and Earth and Environmental Science",
+        "title": "The department plans its senior courses",
+        "scenario": "The department meets to plan its senior courses. Chemistry and EES teachers propose using textbook chapters as their program structure. The head of department asks how the sequence represents the intended learning.",
+        "artefact": {
+          "id": "ep01-minutes",
+          "title": "Department planning meeting — draft minutes",
+          "cards": [
+            {
+              "title": "Program structure",
+              "text": "Both draft programs follow textbook chapter order: reversible reactions and equilibrium in Chemistry, geological hazards in EES."
+            },
+            {
+              "title": "Outcome mapping",
+              "text": "The minutes record that outcomes will be mapped once the activities are selected."
+            },
+            {
+              "title": "Proposed evidence",
+              "text": "End-of-topic tests are proposed. The minutes list what evidence would demonstrate intended learning as an unresolved question."
+            }
+          ],
+          "document": {
+            "caption": "Draft minutes of the department planning meeting (fictional)",
+            "columns": [
+              "Agenda item",
+              "Draft decision",
+              "Unresolved question"
+            ],
+            "rows": [
+              [
+                "Chemistry",
+                "Follow textbook chapters on reversible reactions and equilibrium",
+                "What explanations must learners construct?"
+              ],
+              [
+                "EES",
+                "Follow chapters on geological hazards",
+                "How will learners evaluate evidence of hazard and risk?"
+              ],
+              [
+                "Outcomes",
+                "Map outcomes once the activities are selected",
+                "What should determine the sequence?"
+              ],
+              [
+                "Evidence",
+                "Use end-of-topic tests",
+                "What evidence would demonstrate intended learning?"
+              ]
+            ]
+          }
+        },
+        "initialQuestion": "Where would you begin reviewing the plan?",
+        "choices": [
+          {
+            "id": "coverage",
+            "label": "Review content coverage",
+            "prompt": "How would you distinguish coverage from achievement?"
+          },
+          {
+            "id": "outcomes",
+            "label": "Interpret syllabus outcomes first",
+            "prompt": "How would these inform teaching and assessment choices?"
+          },
+          {
+            "id": "understanding",
+            "label": "Identify desired student understanding",
+            "prompt": "How would you check that it represents syllabus expectations?"
+          }
+        ],
+        "additionalEvidence": "The team has included relevant topics but has not identified how students will reason with scientific evidence in either subject.",
+        "reconsiderQuestion": "How should syllabus expectations shape planning?"
+      }
+    },
+    {
+      "week": 2,
+      "studioTitle": "Teach science as science",
+      "guidingQuestion": "What makes effective science teaching distinctive?",
+      "focus": "Connect disciplinary knowledge, scientific practices and the purposes of science teaching.",
+      "takeaway": "Science teaching involves purposeful decisions about both scientific knowledge and scientific practices.",
+      "suggestedApplication": "Consider assumptions about science teaching in your assessment work.",
+      "case": {
+        "id": "ep02",
+        "discipline": "Physics",
+        "title": "Two ways into force and acceleration",
+        "scenario": "Following the planning meeting, two Physics teachers discuss how to teach the relationship between net force and acceleration.",
+        "artefact": {
+          "id": "ep02-comparison",
+          "title": "Lesson design comparison — department working paper",
+          "cards": [
+            {
+              "title": "Opening",
+              "text": "Approach A opens with worked examples; Approach B opens with motion data from a trolley investigation."
+            },
+            {
+              "title": "Development",
+              "text": "Approach A models calculations and discusses their assumptions; Approach B compares trends while controlling mass and discussing uncertainty."
+            },
+            {
+              "title": "Stated intention",
+              "text": "Both approaches record the same intention: explain motion using forces and evidence."
+            }
+          ],
+          "document": {
+            "caption": "Comparison of two lesson designs (fictional)",
+            "columns": [
+              "Feature",
+              "Approach A",
+              "Approach B"
+            ],
+            "rows": [
+              [
+                "Opening",
+                "Explain the relationship using worked examples",
+                "Examine motion data from a trolley investigation"
+              ],
+              [
+                "Development",
+                "Model calculations and discuss their assumptions",
+                "Compare trends while controlling mass and discussing uncertainty"
+              ],
+              [
+                "Shared intention",
+                "Explain motion using forces and evidence",
+                "Explain motion using forces and evidence"
+              ]
+            ]
+          }
+        },
+        "initialQuestion": "What should inform the choice of approach?",
+        "choices": [
+          {
+            "id": "knowledge",
+            "label": "Necessary scientific knowledge",
+            "prompt": "How might students also learn how scientific claims are supported?"
+          },
+          {
+            "id": "reasoning",
+            "label": "Opportunities for reasoning from evidence",
+            "prompt": "What knowledge and scaffolding would enable productive reasoning?"
+          },
+          {
+            "id": "prior",
+            "label": "Prior knowledge and the relationship between instruction and evidence",
+            "prompt": "What evidence would indicate that the selected approach is appropriate?"
+          }
+        ],
+        "additionalEvidence": "Some students confuse velocity and acceleration; others calculate acceleration accurately but cannot explain the role of net force.",
+        "reconsiderQuestion": "How could explicit instruction and evidence-based reasoning work together?"
+      }
+    },
+    {
+      "week": 3,
+      "studioTitle": "Design for conceptual change",
+      "guidingQuestion": "How do students develop and transform scientific understanding?",
+      "focus": "Connect learning models, prior conceptions and instructional choices.",
+      "takeaway": "Conceptual development requires more than recall of terminology.",
+      "suggestedApplication": "Consider how a named learning model informs your assessment work.",
+      "case": {
+        "id": "ep03",
+        "discipline": "Chemistry",
+        "title": "Before teaching dynamic equilibrium",
+        "scenario": "The Chemistry teacher from the planning meeting investigates students' existing understanding before teaching dynamic equilibrium.",
+        "artefact": {
+          "id": "ep03-diagnostic",
+          "title": "Diagnostic response sheet — fictional anonymised examples",
+          "cards": [
+            {
+              "title": "Response A · reversible",
+              "text": "'A reaction can occur in both directions.'"
+            },
+            {
+              "title": "Response B · at equilibrium",
+              "text": "'The reaction stops.'"
+            },
+            {
+              "title": "Response C · amounts at equilibrium",
+              "text": "'Yes, equilibrium means equal amounts.'"
+            }
+          ],
+          "document": {
+            "caption": "Diagnostic prompts and fictional student responses",
+            "columns": [
+              "Prompt",
+              "Response"
+            ],
+            "rows": [
+              [
+                "What does reversible mean?",
+                "A: A reaction can occur in both directions."
+              ],
+              [
+                "What happens at equilibrium?",
+                "B: The reaction stops."
+              ],
+              [
+                "Are amounts of reactants and products equal at equilibrium?",
+                "C: Yes, equilibrium means equal amounts."
+              ]
+            ]
+          }
+        },
+        "initialQuestion": "What would inform your next instructional decision?",
+        "choices": [
+          {
+            "id": "explain",
+            "label": "Provide a clear explanation",
+            "prompt": "What would show that the explanation changed underlying understanding?"
+          },
+          {
+            "id": "investigate",
+            "label": "Investigate prior conceptions further",
+            "prompt": "How would those findings inform your subsequent choices?"
+          },
+          {
+            "id": "experience",
+            "label": "Design an experience that develops and challenges thinking",
+            "prompt": "What scaffolding would students need to interpret it?"
+          }
+        ],
+        "additionalEvidence": "Some students recall the correct definition after instruction but draw particles as if both reactions have stopped.",
+        "reconsiderQuestion": "How could a learning model inform conceptual development?"
+      }
+    },
+    {
+      "week": 4,
+      "studioTitle": "Design coherent learning",
+      "guidingQuestion": "What makes a teaching program more than a sequence of activities?",
+      "focus": "Connect curriculum, learning theory, pedagogy and evidence in a coherent program.",
+      "takeaway": "A coherent program connects decisions about what students learn, how they learn and how learning becomes visible.",
+      "suggestedApplication": "Use the existing program critique to review sequence and pedagogy in AT1.",
+      "case": {
+        "id": "ep04",
+        "discipline": "Biology",
+        "title": "A draft sequence on membrane transport",
+        "scenario": "The Biology team shares its draft sequence on membrane transport. Drawing on the department's earlier discussions, colleagues ask whether the sequence develops scientific explanations rather than simply covering activities.",
+        "artefact": {
+          "id": "ep04-program",
+          "title": "Draft teaching program excerpt — under review",
+          "cards": [
+            {
+              "title": "Planned activities",
+              "text": "Definitions of diffusion and osmosis, a potato tissue investigation in different sucrose concentrations, a discussion of membranes and transport, and review questions."
+            },
+            {
+              "title": "Concepts named",
+              "text": "Diffusion, osmosis, membranes and transport processes."
+            },
+            {
+              "title": "What the draft records",
+              "text": "Intended understanding for Lessons 1 and 3 is 'Not specified'. Lesson 2 records 'Worksheet completed'; Lesson 4 records 'Questions correct'."
+            }
+          ],
+          "document": {
+            "caption": "Excerpt from a draft Biology teaching program (fictional)",
+            "columns": [
+              "Lesson",
+              "Proposed activity",
+              "Intended understanding/evidence"
+            ],
+            "rows": [
+              [
+                "1",
+                "Introduce diffusion and osmosis definitions",
+                "Not specified"
+              ],
+              [
+                "2",
+                "Investigate changes in potato tissue mass in different sucrose concentrations",
+                "Worksheet completed"
+              ],
+              [
+                "3",
+                "Discuss membranes and transport processes",
+                "Not specified"
+              ],
+              [
+                "4",
+                "Complete review questions",
+                "Questions correct"
+              ]
+            ]
+          }
+        },
+        "initialQuestion": "Where would you begin reviewing the program?",
+        "choices": [
+          {
+            "id": "alignment",
+            "label": "Syllabus alignment",
+            "prompt": "How would you distinguish addressing content from developing intended understanding?"
+          },
+          {
+            "id": "progression",
+            "label": "Conceptual progression",
+            "prompt": "What would show that the sequence supports progression?"
+          },
+          {
+            "id": "evidence",
+            "label": "Assessment evidence",
+            "prompt": "How would you establish alignment between evidence and intended learning?"
+          },
+          {
+            "id": "activities",
+            "label": "Quality of activities",
+            "prompt": "How would you distinguish engaging activities from those that advance understanding?"
+          }
+        ],
+        "additionalEvidence": "Students have not yet been asked to explain net water movement across a selectively permeable membrane, or to connect their investigation data to a particle-level model.",
+        "reconsiderQuestion": "What would make your judgement of program quality defensible?"
+      }
+    },
+    {
+      "week": 5,
+      "studioTitle": "Make learning visible",
+      "guidingQuestion": "How do I recognise learning and respond to it?",
+      "focus": "Use evidence to inform subsequent teaching and learning.",
+      "takeaway": "Assessment becomes formative through use of evidence, not its format alone.",
+      "suggestedApplication": "Consider how assessment decisions generate actionable evidence.",
+      "case": {
+        "id": "ep05",
+        "discipline": "Chemistry",
+        "title": "Exit tickets on dynamic equilibrium",
+        "scenario": "The Chemistry teacher returns to the conceptions found in the diagnostic responses. Exit tickets reveal different understandings; the next lesson has already been planned.",
+        "artefact": {
+          "id": "ep05-exit-tickets",
+          "title": "Exit tickets — dynamic equilibrium",
+          "cards": [
+            {
+              "title": "Response A",
+              "text": "'Forward and reverse reactions continue at equal rates.'"
+            },
+            {
+              "title": "Response B",
+              "text": "'The reaction stops because concentrations no longer change.'"
+            },
+            {
+              "title": "Response C",
+              "text": "'The reactions continue but reactants and products must have equal amounts.'"
+            },
+            {
+              "title": "Lesson timing",
+              "text": "The next lesson was planned before these exit tickets were read."
+            }
+          ],
+          "document": {
+            "caption": "Three fictional exit-ticket responses",
+            "columns": [
+              "Fictional response",
+              "Evidence to consider"
+            ],
+            "rows": [
+              [
+                "A: Forward and reverse reactions continue at equal rates.",
+                "Accurate core statement"
+              ],
+              [
+                "B: The reaction stops because concentrations no longer change.",
+                "Static interpretation"
+              ],
+              [
+                "C: The reactions continue but reactants and products must have equal amounts.",
+                "Confusion between equal rates and amounts"
+              ]
+            ]
+          }
+        },
+        "initialQuestion": "How would you approach the next instructional decision?",
+        "choices": [
+          {
+            "id": "continue",
+            "label": "Continue with the plan",
+            "prompt": "How will the next lesson address the conceptions revealed?"
+          },
+          {
+            "id": "revisit",
+            "label": "Revisit the explanation with the class",
+            "prompt": "How might different learners respond to the same explanation?"
+          },
+          {
+            "id": "adapt",
+            "label": "Gather further evidence and adapt instruction",
+            "prompt": "What further evidence is needed and how will it inform a response?"
+          }
+        ],
+        "additionalEvidence": "Some correct verbal responses coexist with static particle diagrams. The teacher has only sampled three responses here; class-wide prevalence is unknown.",
+        "reconsiderQuestion": "What makes the use of exit tickets formative rather than simply an assessment activity?"
+      }
+    },
+    {
+      "week": 6,
+      "studioTitle": "Design trustworthy evidence",
+      "guidingQuestion": "How do I gather trustworthy evidence of learning?",
+      "focus": "Align intended learning, assessment instruments and defensible interpretations.",
+      "takeaway": "Assessment quality depends on the defensibility of interpretations made from evidence.",
+      "suggestedApplication": "Consider how AT2 might elicit evidence of intended learning, subject to the actual task instructions.",
+      "case": {
+        "id": "ep06",
+        "discipline": "Earth and Environmental Science",
+        "title": "Reviewing a geological hazards assessment",
+        "scenario": "The EES team from the planning meeting reviews a proposed geological hazards assessment using the department's emerging principles for evidence quality.",
+        "artefact": {
+          "id": "ep06-specification",
+          "title": "Draft assessment specification",
+          "cards": [
+            {
+              "title": "Intended learning",
+              "text": "Evaluate geological hazard evidence and explain risk."
+            },
+            {
+              "title": "Draft items",
+              "text": "Define earthquake; list three geological hazards; name instruments used to monitor earthquakes."
+            },
+            {
+              "title": "Evidence recorded",
+              "text": "The specification lists each item as eliciting recall."
+            }
+          ],
+          "document": {
+            "caption": "Draft assessment specification for geological hazards (fictional)",
+            "columns": [
+              "Intended learning",
+              "Draft item",
+              "Evidence elicited"
+            ],
+            "rows": [
+              [
+                "Evaluate geological hazard evidence and explain risk",
+                "Define earthquake",
+                "Recall"
+              ],
+              [
+                "Same intention",
+                "List three geological hazards",
+                "Recall"
+              ],
+              [
+                "Same intention",
+                "Name instruments used to monitor earthquakes",
+                "Recall"
+              ]
+            ]
+          }
+        },
+        "initialQuestion": "What would you prioritise in reviewing this instrument?",
+        "choices": [
+          {
+            "id": "marking",
+            "label": "Consistency of marking",
+            "prompt": "Can consistent marking compensate for incomplete representation of intended learning?"
+          },
+          {
+            "id": "add-item",
+            "label": "Add an evidence-based evaluation item",
+            "prompt": "What data and reasoning would the new item elicit?"
+          },
+          {
+            "id": "alignment",
+            "label": "Review the alignment of the whole instrument",
+            "prompt": "How could you establish a line of sight from intended learning to evidence?"
+          }
+        ],
+        "additionalEvidence": "The team has a fictional map of shaking intensity and population exposure, but it is not used in the draft task. A learner could score highly without evaluating hazard evidence or distinguishing hazard from risk.",
+        "reconsiderQuestion": "What would strengthen the validity of interpretations of performance?"
+      }
+    },
+    {
+      "week": 7,
+      "studioTitle": "Design for equitable participation",
+      "guidingQuestion": "How can learners demonstrate understanding equitably?",
+      "focus": "Reduce unnecessary assessment barriers while preserving the intended construct.",
+      "takeaway": "Equity involves reducing unnecessary barriers without changing intended learning expectations.",
+      "suggestedApplication": "Review possible assessment barriers and appropriate adjustments.",
+      "case": {
+        "id": "ep07",
+        "discipline": "Physics",
+        "title": "Communication demands in a force and motion task",
+        "scenario": "The Physics team revisits its assessment of force and motion. It requires an extended written explanation, and the team considers the relationship between communication demands and the intended scientific reasoning.",
+        "artefact": {
+          "id": "ep07-access-review",
+          "title": "Assessment access review — fictional learner profiles",
+          "cards": [
+            {
+              "title": "Learner A",
+              "text": "Uses labelled force diagrams accurately and explains relationships orally. The review notes extended written organisation as a barrier."
+            },
+            {
+              "title": "Learner B",
+              "text": "Communicates clearly in writing and uses numerical evidence. The review notes unfamiliar task language as affecting interpretation."
+            },
+            {
+              "title": "Shared expectation",
+              "text": "Construct a scientifically defensible explanation using evidence."
+            }
+          ],
+          "document": {
+            "caption": "Fictional learner profiles for an assessment access review",
+            "columns": [
+              "Learner/context",
+              "Strengths and evidence",
+              "Barrier or consideration"
+            ],
+            "rows": [
+              [
+                "Learner A",
+                "Uses labelled force diagrams accurately and explains relationships orally",
+                "Extended written organisation is a barrier"
+              ],
+              [
+                "Learner B",
+                "Communicates clearly in writing and uses numerical evidence",
+                "Unfamiliar task language impedes interpretation"
+              ],
+              [
+                "Shared expectation",
+                "Construct a scientifically defensible explanation using evidence",
+                "Identify which communication demands are integral"
+              ]
+            ]
+          }
+        },
+        "initialQuestion": "How could the team respond?",
+        "choices": [
+          {
+            "id": "same",
+            "label": "Use the same format for all learners",
+            "prompt": "Do identical conditions necessarily provide equitable opportunities?"
+          },
+          {
+            "id": "scaffolds",
+            "label": "Provide appropriate scaffolds",
+            "prompt": "How would you support learners without supplying the reasoning being assessed?"
+          },
+          {
+            "id": "formats",
+            "label": "Consider alternative evidence formats where permitted",
+            "prompt": "How would you maintain the intended construct and comparability of evidence?"
+          }
+        ],
+        "additionalEvidence": "The fictional task specifies explanation using evidence, but the team must check the actual syllabus, assessment requirements and adjustment obligations before changing conditions. No learner diagnosis is assumed.",
+        "reconsiderQuestion": "How would you justify an adjustment that amplifies strengths and preserves learning expectations?"
+      }
+    },
+    {
+      "week": 8,
+      "studioTitle": "Make quality visible",
+      "guidingQuestion": "How do I communicate quality and support improvement?",
+      "focus": "Connect criteria, quality descriptors, evidence and feedback to defensible professional judgements.",
+      "takeaway": "Rubrics support professional judgement by making expectations and differences in quality visible.",
+      "suggestedApplication": "Consider quality descriptors in your assessment design.",
+      "case": {
+        "id": "ep08",
+        "discipline": "Chemistry and Biology",
+        "title": "Moderating a rubric descriptor",
+        "scenario": "The department moderates responses after its assessment review. Chemistry teachers disagree about a rubric descriptor; Biology colleagues note a parallel issue when judging membrane transport explanations.",
+        "artefact": {
+          "id": "ep08-moderation",
+          "title": "Department moderation working notes",
+          "cards": [
+            {
+              "title": "Draft descriptor",
+              "text": "'Demonstrates a thorough understanding of dynamic equilibrium.'"
+            },
+            {
+              "title": "Teacher views",
+              "text": "Teacher A: accurate terminology is enough for this level. Teacher B: quality depends on explaining the relationship between reaction rates and concentrations."
+            },
+            {
+              "title": "Response excerpt",
+              "text": "'Both reactions continue at equal rates, so concentrations remain constant.'"
+            }
+          ],
+          "document": {
+            "caption": "Moderation working notes (fictional)",
+            "columns": [
+              "Evidence",
+              "Extract"
+            ],
+            "rows": [
+              [
+                "Draft descriptor",
+                "Demonstrates a thorough understanding of dynamic equilibrium."
+              ],
+              [
+                "Fictional student response",
+                "Both reactions continue at equal rates, so concentrations remain constant."
+              ],
+              [
+                "Teacher A",
+                "Accurate terminology is enough for this level."
+              ],
+              [
+                "Teacher B",
+                "Quality depends on explaining the relationship between reaction rates and concentrations."
+              ],
+              [
+                "Biology parallel",
+                "Teachers need shared expectations about connecting osmosis observations to membrane and particle-level explanations."
+              ]
+            ]
+          }
+        },
+        "initialQuestion": "What would help establish shared judgements of quality?",
+        "choices": [
+          {
+            "id": "detail",
+            "label": "Add more detailed descriptors",
+            "prompt": "Would more detail necessarily resolve differences in interpretation?"
+          },
+          {
+            "id": "samples",
+            "label": "Discuss sample responses",
+            "prompt": "How might shared examination of evidence support consistency?"
+          },
+          {
+            "id": "alignment",
+            "label": "Review alignment between intended learning, criteria and descriptors",
+            "prompt": "What language would make meaningful differences in quality observable?"
+          }
+        ],
+        "additionalEvidence": "Adjacent rubric levels rely on terms such as 'thorough' and 'sound' without specifying observable differences in scientific reasoning.",
+        "reconsiderQuestion": "How could shared expectations be established without reducing judgement to keyword counting?"
+      }
+    }
+  ],
+  "_cardsNote": "Iteration 2: evidence cards are neutral observations that summarise each fictional document; interpretations are left to the learner's reasoning. Card wording is new draft text for academic review."
+}
