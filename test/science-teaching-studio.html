@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Science Teaching Studio prototype — EDSE358</title>
+<style>
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: #e4e7de; color: #222; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 10px 16px; background: #192f29; color: #fff; font-size: .9rem; }
+  .bar label { display: flex; gap: 6px; align-items: center; }
+  .bar select, .bar input, .bar button { font: inherit; }
+  .frame { margin: 24px auto; padding: 0; }
+  .frame[data-w="moodle"] { max-width: 770px; }
+  .frame[data-w="desktop"] { max-width: 1240px; }
+  .frame[data-w="tablet"] { max-width: 600px; }
+  .frame[data-w="mobile"] { max-width: 320px; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <strong>Science Teaching Studio · Contemporary Atelier · Moodle preview</strong>
+  <label>Content width
+    <select id="width">
+      <option value="moodle">Moodle content (770px)</option>
+      <option value="desktop">Wide (~1200px)</option>
+      <option value="tablet">Tablet (600px)</option>
+      <option value="mobile">Narrow (320px)</option>
+    </select>
+  </label>
+  <label>Entry
+    <select id="week">
+      <option value="">Historical default (Week 4)</option>
+      <option value="1">Week 1</option><option value="2">Week 2</option><option value="3">Week 3</option><option value="4">Week 4</option><option value="5">Week 5</option><option value="6">Week 6</option><option value="7">Week 7</option><option value="8">Week 8</option>
+      <option value="calendar">Calendar mode</option>
+    </select>
+  </label>
+  <label>Calendar date <input id="date" type="date"></label>
+  <label><input id="nostore" type="checkbox"> Simulate blocked storage</label>
+</div>
+<main class="frame" id="frame" data-w="moodle">
+  <div id="lxdune-science-studio"></div>
+</main>
+<script type="module">
+  import { renderScienceTeachingStudio } from '../moodle-blocks/science-teaching-studio.js';
+  const q = new URLSearchParams(location.search);
+  const $ = id => document.getElementById(id);
+  $('width').value = q.get('w') ?? 'moodle';
+  $('week').value = q.get('week') ?? '';
+  $('date').value = q.get('date') ?? '';
+  $('nostore').checked = q.has('nostore');
+  $('frame').dataset.w = $('width').value;
+  $('width').onchange = () => { $('frame').dataset.w = $('width').value; };
+  const reload = () => {
+    const p = new URLSearchParams({ w: $('width').value });
+    if ($('week').value) p.set('week', $('week').value);
+    if ($('date').value) p.set('date', $('date').value);
+    if ($('nostore').checked) p.set('nostore', '');
+    if (q.get('workspace')) p.set('workspace', q.get('workspace'));
+    if (q.get('store')) p.set('store', q.get('store'));
+    location.search = p;
+  };
+  for (const k of ['week', 'date', 'nostore']) $(k).onchange = reload;
+  if (q.has('nostore')) {
+    // Test only: make localStorage throw, as in a locked-down or private browser.
+    Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('blocked', 'SecurityError'); } });
+  }
+  // ?store=<name> uses a disposable storage key, so testing never touches saved reflections.
+  await renderScienceTeachingStudio({ forUnit: 'EDSE358', initialWeek: q.get('week') || undefined, forDate: q.get('date') || undefined,
+    storage: q.get('store') ? `lxdune:sts-test:${q.get('store')}` : undefined });
+  // Direct review links use the same workspace controls as the student view.
+  const workspace = q.get('workspace');
+  const tab = [...document.querySelectorAll('.workspace-bar button')].find(button =>
+    button.dataset.ws === workspace || (workspace === 'notebook' && button.dataset.act === 'notebook'));
+  if (tab) {
+    tab.click();
+    window.scrollTo(0, 0);
+  }
+</script>
+</body>
+</html>

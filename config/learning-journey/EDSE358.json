@@ -1,0 +1,96 @@
+{
+  "unit": "EDSE358",
+  "trimester": "T2-2026",
+  "status": "prototype",
+  "_note": "Learning Journey prototype (handoff 2026-11, iteration 4). 'schedule' and 'milestones' follow the EDSE358 T2 2026 study schedule, which is authoritative for dates and deadlines; scripts/validate-learning-journey.js checks them against config/units/EDSE358.json. Everything under weeks[].brief is NEW interface copy written for usability testing: it is not Moodle content and has not been reviewed. Learning activities and links are read from config/units/EDSE358.json at render time, never stored here.",
+  "initialWeek": 4,
+  "phases": [
+    { "label": "Plan teaching and learning", "weeks": [1, 2, 3, 4] },
+    { "label": "Assess and report", "weeks": [5, 6, 7, 8] }
+  ],
+  "professionalExperience": { "weeks": "9–13", "start": "2026-08-17", "end": "2026-09-20", "label": "Flexible window for professional experience" },
+  "assessmentPeriod": { "week": 14, "start": "2026-09-21", "label": "Assessment and Intensive Period 2" },
+  "milestones": [
+    { "id": "AT1A", "task": "AT1", "dateField": "duePartA", "label": "AT1 Part A", "detail": "Mandatory forum post", "due": "2026-07-05", "weight": 5 },
+    { "id": "AT1BD", "task": "AT1", "dateField": "due", "label": "AT1 Parts B–D", "detail": "Teaching and learning program", "due": "2026-07-26", "weight": 55 },
+    { "id": "AT2", "task": "AT2", "dateField": "due", "label": "AT2", "detail": "Assessment design: critique, redesign and reflection", "due": "2026-09-06", "weight": 40 }
+  ],
+  "unverifiedLinks": [
+    { "week": 4, "field": "liveHub", "reason": "Points to course section 477946, outside the T2 2026 section range (4938xx); may be the T1 course. Confirm before linking." }
+  ],
+  "weeks": [
+    {
+      "week": 1, "module": "1", "start": "2026-06-22", "title": "The Senior Science Syllabus",
+      "scheduleActions": ["Download both assessment tasks", "Make a plan to complete them"],
+      "brief": {
+        "guidingQuestion": "How do senior science syllabuses shape what and how we teach?",
+        "focus": "Get to know how your senior science syllabus is organised, and how its outcomes and content guide planning decisions.",
+        "applyPrompt": "As you read, note how syllabus outcomes will shape the planning decisions you make in AT1.",
+        "relevance": "Every program, lesson and assessment you design starts from the syllabus. Knowing its structure lets you plan with purpose rather than for coverage."
+      }
+    },
+    {
+      "week": 2, "module": "2", "start": "2026-06-29", "title": "The Nature of Science Teaching",
+      "brief": {
+        "guidingQuestion": "What does effective, evidence-informed science teaching look like?",
+        "focus": "Explore how students learn and which evidence-based practices support learning in senior science.",
+        "applyPrompt": "Choose one evidence-based practice from this module and note where it could strengthen a lesson in your AT1 program.",
+        "relevance": "Drawing on evidence about how students learn helps you explain and justify your teaching choices to colleagues and supervising teachers."
+      }
+    },
+    {
+      "week": 3, "module": "3A", "start": "2026-07-06", "title": "Learning Models and Constructivist Teaching",
+      "brief": {
+        "guidingQuestion": "How can learning models help students build their own understanding of science ideas?",
+        "focus": "Examine constructivist learning models and how they give structure to a sequence of science learning.",
+        "applyPrompt": "Decide which learning model will frame the sequence of lessons in your AT1 program, and note why it suits your topic.",
+        "relevance": "A learning model gives your lessons a coherent shape that moves students from their prior ideas towards deeper scientific understanding."
+      }
+    },
+    {
+      "week": 4, "module": "3B", "start": "2026-07-13", "title": "Programs and Lesson Plans",
+      "brief": {
+        "guidingQuestion": "How do we turn syllabus outcomes and learning theory into a coherent teaching program?",
+        "focus": "Explore how teachers structure and justify a sequence of senior science learning.",
+        "applyPrompt": "Use your analysis of a program to review the sequence and pedagogical decisions in AT1.",
+        "relevance": "Planning a coherent sequence requires teachers to connect syllabus outcomes, prior learning, teaching approaches, appropriate resources and evidence of student learning."
+      }
+    },
+    {
+      "week": 5, "module": "4A", "start": "2026-07-20", "title": "Assessment for Learning",
+      "brief": {
+        "guidingQuestion": "How can assessment move student learning forward, not just measure it?",
+        "focus": "Explore how formative assessment and feedback support learning during a unit of work.",
+        "applyPrompt": "Before you submit AT1, check that your program includes formative assessment that informs your next teaching steps.",
+        "relevance": "Assessment for learning helps you respond to what students understand now, rather than waiting until the end of a unit."
+      }
+    },
+    {
+      "week": 6, "module": "4B", "start": "2026-07-27", "title": "Designing Assessment Instruments",
+      "brief": {
+        "guidingQuestion": "How do we design assessment tasks that align with syllabus outcomes?",
+        "focus": "Analyse how outcomes, task design, the evidence students produce and marking criteria fit together.",
+        "applyPrompt": "Use this module's alignment principles as a lens for the assessment task you will critique in AT2.",
+        "relevance": "Well-aligned tasks give students a fair chance to show what they know, and give you trustworthy evidence for reporting."
+      }
+    },
+    {
+      "week": 7, "module": "4C", "start": "2026-08-03", "title": "Designing Differentiated Assessment",
+      "brief": {
+        "guidingQuestion": "How can assessment be adjusted so that every student can demonstrate their learning?",
+        "focus": "Explore inclusive assessment principles, adjustments and Universal Design for Learning in senior science.",
+        "applyPrompt": "Consider how the task you are critiquing for AT2 could be adjusted for diverse learners without changing what it assesses.",
+        "relevance": "Every class includes students with a wide range of needs. Designing inclusive assessment is part of your professional and legal responsibilities."
+      }
+    },
+    {
+      "week": 8, "module": "4D", "start": "2026-08-10", "title": "Developing Rubrics and Providing Feedback",
+      "brief": {
+        "guidingQuestion": "How do rubrics and feedback help students understand quality and improve?",
+        "focus": "Examine how rubrics communicate expectations and how feedback supports consistent judgement.",
+        "applyPrompt": "Look at the marking criteria in the task you are critiquing for AT2: do they describe quality clearly enough to guide students?",
+        "relevance": "Clear criteria and timely feedback help students act on your judgements, and support consistent reporting across a faculty."
+      }
+    }
+  ]
+}
