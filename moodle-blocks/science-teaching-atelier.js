@@ -1726,4 +1726,9 @@ textarea { width: 100%; border: 1px solid var(--rule); background: var(--paper);
     .studio .sts-choose ol { display:grid; grid-template-columns:1fr 1fr; gap:0 3cqw; }
   }
 }
+
+/* A narrow Moodle column can be smaller than the device viewport. */
+@container studio (max-width:300px) {
+  :host .sts .studio .journal-toolbar>div { grid-template-columns:minmax(0,1fr); }
+}
 `;
