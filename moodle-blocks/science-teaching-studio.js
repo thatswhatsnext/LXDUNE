@@ -16,7 +16,7 @@
 //   config/science-teaching-studio/<UNIT>-<TRIMESTER>.json   DRAFT overlay: studio framing and fictional cases
 // State is private browser-local storage only: no network writes, analytics, identity or Moodle completion.
 
-import { artwork, CSS_TEXT, studioIcon } from './science-teaching-atelier.js?v=atelier-wide-1';
+import { artwork, CSS_TEXT, studioIcon } from './science-teaching-atelier.js?v=atelier-wide-2';
 import { buildJourney, safeUrl } from './learning-journey.js?v=weekly-1';
 
 const BASE = new URL('..', import.meta.url).href;
@@ -778,8 +778,10 @@ function createStudio(mount, { overlay, jCfg, unitCfg, unitMap }, { initialWeek,
       ui.planDraft={}; focusId='h-saved'; announce('Current session kept.');
     } else if (a === 'week') {
       ui.journeyOpen=false;
-      setWeek(Number(b.dataset.week), { keepWs: !!b.dataset.keepWs });
-      if (!b.closest('.sts-rail')) focusId = b.dataset.keepWs ? 'h-plan' : 'h-learn';
+      // The inline chooser opens a week in the workspace that requested it.
+      const keepWs = !!b.dataset.keepWs || !!b.closest('.sts-choose');
+      setWeek(Number(b.dataset.week), { keepWs });
+      if (!b.closest('.sts-rail')) focusId = 'h-' + ui.workspace;
     } else if (a === 'period') { focusId='h-orient'; ui.journeyOpen=false; ui.week = null; ui.period = b.dataset.period; ui.workspace = 'learn'; ui.notebook = false; announce(`${b.dataset.period === 'pe' ? d.pe.label : d.ap.label} shown`); }
     else if (a === 'step') {
       const i = weekIds.indexOf(ui.week) + Number(b.dataset.dir);
