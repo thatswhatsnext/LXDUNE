@@ -140,7 +140,7 @@
 </div>
 
 <script type="module">
-  import { studioUnit, studioTerm, studioSnippet } from './studio-shell.js?v=atelier-wide-2';
+  import { studioUnit, studioTerm, studioSnippet } from './studio-shell.js?v=cairns-1';
   const PAGES_BASE = 'https://thatswhatsnext.github.io/LXDUNE';
 
   const unitSel = document.getElementById('sel-unit');
@@ -984,12 +984,18 @@
           key: full ? 'studio-full' : 'studio-weekly',
           title: full ? 'Science Teaching Studio — Full Studio' : `Weekly Studio — Week ${entry}`,
           badge: 'Prototype', badgeClass: 'badge-ready',
-          code: studioSnippet(PAGES_BASE, entry), rows: 13,
+          code: studioSnippet(PAGES_BASE, entry), rows: 14,
           preview: '../test/science-teaching-studio.html?shell=' + (full ? 'full' : `weekly&week=${entry}`),
           note: (full ? 'Use on the unit home page. The calendar selects the opening view in Sydney time.'
             : `Use in the Week ${entry} section. All eight weeks remain available.`) +
-            ' Paste once in Moodle’s HTML editor. The Studio fits the available column up to 1080 px. The preview saves notes separately.',
+            ' Paste once in Moodle’s HTML editor. My Learning Journey appears above the Studio unless you use the optional sidebar below. Automatic stones and illustrated companions are saved per Moodle account in this browser. The preview uses temporary progress.',
         };
+      });
+      if (cards.length) cards.push({
+        key: pageType, title: 'My Learning Journey — optional sidebar', rows: 2,
+        badge: 'Once per course', badgeClass: 'badge-ready',
+        code: '<div id="lxdune-edse358-journey-sidebar">My Learning Journey</div>',
+        note: 'Paste once in a Moodle Text block above Unit key info on Studio pages. Both Studio shells use this space automatically. Replace any previous Journey block content to avoid a duplicate companion.',
       });
       allShells.unshift(...cards);
     }
