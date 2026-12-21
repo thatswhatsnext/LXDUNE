@@ -235,7 +235,7 @@ function makeStore(key) {
 // initialWeek: undefined → configured historical week (4); 'calendar' → Australia/Sydney date; a number → that week.
 // forDate: 'YYYY-MM-DD' to preview calendar mode on another date.
 export async function renderScienceTeachingStudio({
-  forUnit = 'EDSE358', trimester = 'T2-2026', initialWeek, forDate, containerId = 'lxdune-science-studio', storage,
+  forUnit = 'EDSE358', trimester = 'T2-2026', initialWeek, forDate, companion = false, containerId = 'lxdune-science-studio', storage,
 } = {}) {
   const host = document.getElementById(containerId);
   if (!host) { console.warn(`[science-teaching-studio] No element with id="${containerId}"`); return; }
@@ -261,6 +261,10 @@ export async function renderScienceTeachingStudio({
     initialWeek, forDate, prefix: containerId,
     store: makeStore(storage ?? `lxdune:science-teaching-studio:${forUnit}:${trimester}:v1`),
   });
+  if (companion && forUnit === 'EDSE358' && trimester === 'T2-2026') {
+    const { mountJourney } = await import('./studio-journey/mount.js?v=cairns-1');
+    mountJourney(host);
+  }
 }
 
 function createStudio(mount, { overlay, jCfg, unitCfg, unitMap }, { initialWeek, forDate, prefix, store }) {
@@ -720,6 +724,8 @@ function createStudio(mount, { overlay, jCfg, unitCfg, unitMap }, { initialWeek,
     const current = ui.notebook ? 'notebook' : ui.workspace;
     app.innerHTML = `<div class="studio learn-v02 ${current}-v01" ${ui.focus?'data-focus-mode':''}>
       ${shellHtml()}<main class="content" aria-label="${ui.notebook?'Notebook':wsLabel(current)}">${view}</main></div>`;
+    mount.host.dataset.journeyWeek = ui.week ?? '';
+    if (record) mount.host.dispatchEvent(new Event('lxdune:studio-week', { bubbles: true }));
     const target = (focusId ? mount.getElementById(id(focusId)) : null) ?? (active ? mount.getElementById(active) : null);
     target?.focus({ preventScroll: !focusId });
     if (record && ui.week != null) { state.lastWeek = ui.week; state.lastWorkspace = ui.workspace; save(); }

@@ -99,9 +99,17 @@ const o = read('config/science-teaching-studio/EDSE358-T2-2026.json');
 // Generator shells must load the same offering, even when several sections share a page.
 check(o.unit === studioUnit && o.trimester === studioTerm, 'Studio shell offering must match the overlay');
 const mounts = new Set();
+const journey = readFileSync(new URL('moodle-blocks/studio-journey/journey.js', root), 'utf8');
+check(!/SANDPIT|mod\/choice\/view|course-32946|journey:32946:/.test(journey), 'no pilot-only course or companion links');
+const { default: artwork } = await import('../moodle-blocks/studio-journey/illustrations.js');
+for (const key of ['0','1','2','3','4', ...['scholar','scout','tinker'].flatMap(name =>
+  ['rest','walk','wave','beckon'].map(state => name + state))]) {
+  check(artwork[key]?.startsWith('<svg'), `missing Journey artwork: ${key}`);
+}
 for (const entry of ['calendar', ...o.studios.map(s => s.week)]) {
   const opts = studioOptions(entry);
   const html = studioSnippet('https://example.org', entry);
+  check(opts.companion === true && html.includes('"companion": true'), `journey companion for ${entry}`);
   check(opts.initialWeek === entry && html.includes(`"initialWeek": ${JSON.stringify(entry)}`), `shell entry ${entry}`);
   check(html.includes(`id="${opts.containerId}"`) && !mounts.has(opts.containerId), `unique mount for ${entry}`);
   check(!/forDate|storage|localhost/.test(html), 'preview settings must stay out of copied shells');
