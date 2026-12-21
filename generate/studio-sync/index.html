@@ -1,0 +1,21 @@
+<!doctype html><html lang=en-AU><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Studio · Automatic sync</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e7e9df;color:#19312a;font:15px/1.45 Arial,sans-serif}main{max-width:1440px;margin:auto}
+header{background:#18312a;color:#fbfaef;display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:7px;padding:12px 18px}
+header strong{font:italic 23px Georgia}header span{font-weight:bold;color:#dcf28a;font-size:14px}
+header span[data-alert=yes]{color:#ffd4b1}details{background:#e8def3;padding:8px 18px;font-size:14px}summary{cursor:pointer;font-weight:bold}p{max-width:75ch}
+section{display:grid;grid-template-columns:minmax(0,1fr) 274px;gap:12px;align-items:start;margin-top:12px}
+aside{grid-area:1/2;position:sticky;top:6px;background:#faf9f0;padding:12px;min-width:0}
+#mount{min-width:0}h2{font-size:12px;letter-spacing:.09em;text-transform:uppercase;margin:14px 0 6px}
+#weeks{font-size:13px;font-variant-numeric:tabular-nums}.row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;padding:6px 2px;border-top:1px solid #ccd3bf;align-items:center}.row span{text-align:right}.active{font-weight:bold;color:#683a92;background:#eee6fa}
+nav{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 10px}button{cursor:pointer;padding:9px 12px;border:1px solid #27453d;background:#fffef2;color:inherit;font-weight:bold}button[aria-pressed=true]{background:#653792;color:white;border-color:#653792}
+#origin{font-size:13px;margin:6px 0}#origin:empty{display:none}
+@media(max-width:850px){section{display:flex;flex-direction:column}aside,#mount{width:100%;position:static}aside{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#lxdune-edse358-journey-sidebar{flex:1 1 240px;max-width:360px}aside>div:last-child{flex:1 1 220px}h2{margin:0}#weeks{display:grid;grid-template-columns:repeat(4,1fr)}.row{display:block;text-align:center}.row span{display:block}.row:first-child{display:none}.row span:before{content:attr(data-label) ' ';font-size:11px}}
+</style>
+<main><header><strong>My Learning Journey</strong><span id=status role=status>Connecting to Moodle…</span></header>
+<details><summary>Automatic sync across all eight weeks</summary>
+<p>When you open this activity, Moodle restores your companion and combines saved lights and stones with this browser’s progress. Changes here save automatically. Reopen to see other devices’ changes. If two devices choose different companions at the same revision, choose again on entry.</p>
+<p>Only your companion, Learn lights and cairn stones travel with you. Notebook text, reasoning and plan details stay on this device. Moodle records the attempt and authorised staff can see its data. No score is sent.</p></details><div hidden id=resolve>Choose your companion to resolve simultaneous changes. </div>
+<section><aside><div id=lxdune-edse358-journey-sidebar></div><div><h2>Your trail</h2><p id=origin></p></div></aside>
+<div id=mount><nav id=choices aria-label="Studio entry"><button id=full aria-pressed=true>Full Studio</button></nav><div id=studio>Opening Studio…</div></div></section></main>
+<script src=sync.js></script></html>
