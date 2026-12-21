@@ -151,7 +151,7 @@
 </div>
 
 <script type="module">
-  import { studioUnit, studioTerm, studioSnippet, moodleLaunch, moodleSidebar } from './studio-shell.js?v=sync-drawer-2';
+  import { studioUnit, studioTerm, studioSnippet, moodleLaunch, moodleSidebar } from './studio-shell.js?v=sync-drawer-3';
   const PAGES_BASE = 'https://thatswhatsnext.github.io/LXDUNE';
 
   const unitSel = document.getElementById('sel-unit');
@@ -1025,7 +1025,7 @@
         key: pageType, title: 'My Learning Journey — companion sidebar', rows: 12,
         badge: 'Once per Unit', badgeClass: 'badge-ready',
         code: moodleSidebar(activity, entries[0]),
-        note: 'Paste once into a Moodle Text block above Unit key info. The drawer shows progress on this browser. Open Studio to sync other devices.'
+        note: 'Paste once into a Moodle Text block above Unit key info. Replace any earlier companion block contents. The drawer follows weekly links and shows progress on this browser. Open Studio to sync other devices.'
       });
       if (cards.length && !useSync) cards.push({
         key: pageType, title: 'My Learning Journey — optional sidebar', rows: 2,

@@ -83,6 +83,16 @@ function renderDrawer(art, activity, initial) {
   }
   week.onchange=()=>{try {localStorage.setItem(last,week.value)} catch {} paint()};
   link.onclick=()=>{try {sessionStorage.setItem('studio-entry:'+unit+':'+uid+':'+activity,JSON.stringify({week:Number(week.value),until:Date.now()+120000}))} catch {}};
+  // Follow same-tab weekly links for this activity, including existing Moodle snippets.
+  document.addEventListener('click', event => {
+    const a = event.target.closest('a');
+    if (!a || a.href !== link.href || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const match = a.textContent.trim().match(/^Open Weekly Studio · Week ([1-8])$/);
+    if (match) {
+      week.value = match[1];
+      week.onchange();
+    }
+  }, true);
   window.addEventListener('storage',paint);
   window.addEventListener('pageshow',paint);
   paint();
