@@ -114,6 +114,17 @@
       <label for="studio-week">Opening week</label>
       <select id="studio-week"></select>
     </div>
+    <fieldset id="sync-options" hidden>
+      <legend>Studio progress</legend>
+      <label for="saving">Save progress</label>
+      <select id="saving"><option value="browser">This browser</option><option value="moodle">Across devices in Moodle</option></select>
+      <div id="activity-setup" hidden>
+        <p><a href="./studio-sync/journey-sync.zip" download>Download the EDSE358 T2 2026 package</a>. Add it once as a SCORM activity in this Unit. Under Appearance → Show more, set <strong>Student skip content structure page → Always</strong> and Disable preview mode → Yes. Use Current window, one resumable attempt, maximum grade 0 and no completion. Reuse its link for all eight weeks.</p>
+        <label for="activity-url">Moodle activity link</label>
+        <input id="activity-url" type="url" style="width:100%">
+        <p>Confirm the activity belongs to this Unit. Students save inside the activity. If the requested week does not open automatically, select it in the player.</p>
+      </div>
+    </fieldset>
     <p class="studio-hint" id="studio-hint" hidden></p>
     <div class="form-row" id="task-row" style="display:none;">
       <label for="sel-task">Assessment task</label>
@@ -140,7 +151,7 @@
 </div>
 
 <script type="module">
-  import { studioUnit, studioTerm, studioSnippet } from './studio-shell.js?v=learn-lights-1';
+  import { studioUnit, studioTerm, studioSnippet, moodleLaunch, moodleSidebar } from './studio-shell.js?v=sync-drawer-2';
   const PAGES_BASE = 'https://thatswhatsnext.github.io/LXDUNE';
 
   const unitSel = document.getElementById('sel-unit');
@@ -190,7 +201,12 @@
     const group = document.createElement('optgroup');
     group.label = 'Science Teaching Studio';
     group.append(new Option('Full Studio', 'studio-full'), new Option('Weekly Studio', 'studio-weekly'));
+    const saving = document.getElementById('saving');
+    saving.addEventListener('change', syncSelectors);
     function syncSelectors() {
+      document.getElementById('sync-options').hidden = !group.isConnected ||
+        !['all','studio-full','studio-weekly'].includes(typeSel.value);
+      document.getElementById('activity-setup').hidden = saving.value !== 'moodle';
       const weekly = typeSel.value === 'studio-weekly';
       document.getElementById('studio-week-row').hidden = !weekly;
       studioHint.hidden = !weekly && typeSel.value !== 'studio-full';
@@ -570,6 +586,13 @@
     const pageType = document.getElementById('sel-type').value;
     const btn      = document.getElementById('gen-btn');
 
+    const useSync = !document.getElementById('sync-options').hidden &&
+      document.getElementById('saving').value === 'moodle';
+    const activity = document.getElementById('activity-url').value.trim();
+    if (useSync) {
+      try { moodleLaunch(activity, 'calendar'); }
+      catch { showError('Paste the UNE Moodle SCORM activity link for this Unit.'); return; }
+    }
     btn.disabled = true;
     btn.textContent = 'Loading…';
 
@@ -980,6 +1003,13 @@
         : pageType === 'studio-weekly' ? [Number(studioWeek.value)] : [];
       const cards = entries.map(entry => {
         const full = entry === 'calendar';
+        if (useSync) return {
+          key: full ? 'studio-full' : 'studio-weekly',
+          title: full ? 'Full Studio' : 'Weekly Studio · Week '+entry,
+          badge: 'Moodle sync', badgeClass: 'badge-ready',
+          code: moodleLaunch(activity, entry), rows: 6,
+          note: 'Paste into the Unit HTML editor. Open in the same tab. Set Student skip content structure page to Always for direct launch. Reopen to see changes from another device.'
+        };
         return {
           key: full ? 'studio-full' : 'studio-weekly',
           title: full ? 'Science Teaching Studio — Full Studio' : `Weekly Studio — Week ${entry}`,
@@ -991,7 +1021,13 @@
             ' Paste once in Moodle’s HTML editor. My Learning Journey appears above the Studio unless you use the optional sidebar below. Automatic stones and illustrated companions are saved per Moodle account in this browser. The preview uses temporary progress.',
         };
       });
-      if (cards.length) cards.push({
+      if (cards.length && useSync) cards.push({
+        key: pageType, title: 'My Learning Journey — companion sidebar', rows: 12,
+        badge: 'Once per Unit', badgeClass: 'badge-ready',
+        code: moodleSidebar(activity, entries[0]),
+        note: 'Paste once into a Moodle Text block above Unit key info. The drawer shows progress on this browser. Open Studio to sync other devices.'
+      });
+      if (cards.length && !useSync) cards.push({
         key: pageType, title: 'My Learning Journey — optional sidebar', rows: 2,
         badge: 'Once per Unit', badgeClass: 'badge-ready',
         code: '<div id="lxdune-edse358-journey-sidebar">My Learning Journey</div>',
