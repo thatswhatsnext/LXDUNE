@@ -1,4 +1,4 @@
-import art from './illustrations.js?v=cairns-1';
+import art from './illustrations.js?v=learn-lights-1';
 
 const $ = (id) => document.getElementById(id),
   titles = [
@@ -199,15 +199,14 @@ let pet = 0,
   local = [],
   statusText = 'Checking Moodle…',
   full = false;
-function inCourse() {
+function inUnit() {
   return !!frame?.isConnected;
 }
-// One boolean for a verified student, offering and week. Never use a shared fallback.
-const applied = new Set();
-let applyScope = '',
-  applyError = false;
+// Independent keys avoid lost updates between tabs. Keep the original Apply key.
+const savedLights = Array.from({ length: 8 }, () => new Set());
+let lightScope = '';
 function scopeForStudent() {
-  if (!inCourse()) return '';
+  if (!inUnit()) return '';
   const doc = parent.document,
     cfg = parent.M?.cfg;
   const uid =
@@ -221,25 +220,29 @@ function scopeForStudent() {
   if (!/^[1-9]\d*$/.test(String(course))) return '';
   return 'journey:' + course + ':EDSE358:T2-2026:apply:v1:' + uid + ':week:';
 }
-function restoreApply() {
-  applyScope = scopeForStudent();
-  if (!applyScope) return;
+function lightKey(week, index) {
+  const prefix = index === 3 ? lightScope : lightScope.replace(':apply:v1:', ':learn:v1:');
+  return prefix + (week + 1) + (index === 3 ? '' : ':' + stages[index].toLowerCase());
+}
+function restoreLights() {
+  if (!lightScope || scopeForStudent() !== lightScope) return;
   try {
-    for (let n = 1; n <= 8; n++) if (localStorage.getItem(applyScope + n) === '1') applied.add(n - 1);
+    savedLights.forEach((lights, week) => {
+      stages.forEach((_, index) => {
+        if (localStorage.getItem(lightKey(week, index)) === '1') lights.add(index);
+      });
+    });
   } catch {
-    applyError = true;
+    temporary = true;
   }
 }
-function rememberApply(week) {
-  if (!applyScope || scopeForStudent() !== applyScope) {
-    applyError = true;
-    return;
-  }
+function rememberLight(week, index) {
+  if (!lightScope || scopeForStudent() !== lightScope || savedLights[week].has(index)) return;
   try {
-    localStorage.setItem(applyScope + (week + 1), '1');
-    applied.add(week);
+    localStorage.setItem(lightKey(week, index), '1');
+    savedLights[week].add(index);
   } catch {
-    applyError = true;
+    temporary = true;
   }
 }
 function cursorIcon() {
@@ -256,21 +259,14 @@ function update() {
     const s = (store[i] ??= { note: '', hidden: false, choice: null, marks: [] });
     const now = local.filter((x) => x.week === i);
     const seen = recent.filter((x) => x.week === i);
-    const ordered = [...new Set([...seen, ...now].map((x) => x.index))];
-    if (applied.has(i) && !ordered.includes(3)) ordered.push(3);
-    s.events = ordered.map((k) => [
-      k,
-      [
-        seen.some((x) => x.index === k) ? 'Moodle · recent access' : '',
-        now.some((x) => x.index === k)
-          ? 'Studio link selected'
-          : k === 3 && applied.has(i)
-            ? 'Portal selected · saved on this browser'
-            : '',
-      ]
-        .filter(Boolean)
-        .join(' + '),
-    ]);
+    s.events = [];
+    stages.forEach((_, k) => {
+      const evidence = [];
+      if (seen.some((x) => x.index === k)) evidence.push('Moodle · recent access');
+      if (now.some((x) => x.index === k)) evidence.push('Studio link selected');
+      if (savedLights[i].has(k)) evidence.push('Saved on this browser');
+      if (evidence.length) s.events.push([k, evidence.join(' + ')]);
+    });
   }
   draw();
   refreshGame();
@@ -324,7 +320,10 @@ async function recentItems() {
     )
       throw Error();
     recent = mapRecent(rows);
-    for (const item of recent) if (item.index === 0) record(item.week, 0);
+    for (const item of recent) {
+      rememberLight(item.week, item.index);
+      if (item.index === 0) record(item.week, 0);
+    }
     statusText =
       'Moodle · ' + recent.length + ' recent Studio ' + (recent.length === 1 ? 'match' : 'matches');
   } catch {
@@ -334,7 +333,7 @@ async function recentItems() {
   update();
 }
 function openView(show) {
-  if (!inCourse() || show === full) return;
+  if (!inUnit() || show === full) return;
   full = show;
   document.body.classList.toggle('block', !full);
   if (show) {
@@ -358,7 +357,7 @@ function openView(show) {
   window.scrollTo(0, 0);
 }
 function observed(e) {
-  if (!e.isTrusted || e.defaultPrevented || !inCourse() || (e.type === 'auxclick' && e.button !== 1)) return;
+  if (!e.isTrusted || e.defaultPrevented || !inUnit() || (e.type === 'auxclick' && e.button !== 1)) return;
   const path = e.composedPath(),
     a = path.find((x) => x.tagName === 'A');
   if (!a) return;
@@ -377,8 +376,10 @@ function observed(e) {
     u.pathname === '/course/section.php' &&
     /^\d+$/.test(u.searchParams.get('id'));
   if (index === 3 && section && u.searchParams.get('id') !== '493801') return;
-  if (!section && !moduleId(a.href)) return;
-  if (index === 3) rememberApply(week);
+  // The Studio also supplies direct Zoom, Echo360 and Moodle file links.
+  if (!section && !moduleId(a.href) && !(index !== 3 && u.protocol === 'https:' &&
+      (u.origin === parent.location.origin || ['une-au.zoom.us', 'echo360.net.au'].includes(u.hostname)))) return;
+  rememberLight(week, index);
   active = host;
   w = week;
   local.push({ week, index, label: 'Studio link selected', time: Date.now() });
@@ -386,11 +387,12 @@ function observed(e) {
   update();
 }
 function init() {
-  restoreApply();
+  lightScope = scopeForStudent();
+  restoreLights();
   restoreTrail();
   monitor();
   document.body.classList.toggle('block', !full);
-  if (inCourse()) {
+  if (inUnit()) {
     parent.document.addEventListener('click', observed, true);
     parent.document.addEventListener('auxclick', observed, true);
 
@@ -414,6 +416,7 @@ function init() {
     if (parent.document.hidden) return;
     recentItems();
   }
+  update();
   recentItems();
 }
 
@@ -879,7 +882,7 @@ function restoreActions() {
     for (let k = 0; k < 4; k++) if (preference('activity:' + i + ':' + k) === '1') stones[i] |= 1 << k;
 }
 function workspaceClick(e) {
-  if (!e.isTrusted || !inCourse() || (e.type === 'auxclick' && e.button !== 1)) return;
+  if (!e.isTrusted || !inUnit() || (e.type === 'auxclick' && e.button !== 1)) return;
   const el = e.composedPath().find((x) => x.matches?.('a[href],button,input[data-plan]'));
   const root = el?.getRootNode();
   if (!/^lxdune-studio-edse358-t2-2026-/.test(root?.host?.id || '')) return;
@@ -925,7 +928,7 @@ function workspaceClick(e) {
 }
 function monitor() {
   restoreActions();
-  if (!inCourse()) return;
+  if (!inUnit()) return;
   const doc = parent.document;
   for (const t of ['click', 'auxclick']) doc.addEventListener(t, workspaceClick, true);
   window.addEventListener(
@@ -936,7 +939,13 @@ function monitor() {
     { once: true },
   );
   window.addEventListener('storage', (e) => {
-    if (e.key?.includes(':activity:')) {
+    if (!lightScope || scopeForStudent() !== lightScope) return;
+    if (e.newValue === '1' && (e.key?.startsWith(lightScope) ||
+        e.key?.startsWith(lightScope.replace(':apply:v1:', ':learn:v1:')))) {
+      restoreLights();
+      update();
+    }
+    if (e.key?.startsWith(lightScope.replace(':apply:v1:', ':trail:v1:') + 'activity:')) {
       restoreActions();
       syncCard();
     }
@@ -984,8 +993,8 @@ let quiet = false,
   temporary = false;
 function preference(key, value) {
   try {
-    if (!applyScope || scopeForStudent() !== applyScope) throw Error();
-    const id = applyScope.replace(':apply:v1:', ':trail:v1:') + key;
+    if (!lightScope || scopeForStudent() !== lightScope) throw Error();
+    const id = lightScope.replace(':apply:v1:', ':trail:v1:') + key;
     if (value === undefined) return localStorage.getItem(id);
     localStorage.setItem(id, String(value));
   } catch {
@@ -1066,7 +1075,7 @@ function syncCard() {
   const focus = document.activeElement?.dataset.do;
   $('compact').innerHTML = full ? '' : note();
   if (!full) {
-    if (inCourse())
+    if (inUnit())
       frame.style.height =
         Math.ceil(document.querySelector('main').getBoundingClientRect().height + 4) + 'px';
   } else {
@@ -1151,7 +1160,7 @@ function syncCard() {
           (s, i) => '<p>' + s + ' · ' + (state().events.find((x) => x[0] === i)?.[1] || 'No signal') + '</p>',
         )
         .join('') +
-      '<p>Lights show recent Moodle matches or Studio clicks. Only Explore adds a Learn stone. Apply never adds an Assess stone. Recent items can drop out of view.</p>' +
+      '<p>Lights show Moodle access or a Studio link selection. Saved lights stay on this browser after recent items disappear. Only Explore adds a Learn stone. Apply never adds an Assess stone.</p>' +
       btn(null, 'refresh', 'Refresh activity') +
       '</details></div>' +
       note() +
@@ -1162,7 +1171,7 @@ function syncCard() {
 function openSpace(i) {
   const root = active?.shadowRoot;
   if (!root) {
-    $('feedback').textContent = 'Open Week ' + (w + 1) + ' in the Studio on the course page.';
+    $('feedback').textContent = 'Open Week ' + (w + 1) + ' in the Studio on the Unit page.';
     return;
   }
   if (Number(active.dataset.journeyWeek) !== w + 1)
@@ -1185,7 +1194,7 @@ document.addEventListener('click', (e) => {
   const i = +a.slice(-1);
   if (a === 'open') {
     openView(true);
-    $('backCourse').focus();
+    $('backUnit').focus();
     return;
   }
   if (a === 'refresh') return recentItems();
@@ -1207,7 +1216,7 @@ $('pet').onchange = (e) => {
   preference('guide', who);
   syncCard();
 };
-$('backCourse').onclick = () => openView(false);
+$('backUnit').onclick = () => openView(false);
 $('myWeek').onclick = () => switchTab(false);
 $('myArcade').onclick = () => switchTab(true);
 document.addEventListener('keydown', (e) => {
@@ -1215,7 +1224,7 @@ document.addEventListener('keydown', (e) => {
 });
 if (embedded)
   new ResizeObserver(() => {
-    if (!full && inCourse())
+    if (!full && inUnit())
       frame.style.height =
         Math.ceil(document.querySelector('main').getBoundingClientRect().height + 4) + 'px';
   }).observe(document.querySelector('main'));

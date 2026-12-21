@@ -1,7 +1,7 @@
 // Only this offering has a Studio overlay and a checked teaching schedule.
 export const studioUnit = 'EDSE358';
 export const studioTerm = 'T2-2026';
-export const studioModule = 'moodle-blocks/science-teaching-studio.js?v=cairns-1';
+export const studioModule = 'moodle-blocks/science-teaching-studio.js?v=learn-lights-1';
 
 export function studioOptions(entry) {
   if (entry !== 'calendar' && !(Number.isInteger(entry) && entry >= 1 && entry <= 8)) {

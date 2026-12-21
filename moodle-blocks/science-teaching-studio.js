@@ -262,7 +262,7 @@ export async function renderScienceTeachingStudio({
     store: makeStore(storage ?? `lxdune:science-teaching-studio:${forUnit}:${trimester}:v1`),
   });
   if (companion && forUnit === 'EDSE358' && trimester === 'T2-2026') {
-    const { mountJourney } = await import('./studio-journey/mount.js?v=cairns-1');
+    const { mountJourney } = await import('./studio-journey/mount.js?v=learn-lights-1');
     mountJourney(host);
   }
 }
