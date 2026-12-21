@@ -97,7 +97,7 @@
         <option value="assessment-hybrid">Assessment page (hybrid layout)</option>
         <option value="all-assessments">All assessments (tabbed)</option>
         <option value="assessment-nav">Assessment navigation</option>
-        <option value="course-hub">Course hub</option>
+        <option value="course-hub">Unit hub</option>
         <option value="presubmission-checklist">Pre-submission checklist</option>
         <option value="unit-key-info">Unit key info (navigation)</option>
         <option value="assessment-status">Assessment status (navigation)</option>
@@ -140,7 +140,7 @@
 </div>
 
 <script type="module">
-  import { studioUnit, studioTerm, studioSnippet } from './studio-shell.js?v=cairns-1';
+  import { studioUnit, studioTerm, studioSnippet } from './studio-shell.js?v=learn-lights-1';
   const PAGES_BASE = 'https://thatswhatsnext.github.io/LXDUNE';
 
   const unitSel = document.getElementById('sel-unit');
@@ -730,7 +730,7 @@
       },
       {
         key: 'course-hub',
-        title: 'Course hub',
+        title: 'Unit hub',
         badge: 'blocks.js', badgeClass: 'badge-ready',
         code: shellCourseHub(unit, tri, year),
         note: `Static block — paste once. Lists all weeks as CSS-only collapsible rows. Uses <code>data-lx-block="course-hub"</code> container.`,
@@ -993,7 +993,7 @@
       });
       if (cards.length) cards.push({
         key: pageType, title: 'My Learning Journey — optional sidebar', rows: 2,
-        badge: 'Once per course', badgeClass: 'badge-ready',
+        badge: 'Once per Unit', badgeClass: 'badge-ready',
         code: '<div id="lxdune-edse358-journey-sidebar">My Learning Journey</div>',
         note: 'Paste once in a Moodle Text block above Unit key info on Studio pages. Both Studio shells use this space automatically. Replace any previous Journey block content to avoid a duplicate companion.',
       });
