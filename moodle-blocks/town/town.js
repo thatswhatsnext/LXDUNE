@@ -8,6 +8,12 @@ const STATE = { empty: 'UI-STATE-1', started: 'UI-STATE-2', finished: 'UI-STATE-
 const REPAIRS = ['sig', 'ass', 'gat', 'lan'];
 const TABS = [['town', 'UI-TAB-1'], ['drafts', 'UI-TAB-2'], ['align', 'UI-TAB-3']];
 const WIDE = '(min-width: 940px)';
+// The map's state marks: an empty ring, a half-filled ring, a filled ring with a tick.
+const MARK = Object.fromEntries(Object.entries({
+  empty: '<circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/>',
+  started: '<circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 1.5a5.5 5.5 0 0 1 0 11Z" fill="currentColor"/>',
+  finished: '<circle cx="7" cy="7" r="6.5" fill="currentColor"/><path d="M4 7.2l2.2 2.4l3.9-4.6" fill="none" style="stroke: var(--tw-card)" stroke-width="1.9"/>',
+}).map(([k, d]) => [k, `<svg class="tw-mark" viewBox="0 0 14 14" aria-hidden="true">${d}</svg>`]));
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const fill = (s, v = {}) => String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m));
@@ -33,14 +39,15 @@ export function mountTown(element, { content, links = {}, store, week } = {}) {
   let tab = 'town';
   let firstScreen = true;
   let walkGroup = 0;
-  let recovered = false;
   let status = '';
   let dead = false;
 
   loadCss();
   element.classList.add('tw');
   // The announcer sits outside what render() replaces, so screen readers hear every change to it.
-  element.innerHTML = '<div class="tw-body"></div><p class="tw-sr" role="status" aria-live="polite" data-show="say"></p>';
+  // The recovery notice and the announcer sit outside what render() replaces, so each is spoken only when it changes.
+  element.innerHTML = '<p class="tw-rec" role="alert" hidden></p><div class="tw-body"></div>'
+    + '<p class="tw-sr" role="status" aria-live="polite" data-show="say"></p>';
   const $ = sel => element.querySelector(sel);
 
   // ---- state ------------------------------------------------------------------------------------
@@ -60,8 +67,13 @@ export function mountTown(element, { content, links = {}, store, week } = {}) {
   const pressed = on => ` aria-pressed="${on ? 'true' : 'false'}"`;
 
   function strip(v) {
-    return v.places.map(p => btn(`go:${p.id}`, `data-go="${p.id}" class="${p.state === 'finished' ? 'done' : ''}"`,
-      `<b>${esc(weekLabel(p))}</b>${esc(ui[`UI-STRIP-${p.id.toUpperCase()}`])}`, p.current ? ' aria-current="location"' : '')).join('');
+    return v.places.map(p => {
+      const label = ui[`UI-STRIP-${p.id.toUpperCase()}`];
+      // UI-MAP-2's slots filled in the order the button shows them: "Week 1, Archive, finished".
+      const name = t('UI-MAP-2', { place: weekLabel(p), week: label, state: ui[STATE[p.state]] });
+      return btn(`go:${p.id}`, `data-go="${p.id}" class="${p.state === 'finished' ? 'done' : ''}" aria-label="${esc(name)}"`,
+        `<b>${MARK[p.state]}${esc(weekLabel(p))}</b>${esc(label)}`, p.current ? ' aria-current="location"' : '');
+    }).join('');
   }
 
   function step(n, title, body) {
@@ -231,8 +243,7 @@ export function mountTown(element, { content, links = {}, store, week } = {}) {
     const body = tab === 'drafts' ? draftsView() : tab === 'align' ? alignView() : townView(v);
     const keep = $('.tw-weeks')?.scrollLeft || 0;
     $('.tw-body').innerHTML = `<header class="tw-top"><h1>${esc(ui['UI-TITLE'])}</h1><div class="tw-tabs" role="tablist">${TABS.map(([k, id]) =>
-      `<button type="button" role="tab" id="tw-tab-${k}" data-k="tab:${k}" data-tab="${k}" aria-selected="${tab === k}" aria-controls="tw-main">${esc(ui[id])}</button>`).join('')}</div></header>
-      ${recovered ? `<p class="tw-rec" role="alert">${esc(ui['UI-REC-1'])}</p>` : ''}
+      `<button type="button" role="tab" id="tw-tab-${k}" data-k="tab:${k}" data-tab="${k}" aria-selected="${tab === k}" tabindex="${tab === k ? 0 : -1}" aria-controls="tw-main">${esc(ui[id])}</button>`).join('')}</div></header>
       <p class="tw-status">${esc(ui[STATUS[status]] || '')}</p>
       <div id="tw-main" role="tabpanel" aria-labelledby="tw-tab-${tab}">${body}</div>`;
     const weeks = $('.tw-weeks');
@@ -326,7 +337,7 @@ export function mountTown(element, { content, links = {}, store, week } = {}) {
     } else if (d.hours) {
       act({ type: 'hours', floor: Number(d.hours), by: Number(d.by) });
       const m = viewOf(content, state).hours.message;
-      heard = msg(Object.values(p.hourMessages).find(x => x.id === m.id), m.n);
+      heard = `${t('UI-HRS-3', { n: state.progress.hours[Number(d.hours)] })} ${msg(Object.values(p.hourMessages).find(x => x.id === m.id), m.n)}`;
     } else if (d.walk) {
       act({ type: 'walk', floor: Number(d.walk), mark: d.mark });
       const wv = viewOf(content, state).walk;
@@ -345,6 +356,15 @@ export function mountTown(element, { content, links = {}, store, week } = {}) {
   }
 
   function onKey(e) {
+    if (e.target.matches?.('[role="tab"]') && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) {
+      e.preventDefault();
+      const i = TABS.findIndex(([k]) => k === tab);
+      const n = TABS.length;
+      tab = TABS[{ ArrowLeft: (i + n - 1) % n, ArrowRight: (i + 1) % n, Home: 0, End: n - 1 }[e.key]][0];
+      firstScreen = false;
+      render();
+      return refocus(`tab:${tab}`);
+    }
     const place = e.target.closest?.('.tw-map [data-place]');
     if (place && (e.key === 'Enter' || e.key === ' ')) {
       e.preventDefault();
@@ -373,7 +393,7 @@ export function mountTown(element, { content, links = {}, store, week } = {}) {
     const loaded = await store.load();
     if (dead) return;
     state = loaded.state;
-    recovered = loaded.recovered === true;
+    if (loaded.recovered === true) Object.assign($('.tw-rec'), { hidden: false, textContent: ui['UI-REC-1'] });
     status = store.status();
     store.onStatus(s => {
       if (dead) return;
