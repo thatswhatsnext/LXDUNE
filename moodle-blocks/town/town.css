@@ -1,0 +1,173 @@
+/* The town's screens (contracts section 6). Every rule sits under .tw so Moodle's own styles are untouched.
+   Map colours: every --town-* key from PAL in art.js, for light and dark, so art.js never needs its
+   light-dark() fallback, which older Safari cannot read. */
+.tw {
+  --town-ink: #4a4338; --town-sea: #a9cdd2; --town-land: #a9bf94; --town-land2: #bccfa8; --town-land3: #7e9a6a;
+  --town-town: #e3d6b4; --town-town2: #eee4c9; --town-town3: #b7a47c; --town-mist: #dfe3da; --town-mist2: #e9ece4;
+  --town-mist3: #bcc5bb; --town-water: #7db3bb; --town-water2: #90c3c9; --town-water3: #5b939c; --town-wave: #d5ecec;
+  --town-tree: #5c7a4c; --town-leaf: #7e9a6a; --town-wall: #f3e7cc; --town-side: #d2c29b; --town-cream: #e6d8b5;
+  --town-ghost: #f6f4ee; --town-ghost2: #ebe8dd; --town-door: #5b4a3a; --town-wood: #a9794a; --town-teal: #3f6a78;
+  --town-rust: #b5603f; --town-moss: #4f7a3a; --town-plum: #694488; --town-gold: #d9a43b; --town-sky: #8fb7bd;
+  --town-lamp: #f7dc8a; --town-sand: #d9b56a; --town-stone: #b9a98a; --town-amber: #c07a2c; --town-signal: #a85f18;
+  --town-white: #ffffff; --town-base: #a99a80; --town-floor: #f1dfae; --town-floor2: #cdb274; --town-unlit: #8c7f69;
+  --town-lit: #f0b93f; --town-ruin: #b9b2a6; --town-ruin2: #958d80; --town-roofold: #7d7468; --town-dark: #5b564d;
+  --town-road: #6f7d78; --town-t0: #694488; --town-t1: #2c6273; --town-t2: #4f7a3a; --town-t3: #b06a22;
+  --town-ring: #694488; --town-pill: #ffffff; --town-pilltext: #1f2a30; --town-big: #694488; --town-bigtext: #ffffff;
+  --town-skin0: #8a5a3c; --town-skin1: #d9a37c; --town-skin2: #f0c9a4; --town-skin3: #6d4630; --town-skin4: #c68b62;
+  --town-skin5: #a8714c; --town-hair0: #2b211b; --town-hair1: #5a3a26; --town-hair2: #8a5a38; --town-hair3: #c9a15a;
+  --tw-bg: #dbe8e6; --tw-card: #ffffff; --tw-ink: #1f2a30; --tw-soft: #4a5558; --tw-line: #c9d3cf; --tw-pick: #efe7f5;
+  --tw-plum: #694488; --tw-on: #ffffff; --tw-good: #e4eedb; --tw-wash: #f1f4ef;
+  --tw-c0: #694488; --tw-c1: #2c6273; --tw-c2: #426b2c; --tw-c3: #8d4f14;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  .tw {
+    --town-ink: #4a4338; --town-sea: #1b4650; --town-land: #4f6a45; --town-land2: #5d7a52; --town-land3: #33482d;
+    --town-town: #8f8467; --town-town2: #a3987b; --town-town3: #5f553d; --town-mist: #4a5b5d; --town-mist2: #566869;
+    --town-mist3: #34423f; --town-water: #2f6670; --town-water2: #3a7680; --town-water3: #1f4a52; --town-wave: #7fb3ba;
+    --town-tree: #3f5a34; --town-leaf: #5c7a4c; --town-wall: #e2d4b2; --town-side: #b9a982; --town-cream: #cfc09c;
+    --town-ghost: #7f8f8c; --town-ghost2: #6f7f7c; --town-door: #5b4a3a; --town-wood: #a9794a; --town-teal: #3f6a78;
+    --town-rust: #b5603f; --town-moss: #4f7a3a; --town-plum: #694488; --town-gold: #d9a43b; --town-sky: #8fb7bd;
+    --town-lamp: #f7dc8a; --town-sand: #d9b56a; --town-stone: #b9a98a; --town-amber: #c07a2c; --town-signal: #e6b078;
+    --town-white: #ffffff; --town-base: #a99a80; --town-floor: #e6d2a0; --town-floor2: #bfa466; --town-unlit: #5f5546;
+    --town-lit: #f0b93f; --town-ruin: #9a9388; --town-ruin2: #7a7266; --town-roofold: #6a6156; --town-dark: #3e3a34;
+    --town-road: #9aaba6; --town-t0: #c9aee2; --town-t1: #8cc6d6; --town-t2: #a7cf8e; --town-t3: #e6b078;
+    --town-ring: #e3cff5; --town-pill: #1d3236; --town-pilltext: #eef3ee; --town-big: #c9aee2; --town-bigtext: #1c1426;
+    --town-skin0: #8a5a3c; --town-skin1: #d9a37c; --town-skin2: #f0c9a4; --town-skin3: #6d4630; --town-skin4: #c68b62;
+    --town-skin5: #a8714c; --town-hair0: #2b211b; --town-hair1: #5a3a26; --town-hair2: #8a5a38; --town-hair3: #c9a15a;
+    --tw-bg: #14262a; --tw-card: #1d3236; --tw-ink: #eef3ee; --tw-soft: #b9c7c4; --tw-line: #3a5257; --tw-pick: #3d3150;
+    --tw-plum: #c9aee2; --tw-on: #1c1426; --tw-good: #2a4230; --tw-wash: #243c40;
+    --tw-c0: #c9aee2; --tw-c1: #8cc6d6; --tw-c2: #a7cf8e; --tw-c3: #e6b078;
+    color-scheme: dark;
+  }
+}
+
+.tw {
+  display: block; background: var(--tw-bg); color: var(--tw-ink); border-radius: 20px;
+  padding: 16px 12px 32px; font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; text-align: left;
+  overflow-wrap: anywhere;
+}
+.tw *, .tw *::before, .tw *::after { box-sizing: border-box; min-width: 0; }
+.tw h1, .tw h2, .tw h3 {
+  font-family: Georgia, "Times New Roman", serif; font-weight: 600; line-height: 1.15; margin: 0; color: inherit;
+  text-wrap: balance;
+}
+.tw h1 { font-size: clamp(28px, 5vw, 44px); }
+.tw h2 { font-size: 28px; }
+.tw h3 { font-size: 20px; }
+.tw p, .tw ul { margin: 0; }
+.tw button, .tw input, .tw textarea { font: inherit; color: inherit; letter-spacing: normal; text-transform: none; }
+.tw button {
+  cursor: pointer; min-height: 44px; border: 1.5px solid var(--tw-line); background: var(--tw-card); border-radius: 12px;
+  padding: 9px 14px; text-align: left; box-shadow: none; margin: 0;
+}
+.tw button[aria-pressed="true"], .tw button[aria-selected="true"], .tw button[aria-current] {
+  background: var(--tw-pick); border-color: var(--tw-plum);
+}
+.tw button.tw-go { background: var(--tw-plum); color: var(--tw-on); border-color: var(--tw-plum); font-weight: 600; }
+.tw button.tw-gap { color: var(--tw-soft); }
+.tw :focus-visible { outline: 3px solid var(--tw-plum); outline-offset: 2px; }
+.tw h2:focus { outline: none; }
+.tw h2:focus-visible { outline: 3px solid var(--tw-plum); }
+.tw input, .tw textarea {
+  width: 100%; max-width: none; border: 1.5px solid var(--tw-line); background: var(--tw-wash); border-radius: 10px;
+  padding: 10px 12px; font-size: 16px; line-height: 1.5; margin: 0; height: auto;
+}
+.tw ::placeholder { color: var(--tw-soft); opacity: 1; }
+.tw textarea { min-height: 132px; resize: vertical; display: block; }
+.tw label { font-weight: 600; display: block; margin: 0 0 6px; }
+.tw a { color: var(--tw-plum); }
+.tw-small { font-size: 14px; color: var(--tw-soft); line-height: 1.5; }
+.tw-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.tw-top { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: end; justify-content: space-between; margin-bottom: 12px; }
+.tw-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.tw-tabs button { padding-inline: 16px; font-weight: 600; }
+.tw-status { font-size: 14px; color: var(--tw-soft); margin-bottom: 10px; }
+.tw-status:empty { display: none; }
+.tw-rec, .tw-else { background: var(--tw-pick); border-left: 4px solid var(--tw-plum); border-radius: 10px; padding: 10px 12px; }
+.tw-rec { margin-bottom: 12px; }
+.tw-else { font-size: 15px; }
+.tw-first { background: var(--tw-card); border-radius: 16px; padding: 14px 16px; display: grid; gap: 6px; margin-bottom: 12px; }
+.tw-lead { max-width: 68ch; margin-bottom: 16px; }
+
+.tw-weeks { display: flex; gap: 6px; overflow-x: auto; padding: 3px 3px 10px; margin: 0 -3px 4px; }
+.tw-weeks button { flex: 1 0 82px; text-align: center; padding: 6px; line-height: 1.3; font-size: 14px; }
+.tw-weeks button b { display: block; }
+.tw-weeks button.done { background: var(--tw-good); }
+.tw-weeks button.done[aria-current] { background: var(--tw-pick); }
+
+.tw-town { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
+.tw-mapbox { background: var(--town-sea); border-radius: 20px; overflow: hidden; }
+.tw-mapbox svg { display: block; width: 100%; height: auto; }
+.tw-map a { cursor: pointer; }
+.tw-map a:focus { outline: none; }
+.tw-map a:focus-visible .ring { stroke: var(--town-ring); stroke-width: 6; }
+@media (min-width: 940px) {
+  .tw { padding: 20px 18px 40px; }
+  .tw-town { grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr); align-items: start; }
+  .tw-left { position: sticky; top: 12px; }
+  .tw-mapbox svg { max-height: calc(100vh - 150px); }
+}
+
+.tw-panel { background: var(--tw-card); border-radius: 20px; padding: 18px 16px; display: grid; gap: 18px; }
+.tw-intro { display: grid; gap: 8px; }
+.tw-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tw-ask { font-weight: 600; font-size: 18px; }
+.tw-chip { display: inline-block; font-size: 14px; font-weight: 600; border-radius: 999px; padding: 3px 11px; color: var(--tw-on); }
+.tw-c0 { background: var(--tw-c0); }
+.tw-c1 { background: var(--tw-c1); }
+.tw-c2 { background: var(--tw-c2); }
+.tw-c3 { background: var(--tw-c3); }
+.tw-step { display: grid; gap: 10px; border-top: 1.5px solid var(--tw-line); padding-top: 16px; }
+.tw-opts, .tw-list { display: grid; gap: 8px; }
+.tw-say { background: var(--tw-wash); border-radius: 12px; padding: 12px 14px; }
+.tw-advice { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.tw-advice p { flex: 1 1 180px; }
+.tw-pals { display: flex; gap: 4px; }
+.tw-pals button { padding: 2px; width: 60px; height: 66px; display: grid; place-items: center; }
+.tw-pals svg { width: 54px; height: 54px; }
+.tw-feeds { display: flex; flex-wrap: wrap; gap: 6px; }
+.tw-feeds span { font-size: 14px; background: var(--tw-wash); border-radius: 8px; padding: 4px 9px; }
+.tw-floor { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 8px; align-items: center; }
+.tw-n { font: 600 20px Georgia, serif; text-align: center; color: var(--tw-plum); }
+.tw-hr { display: grid; grid-template-columns: 44px 76px 44px minmax(0, 1fr); gap: 6px; align-items: center; }
+.tw-hr button { text-align: center; padding: 0; font-size: 20px; }
+.tw-hrn { text-align: center; }
+.tw-win { display: flex; gap: 4px; flex-wrap: wrap; }
+.tw-win i { width: 14px; height: 18px; border-radius: 7px 7px 2px 2px; background: var(--town-lit); border: 1.5px solid var(--town-ink); }
+.tw-card { border: 1.5px solid var(--tw-line); border-radius: 12px; padding: 12px 14px; display: grid; gap: 8px; }
+.tw-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tw-two button { text-align: center; padding-inline: 6px; }
+.tw-gap { color: var(--tw-soft); }
+.tw-piece { display: grid; gap: 8px; }
+.tw-piece + .tw-piece { margin-top: 10px; }
+.tw-src label { font-weight: 500; }
+.tw-links ul { padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 0 16px; margin-top: 4px; }
+.tw-links h3 { font-size: 17px; }
+.tw-links a { display: inline-block; padding: 10px 0; font-weight: 600; }
+.tw-nav { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
+
+.tw-drafts { display: grid; gap: 18px; }
+@media (min-width: 940px) { .tw-drafts { grid-template-columns: 1fr 1fr; align-items: start; } }
+.tw-part { border-top: 1.5px solid var(--tw-line); padding-top: 14px; display: grid; gap: 8px; }
+.tw-part h3 { font-size: 19px; display: flex; justify-content: space-between; gap: 10px; }
+.tw blockquote {
+  margin: 0; white-space: pre-wrap; background: var(--tw-wash); border-radius: 10px; padding: 10px 12px; border: 0;
+  font-size: 16px; color: inherit;
+}
+.tw-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.tw-table td, .tw-table th {
+  text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border: 0; border-top: 1.5px solid var(--tw-line);
+  background: none; color: inherit;
+}
+.tw-table th { border-top: 0; }
+@media (max-width: 600px) {
+  .tw-table thead { display: none; }
+  .tw-table, .tw-table tbody { display: block; }
+  .tw-table tr { display: grid; padding-block: 10px; border-top: 1.5px solid var(--tw-line); }
+  .tw-table td { border: 0; padding: 2px 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tw *, .tw *::before, .tw *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
