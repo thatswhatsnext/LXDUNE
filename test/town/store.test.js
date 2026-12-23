@@ -26,33 +26,61 @@ const onDevice = storage => {
   Object.defineProperty(globalThis, 'localStorage', { value: storage, configurable: true, writable: true });
 };
 
-/** One Moodle activity record for one student. api() opens a new session (a device or tab). */
+/**
+ * One Moodle activity record for one student, as strict as the live SCORM 1.2 player (the same rules as
+ * generate/town-sync/trial.mjs). api() opens a new session: a device or a tab.
+ * - A session reads only what Moodle held when it opened; it never sees another session's later commits.
+ * - LMSCommit sends only values that differ from what this session last tried to send, and remembers them
+ *   even when the request fails, so a retry with the same value is never sent.
+ * - cmi.suspend_data is at most 4,096 characters; an objective id is 1 to 255 printable characters with no
+ *   spaces; cmi.objectives.n can be set only when n is at most _count (entries are added in order).
+ * A refused LMSSetValue returns 'false' and is logged in `rejected`.
+ */
 function mockMoodle() {
-  const data = {};
-  const sent = [];
+  const data = {};      // what Moodle holds
+  const sent = [];      // [key, value] sent by a commit, whether or not the request succeeded
+  const set = [];       // every LMSSetValue call
+  const rejected = [];  // LMSSetValue calls the player refused, with the reason
   let refuse = 0;
   return {
-    data, sent,
+    data, sent, set, rejected,
     refuseNext(n) { refuse = n; },
     api() {
-      let pending = {};
-      const count = () => new Set(Object.keys({ ...data, ...pending }).map(k => k.match(/^cmi\.objectives\.(\d+)\./)?.[1]).filter(Boolean)).size;
+      const session = new Map(Object.entries(data));
+      const tried = new Map(Object.entries(data));
+      const count = () => new Set([...session.keys()].map(k => k.match(/^cmi\.objectives\.(\d+)\./)?.[1]).filter(Boolean)).size;
+      let error = '0';
+      const no = (k, v, why) => { rejected.push([k, v, why]); error = '405'; return 'false'; };
       return {
         LMSInitialize: () => 'true',
         LMSFinish: () => 'true',
-        LMSGetValue: k => (k === 'cmi.objectives._count' ? String(count()) : (pending[k] ?? data[k] ?? '')),
-        LMSSetValue: (k, v) => { sent.push([k, String(v)]); pending[k] = String(v); return 'true'; },
-        LMSCommit: () => {
-          if (refuse > 0) { refuse--; return 'false'; }
-          Object.assign(data, pending); pending = {}; return 'true';
+        LMSGetValue: k => (k === 'cmi.objectives._count' ? String(count()) : session.get(k) ?? ''),
+        LMSSetValue(k, v) {
+          v = String(v);
+          set.push([k, v]);
+          if (k === 'cmi.suspend_data' && v.length > 4096) return no(k, v, 'suspend_data over 4,096 characters');
+          const m = k.match(/^cmi\.objectives\.(\d+)\.(id|status)$/);
+          if (k.startsWith('cmi.objectives.') && !m) return no(k, v, 'not a writable objective field');
+          if (m && Number(m[1]) > count()) return no(k, v, 'objective added out of order');
+          if (m?.[2] === 'id' && !/^[\x21-\x7e]{1,255}$/.test(v)) return no(k, v, 'objective id is not 1 to 255 printable characters without spaces');
+          session.set(k, v); error = '0'; return 'true';
         },
-        LMSGetLastError: () => (refuse > 0 ? '101' : '0'),
+        LMSCommit() {
+          const ok = refuse === 0;
+          if (!ok) refuse--;
+          for (const [k, v] of session) if (tried.get(k) !== v) { tried.set(k, v); sent.push([k, v]); if (ok) data[k] = v; }
+          error = ok ? '0' : '101';
+          return String(ok);
+        },
+        LMSGetLastError: () => error,
         LMSGetErrorString: () => '',
         LMSGetDiagnostic: () => '',
       };
     },
   };
 }
+const objectiveCount = moodle => new Set(Object.keys(moodle.data).map(k => k.match(/^cmi\.objectives\.(\d+)\./)?.[1]).filter(Boolean)).size;
+const noRejects = moodle => assert.deepEqual(moodle.rejected, [], 'the player refused values the town tried to set');
 
 /** Lets "shortly after" and any retries happen, in mocked time. */
 async function wait(ms = 120_000) {
@@ -109,7 +137,7 @@ test(`${S}: no typed text goes to Moodle, and no score or completion is sent`, a
   await st.save(s);
   await wait();
   assert.ok(moodle.sent.length > 0, 'nothing reached Moodle, so this test proves nothing');
-  for (const [k, v] of moodle.sent) {
+  for (const [k, v] of moodle.set) {
     assert.ok(!v.includes(MARKER) && !k.includes(MARKER), `typed text sent to Moodle in ${k}`);
     assert.ok(!/^cmi\.core\.(score|lesson_status)/.test(k), `sent ${k}: the town sends no score or completion`);
   }
@@ -148,6 +176,38 @@ test(`${S}: an old open tab does not erase newer progress`, async () => {
   assert.equal(fresh3.loaded.state.progress.choices.sig, 'SIG-B', 'the old tab erased a newer choice');
   assert.equal(fresh3.loaded.state.progress.written['SIG-P1'], true, 'the old tab erased a written piece');
   assert.equal(fresh3.loaded.state.progress.companion, 'tinker');
+  noRejects(moodle);
+});
+
+test(`${S}: an old tab with earlier progress, changing one fact, does not erase what another device saved since`, async () => {
+  const moodle = mockMoodle();
+  const laptop = new Storage(); const phone = new Storage();
+  // Week 2 on the laptop; the tab stays open.
+  const tab = await open(moodle.api(), laptop);
+  let mine = play(tab.loaded.state, { type: 'choose', id: 'ARC-A' }, { type: 'write', piece: 'ARC-P1', text: 'Laptop piece' },
+    { type: 'walk', floor: 0, mark: 'works' }, { type: 'visit', place: 'fld' });
+  await tab.st.save(mine);
+  await wait();
+  // Weeks later on the phone: changes some of the same facts and adds new ones.
+  const ph = await open(moodle.api(), phone);
+  await ph.st.save(play(ph.loaded.state, { type: 'choose', id: 'ARC-C' }, { type: 'walk', floor: 0, mark: 'works' },
+    { type: 'join', id: 'ASS-J2', cracked: true }, { type: 'write', piece: 'ASS-P1', text: 'Phone piece' }, { type: 'visit', place: 'ass' }));
+  await wait();
+  // The old laptop tab, never reopened, changes one fact.
+  mine = play(mine, { type: 'choose', id: 'FLD-B' });
+  await tab.st.save(mine);
+  await wait();
+  for (const [where, storage] of [['a new device', new Storage()], ['the laptop, reopened', laptop]]) {
+    const p = (await open(moodle.api(), storage)).loaded.state.progress;
+    assert.equal(p.choices.fld, 'FLD-B', `${where}: the old tab's change was lost`);
+    assert.equal(p.choices.arc, 'ARC-C', `${where}: the old tab put back an older choice`);
+    assert.ok(!(0 in p.walk) && !('0' in p.walk), `${where}: the old tab put back a cleared walk mark`);
+    assert.equal(p.joins['ASS-J2'], true, `${where}: the old tab erased a join answer`);
+    assert.equal(p.written['ASS-P1'], true, `${where}: the old tab erased a written piece`);
+    assert.equal(p.written['ARC-P1'], true, `${where}: the laptop piece is no longer counted`);
+    assert.equal(p.visited.ass, true, `${where}: the old tab erased a visit`);
+  }
+  noRejects(moodle);
 });
 
 test(`${S}: a refused save is retried until it reaches Moodle, and the status says so`, async () => {
@@ -162,16 +222,25 @@ test(`${S}: a refused save is retried until it reaches Moodle, and the status sa
   assert.ok(seen.some(x => x !== 'saved'), 'a refused save was shown as saved');
   assert.equal(st.status(), 'saved');
   const other = await open(moodle.api(), new Storage());
-  assert.equal(other.loaded.state.progress.choices.lan, 'LAN-B', 'the refused save never arrived');
+  assert.equal(other.loaded.state.progress.choices.lan, 'LAN-B', 'the refused save never arrived: a retry must change the value, or the player never sends it again');
+  noRejects(moodle);
 });
 
 test(`${S}: a trimester of changes does not run out of room`, async () => {
   const moodle = mockMoodle();
-  const { st } = await open(moodle.api(), new Storage());
+  const disk = new Storage();
+  let { st } = await open(moodle.api(), disk);
   let s = play(fresh(), ...writeAll(['ARC-P1', 'QUE-P1']), ...floorsAll());
   const choiceIds = content.places.flatMap(p => (p.choices ?? []).map(c => c.id));
   for (let i = 0; i < 600; i++) {
-    s = play(s, { type: 'choose', id: choiceIds[i % choiceIds.length] }, { type: 'walk', floor: i % 5, mark: i % 2 ? 'works' : 'change' },
+    if (i % 50 === 49) { // a new session most weeks, as students open the activity again
+      await wait();
+      const again = await open(moodle.api(), disk);
+      ({ st } = again);
+      assert.deepEqual(again.loaded.state.progress.choices, s.progress.choices, `session ${(i + 1) / 50}: choices did not survive reopening`);
+      s = again.loaded.state;
+    }
+    s = play(s,{ type: 'choose', id: choiceIds[i % choiceIds.length] }, { type: 'walk', floor: i % 5, mark: i % 2 ? 'works' : 'change' },
       { type: 'visit', place: content.places[i % content.places.length].id });
     await st.save(s);
     if (i % 20 === 0) await wait(30_000);
@@ -179,6 +248,8 @@ test(`${S}: a trimester of changes does not run out of room`, async () => {
   await wait();
   assert.ok((moodle.data['cmi.suspend_data'] ?? '').length <= 4096, 'suspend_data is over 4,096 characters');
   for (const [k, v] of Object.entries(moodle.data)) if (/^cmi\.objectives\.\d+\.id$/.test(k)) assert.ok(v.length <= 255, `${k} is over 255 characters`);
+  assert.ok(objectiveCount(moodle) <= 49, `the town wrote ${objectiveCount(moodle)} objectives; section 7 allows 49`);
+  noRejects(moodle);
   const other = await open(moodle.api(), new Storage());
   assert.deepEqual(other.loaded.state.progress.choices, s.progress.choices, 'the latest choices did not arrive');
   assert.equal(other.loaded.state.progress.place, s.progress.place);
