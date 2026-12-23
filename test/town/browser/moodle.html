@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Town checks: mock Moodle</title>
+<link rel="stylesheet" href="../../../moodle-blocks/town/town.css">
+</head>
+<body>
+<div id="town"></div>
+<script type="module">
+  // The town with a mock SCORM 1.2 API, for the status checks. window.moodle.refuse makes commits fail.
+  // Records every text put into a live region in window.announced.
+  import { mountTown } from '../../../moodle-blocks/town/town.js';
+  import { createStore } from '../../../moodle-blocks/town/store.js';
+
+  window.announced = [];
+  const live = el => el.closest?.('[aria-live]:not([aria-live="off"]), [role="status"], [role="alert"], [role="log"]');
+  new MutationObserver(records => {
+    for (const r of records) {
+      const target = r.type === 'characterData' ? r.target.parentElement : r.target;
+      const region = target && live(target);
+      if (!region) continue;
+      const added = r.type === 'characterData' ? r.target.data : [...r.addedNodes].map(n => n.textContent).join('');
+      if (added.trim()) window.announced.push(added.trim());
+    }
+  }).observe(document.body, { subtree: true, childList: true, characterData: true });
+
+  const db = JSON.parse(sessionStorage.getItem('mock-moodle') ?? '{}');
+  window.moodle = { refuse: false, commits: 0 };
+  const session = { ...db };
+  const api = {
+    LMSInitialize: () => 'true', LMSFinish: () => 'true', LMSGetErrorString: () => '', LMSGetDiagnostic: () => '',
+    LMSGetLastError: () => (window.moodle.refuse ? '101' : '0'),
+    LMSGetValue: k => (k === 'cmi.objectives._count'
+      ? String(new Set(Object.keys(session).map(x => x.match(/^cmi\.objectives\.(\d+)\./)?.[1]).filter(Boolean)).size)
+      : session[k] ?? ''),
+    LMSSetValue: (k, v) => { session[k] = String(v); return 'true'; },
+    LMSCommit: () => {
+      window.moodle.commits++;
+      if (window.moodle.refuse || !navigator.onLine) return 'false';
+      sessionStorage.setItem('mock-moodle', JSON.stringify(session));
+      return 'true';
+    },
+  };
+  const content = await (await fetch('../../../config/town/EDSE358.json')).json();
+  const store = createStore({ courseId: 'check', userId: 'check', api });
+  window.statuses = [];
+  store.onStatus(s => window.statuses.push(s));
+  mountTown(document.getElementById('town'), { content, links: {}, store });
+</script>
+</body>
+</html>
