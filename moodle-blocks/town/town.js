@@ -337,7 +337,9 @@ export function mountTown(element, { content, links = {}, store, week } = {}) {
     } else if (d.hours) {
       act({ type: 'hours', floor: Number(d.hours), by: Number(d.by) });
       const m = viewOf(content, state).hours.message;
-      heard = `${t('UI-HRS-3', { n: state.progress.hours[Number(d.hours)] })} ${msg(Object.values(p.hourMessages).find(x => x.id === m.id), m.n)}`;
+      const f = Number(d.hours);
+      // Existing lines joined by punctuation only: "Floor 2, 1 hour. 9 hours still to place. …"
+      heard = `${t('UI-FLO-2', { n: f + 1 })}, ${t('UI-HRS-3', { n: state.progress.hours[f] })}. ${msg(Object.values(p.hourMessages).find(x => x.id === m.id), m.n)}`;
     } else if (d.walk) {
       act({ type: 'walk', floor: Number(d.walk), mark: d.mark });
       const wv = viewOf(content, state).walk;
