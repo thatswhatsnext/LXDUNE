@@ -1,0 +1,89 @@
+name: Town
+
+# The town's checks (docs/handoffs/town/contracts.md, section 9). Runs on every change to a town file.
+# Every failure names the file and its owner. Checks only: it never commits or deploys.
+#
+# The release check runs on changes headed for main, and on demand. It is expected to fail until Steve
+# supplies T1 2027 links and dates, working Week 4 and Week 8 links, and the HAL-W31 to W35 review.
+on:
+  push:
+    paths:
+      - 'config/town/**'
+      - 'config/units/EDSE358.json'
+      - 'moodle-blocks/town/**'
+      - 'moodle-blocks/studio-journey/illustrations.js'
+      - 'generate/town-sync/**'
+      - 'generate/town-shell.js'
+      - 'generate/index.html'
+      - 'docs/handoffs/town/**'
+      - 'test/town/**'
+      - 'test/town.html'
+      - 'scripts/validate-town.js'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/town.yml'
+  pull_request:
+    paths:
+      - 'config/town/**'
+      - 'config/units/EDSE358.json'
+      - 'moodle-blocks/town/**'
+      - 'moodle-blocks/studio-journey/illustrations.js'
+      - 'generate/town-sync/**'
+      - 'generate/town-shell.js'
+      - 'generate/index.html'
+      - 'docs/handoffs/town/**'
+      - 'test/town/**'
+      - 'test/town.html'
+      - 'scripts/validate-town.js'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/town.yml'
+  workflow_dispatch:
+
+jobs:
+  content:
+    name: Content and rules
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci
+      - name: Content (node scripts/validate-town.js)
+        run: node scripts/validate-town.js
+      - name: Rules, saving, links and the four routes (node --test)
+        if: ${{ !cancelled() }}
+        run: npm run test:town
+
+  screens:
+    name: Screens
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: test/town/package-lock.json
+      - run: npm ci --prefix test/town
+      - run: npx playwright install --with-deps chromium
+        working-directory: test/town
+      - name: Screens at 360, 390, 768 and 1240, light and dark
+        run: npm --prefix test/town run browser
+        env:
+          CI: '1'
+
+  release:
+    name: Release
+    if: github.event_name == 'workflow_dispatch' || github.base_ref == 'main' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci
+      - run: node scripts/validate-town.js --release

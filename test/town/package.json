@@ -1,0 +1,12 @@
+{
+  "name": "town-browser-checks",
+  "private": true,
+  "type": "module",
+  "description": "Browser checks for the town screens. Kept out of the root install so it stays small.",
+  "scripts": {
+    "browser": "playwright test --config browser/playwright.config.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  }
+}
