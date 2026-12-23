@@ -89,6 +89,29 @@ test('town.js (town-interface): typed text is escaped, kept after reloading, and
   for (const r of sent) expect(r, 'typed text left the browser').not.toContain(MARKER);
 });
 
+test('town.js (town-interface): a save that cannot be read opens empty and shows UI-REC-1; a good one does not', async ({ page }) => {
+  await expect(page.getByText(ui['UI-REC-1'])).toHaveCount(0);
+  await openPlace(page, 'arc');
+  const piece = placeById.arc.pieces[0];
+  await page.getByLabel(piece.label).fill('Saved before');
+  await page.getByLabel(piece.label).blur();
+  await page.waitForTimeout(1000);
+  await page.reload();
+  await expect(page.getByText(ui['UI-REC-1'])).toHaveCount(0);
+  const damaged = await page.evaluate(() => {
+    const keys = Object.keys(localStorage).filter(k => localStorage.getItem(k).includes('Saved before'));
+    for (const k of keys) localStorage.setItem(k, '{"v":1,"progress":DAMAGED');
+    return keys.length;
+  });
+  expect(damaged, 'the piece was not saved in this browser').toBeGreaterThan(0);
+  await page.reload();
+  await expect(page.getByText(ui['UI-REC-1'])).toBeVisible();
+  await openPlace(page, 'arc');
+  await expect(page.getByLabel(piece.label)).toHaveValue('');
+  const kept = await page.evaluate(() => Object.values(localStorage).some(v => v.includes('DAMAGED')));
+  expect(kept, 'the damaged save was not kept').toBe(true);
+});
+
 test('town.js (town-interface): the Workshop second piece has no optional note', async ({ page }) => {
   await openPlace(page, 'wrk');
   const optional = await page.getByText(/optional/i).count();
