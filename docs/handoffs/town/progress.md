@@ -32,7 +32,7 @@ The lead keeps this up to date. `/build-town status` reads it.
 
 ## Contract changes
 
-See section 11 of `contracts.md`: `store.load()` returns `recovered`; saving uses way C; section 9 names `npm run test:town`; how the HAL review is recorded. Changes made while finishing the draft in stage 1 are in section 10 of `contracts.md`.
+See section 11 of `contracts.md`: `store.load()` returns `recovered`; saving uses way C (store tests now as strict as the live player); section 9 names `npm run test:town`; how the HAL review is recorded. Changes made while finishing the draft in stage 1 are in section 10 of `contracts.md`.
 
 ## Decisions from Steve
 
