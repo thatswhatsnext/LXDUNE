@@ -1,5 +1,5 @@
 // Screens at 360, 390, 768 and 1240 pixels, light and dark (contracts section 9).
-// Serves the repo root the way CLAUDE.md previews Pages, and opens test/town.html (town-interface).
+// Serves the repo root (serve.mjs) and opens test/town.html (town-interface).
 import { defineConfig } from '@playwright/test';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -19,8 +19,8 @@ export default defineConfig({
     use: { viewport: { width, height: width < 768 ? 780 : 900 }, colorScheme, hasTouch: width < 768 },
   }))),
   webServer: {
-    command: `python3 -m http.server ${PORT} --bind 127.0.0.1`,
-    cwd: new URL('../../../', import.meta.url).pathname,
+    command: `node serve.mjs ${PORT}`, // not python3 -m http.server: see serve.mjs
+    cwd: new URL('.', import.meta.url).pathname,
     url: `http://localhost:${PORT}/test/town/package.json`,
     reuseExistingServer: !process.env.CI,
   },
