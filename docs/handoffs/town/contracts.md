@@ -205,7 +205,8 @@ store.status()                          // 'saved' | 'saving' | 'offline' | 'pau
 store.onStatus(fn)
 ```
 
-The screens show each status with `UI-STAT-1` to `UI-STAT-5`, in the order listed. `recovered` is true when a
+The screens show each status by meaning: `saving` → `UI-STAT-1`, `saved` → `UI-STAT-2`, `offline` → `UI-STAT-3`,
+`paused` → `UI-STAT-4`, `browser-only` → `UI-STAT-5`. Offline and paused are announced once when they start. `recovered` is true when a
 save in this browser could not be read (`upgrade` said so); the screens then show `UI-REC-1`.
 
 The town has its **own** SCORM 1.2 activity (Steve, 23 December 2026). It sends no score and no completion.
@@ -297,5 +298,6 @@ The four routes, from how students used the unit in T2 2026:
 | 23 December 2026 | `store.load()` also returns `recovered`, so the screens know when to show `UI-REC-1` (section 7). Wiring only: the text was approved at gate 2 | `town-moodle`, `town-interface`, `town-testing` |
 | 23 December 2026 | Section 9 names `npm run test:town`, because `node --test <folder>` fails on Node 22 | `town-testing` |
 | 23 December 2026 | How the HAL-W31 to W35 review is recorded (section 9) | `town-content`, `town-testing` |
+| 23 December 2026 | Section 7 maps statuses to `UI-STAT-*` by meaning; the draft's "in the order listed" swapped the first two. The screens already did this | none |
 | 23 December 2026 | Saving uses way C, one fixed objective per fact, after the trial (section 7). The same facts are saved as before | `town-moodle`, `town-testing` |
 
