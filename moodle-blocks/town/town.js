@@ -377,6 +377,8 @@ export function mountTown(element, { content, links = {}, store, week } = {}) {
     status = store.status();
     store.onStatus(s => {
       if (dead) return;
+      // Only losing Moodle is spoken, once per change; saving and saved change every keystroke.
+      if (s !== status && (s === 'offline' || s === 'paused')) say(ui[STATUS[s]]);
       status = s;
       const el = $('.tw-status');
       if (el) el.textContent = ui[STATUS[s]] || '';
