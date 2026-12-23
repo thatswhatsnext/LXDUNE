@@ -54,7 +54,19 @@ Hall, Weeks 9 to 11 the Testing House). The link text comes from the approved wo
 
 ### 4. Check it in the sandpit
 
-Use a student test account, not your own, and two browsers or devices.
+Use a student test account, not your own, and two browsers or devices (one of them a phone).
+
+**Gate 3: the five things to try**
+
+| Try | What to do | Checks below |
+|---|---|---|
+| A place on a phone | On the phone, open the activity, go to a place, make a choice and write a line | 1, 3, 7 |
+| The Model Hall walk | Use the Week 5 link. Mark floors on the walk | 2 |
+| Copying a draft | Open Drafts, copy a part and paste it into a document | none: all in the browser |
+| Reopening on a second device | Open the activity on the other device | 4, 5 |
+| Going offline | Turn the network off, make a change, then turn it back on | 6 |
+
+**Checks**
 
 1. **It opens.** Open the activity. The town appears inside Moodle, with no Moodle contents page first.
 2. **A week link opens its place.** Use the Week 5 link: the town opens at the Model Hall.
