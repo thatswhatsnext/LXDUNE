@@ -110,7 +110,8 @@ export function createStore({ courseId, userId, api }) {
     const list = todo();
     if (!list.length) { setStatus('saved'); return; }
     if (globalThis.navigator?.onLine === false) { setStatus('offline'); retry(); return; }
-    setStatus('saving');
+    // Paused is announced once: a retry keeps it until a save succeeds. Back online after offline is a real new attempt.
+    if (status !== 'paused') setStatus('saving');
     // The player remembers values even from a failed request, so a retry must change them to be sent.
     const mark = attempt % 2 ? '~R' : '';
     const sent = {};
