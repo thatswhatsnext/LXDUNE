@@ -8,7 +8,7 @@ The lead keeps this up to date. `/build-town status` reads it.
 | 0. Get ready | Done | `fix/edse358-module4-at2` merged in (`dev` was already in). AT1 and AT2 each add to 100, AT1 Part D is 10. `npm run validate` passes; its only warnings are the known Week 4 Live Hub and Week 8 lecture links |
 | 1. Contracts | Done | Contracts finished (changes in section 10), `config/town/town.schema.json`, three views in `views/`, and the full interface text |
 | Gate 2. Contracts and look | Passed | Steve approved the contracts and all interface text as written, with no wording changes, on 23 December 2026 |
-| 2. Content, rules, pictures, checks | In progress | `town-content`, `town-mechanics`, `town-graphics`, `town-testing` started |
+| 2. Content, rules, pictures, checks | In progress | `town-content`, `town-mechanics`, `town-graphics`, `town-testing` started. Content merged: `config/town/EDSE358.json`, 121 lines, 108 interface lines, no `source` link or `approvedOn` date (contracts section 2) |
 | 3. Screens and Moodle | Not started | |
 | 4. Testing and review | Not started | |
 | Gate 3. Sandpit | Waiting | Steve |
