@@ -61,7 +61,7 @@ export function createStore({ courseId, userId, api }) {
   let live = false, latest = null, timer = null;
   let slots = 0;            // entries this session's Moodle holds (they can only be added in order)
   const known = {};         // fact → entry Moodle holds, as far as this session knows
-  let attempt = 0, failures = 0, delay = 2000, exitSet = false;
+  let attempt = 0, failures = 0, delay = 2000, exitSet = false, readOnly = false;
 
   const setStatus = s => { if (s !== status) { status = s; for (const fn of listeners) fn(s); } };
   const store = s => { try { localStorage.setItem(key, JSON.stringify(s)); } catch { /* storage full or blocked: Moodle still gets progress */ } };
@@ -80,8 +80,8 @@ export function createStore({ courseId, userId, api }) {
   function openMoodle() {
     try {
       if (String(api.LMSInitialize('')) !== 'true') return null;
-      // Preview and review attempts keep nothing, so saving would only pretend.
-      if (['browse', 'review'].includes(api.LMSGetValue('cmi.core.lesson_mode'))) return null;
+      // Preview and review attempts keep nothing: read progress, but save in this browser only.
+      readOnly = ['browse', 'review'].includes(api.LMSGetValue('cmi.core.lesson_mode'));
       const n = Number(api.LMSGetValue('cmi.objectives._count'));
       if (!Number.isInteger(n) || n < 0) return null;
       const raw = upgrade(null).state.progress;
@@ -93,7 +93,7 @@ export function createStore({ courseId, userId, api }) {
         known[m[1]] = `${m[1]}~${m[2]}~${m[3]}`;
         any = true;
       }
-      slots = n; live = true;
+      slots = n; live = !readOnly;
       return any ? raw : null;
     } catch { return null; }
   }
@@ -151,6 +151,7 @@ export function createStore({ courseId, userId, api }) {
         state = mergeProgress(PIECE_CONTENT, remote, local);
         latest = state;
         store(state);
+        if (readOnly) setStatus('browser-only');
         if (live) {
           setStatus('saved');
           // Lay out every entry now, before any change, and catch up anything saved here while offline.
@@ -160,6 +161,8 @@ export function createStore({ courseId, userId, api }) {
           on?.('online', flush);
           on?.('visibilitychange', () => { if (globalThis.document?.visibilityState === 'hidden') flush(); });
           on?.('pagehide', () => { flush(); live = false; try { api.LMSFinish(''); } catch { /* closing anyway */ } }, { once: true });
+          // Back from the back/forward cache, the Moodle session has ended: only reopening saves again.
+          on?.('pageshow', e => { if (e.persisted && !live) setStatus('paused'); });
         }
       }
       return { state, origin, recovered };
