@@ -1,7 +1,82 @@
 # Town: Moodle activity
 
 The town has its own SCORM 1.2 activity in Moodle. It saves progress only: no writing, no score and no
-completion. Setting-up steps for Steve are added here once the packages are built.
+completion.
+
+## What is here
+
+| File | What it is |
+|---|---|
+| `town-sandpit.zip` | The sandpit package. Every file is inside it, so it works before anything is released |
+| `town.zip` | The normal package. It loads the town from the live site, so it works only once the town is on `main` |
+| `package/` | The two files both packages start from: `index.html` and `launch.js` |
+| `build.mjs` | Builds both packages: `node generate/town-sync/build.mjs` |
+| `trial.mjs` | The storage trial below |
+
+Rebuild after any change to the town's files, and before release. The sandpit package copies the files as
+they are on the day it is built. The build stops if `store.js` and the content file disagree about the facts
+saved to Moodle.
+
+## Setting up the activity (Steve)
+
+### 1. Get the package and the links
+
+1. Open the generator (`generate/`), choose **EDSE358** and **Town (its own SCORM activity, EDSE358)**.
+2. Download **the sandpit package** to test, or **the normal package** once the town is released.
+
+### 2. Add the activity
+
+In the Unit (or a sandpit Unit), add an activity: **SCORM package**. Upload the zip, then choose:
+
+| Section | Setting | Choose |
+|---|---|---|
+| Appearance | Display package | Current window |
+| Appearance, Show more | Student skip content structure page | Always |
+| Appearance, Show more | Disable preview mode | Yes |
+| Appearance, Show more | Display course structure in player | Hidden |
+| Appearance, Show more | Show Navigation | No |
+| Grade | Maximum grade | 0 |
+| Attempts management | Number of attempts | 1 |
+| Attempts management | Force new attempt | No |
+| Attempts management | Lock after final attempt | No |
+| Compatibility settings | Force completed | No |
+| Compatibility settings | Mastery score overrides status | No |
+| Completion conditions | Completion tracking | Do not indicate activity completion |
+
+The town never sends a score or a completion, so it never affects a grade.
+
+### 3. Paste the links
+
+Back in the generator, paste the activity's link (`https://mylearn.une.edu.au/mod/scorm/view.php?id=…`)
+into **Town activity link** and press **Generate shell**. You get one link that opens the town where the
+student left off, and one for each week from 1 to 11 that opens that week's place (Week 5 opens the Model
+Hall, Weeks 9 to 11 the Testing House). The link text comes from the approved wording.
+
+### 4. Check it in the sandpit
+
+Use a student test account, not your own, and two browsers or devices.
+
+1. **It opens.** Open the activity. The town appears inside Moodle, with no Moodle contents page first.
+2. **A week link opens its place.** Use the Week 5 link: the town opens at the Model Hall.
+3. **Saving.** Make a choice at the Archive and write a line. The status shows "Saved to Moodle".
+4. **Progress travels, writing does not.** Open the activity on the second device. The choice is there.
+   The Archive shows the piece as written on another device, but the text itself is not there.
+5. **An old tab does not undo newer work.** Leave the first device open. On the second, change the choice.
+   Back on the first, without reopening, change a different thing. Reopen on either: both changes are there.
+6. **Offline.** On one device, turn the network off, make a change, close the activity. Turn the network on
+   and reopen: the change reaches Moodle (check from the other device).
+7. **Links leave the activity.** Use a Readings or Forum link. The Moodle page opens in the whole window,
+   not inside the activity.
+8. **Nothing graded.** In the gradebook, the town has no grade. In Activity completion, it has none.
+9. **What Moodle records on exit.** The town sends no status. In the activity's **Reports**, look at the
+   student's attempt and note what Moodle shows as its status (for example "Not attempted", "Incomplete"
+   or "Completed") after the student closes the town. Then reopen as the student: the attempt must carry
+   on, with progress still there, not start a new empty attempt. Tell the lead what you see.
+10. **What staff see.** In Reports, open the attempt's track details. You should see entries such as
+    `choices.arc~2~ARC-C`: places, choices and counts only, never anything the student typed.
+
+Known limits: if two tabs change the same thing, the one saved last stays. Outside Moodle (for example a
+file opened directly), the town saves in that browser only and says so.
 
 ## Storage trial (contracts section 7)
 
@@ -77,11 +152,8 @@ Limits of C that the store must keep:
   does no harm. A real change is lost only if it is saved in the few milliseconds between the other
   device opening and laying out its entries.
 
-### For the lead
+### Since the trial
 
-- The merged `test/town/store.test.js` mock lets a session read what another session committed
-  (`LMSGetValue` reads the shared record). The live player does not, so A would pass that test and still
-  fail in Moodle. A stricter mock, like the one in `trial.mjs`, would catch it. That file belongs to
-  `town-testing`.
-- The trial does not cover what Moodle itself does on exit with no `cmi.core.lesson_status` sent. That
-  needs checking in the sandpit with completion tracking off and no grade.
+- Way C is in contracts section 7 and in `moodle-blocks/town/store.js`.
+- `test/town/store.test.js` now uses a mock as strict as the trial's.
+- What Moodle does on exit with no `cmi.core.lesson_status` is step 9 of the sandpit checks above.
