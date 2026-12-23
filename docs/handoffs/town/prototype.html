@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<title>A town for 24 learners</title>
+<meta name="claude:search" content="A playable learning journey for a senior science teaching unit. The player builds an illustrated town across eight weeks: each place is a teaching decision that writes a real piece of an assessment. They share ten hours across a five-storey hall, walk their unit as different learners, test a cracked assessment and repair it. A strategy-game style map with a drafts page and an alignment page.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dbe8e6,#14262a);--card:light-dark(#ffffff,#1d3236);--ink:light-dark(#1f2a30,#eef3ee);--soft:light-dark(#4a5558,#b9c7c4);--line:light-dark(#c9d3cf,#3a5257);--pick:light-dark(#efe7f5,#3d3150);--plum:light-dark(#694488,#c9aee2);--on:light-dark(#ffffff,#1c1426);--good:light-dark(#e4eedb,#2a4230);--wash:light-dark(#f1f4ef,#243c40);--c0:light-dark(#694488,#c9aee2);--c1:light-dark(#2c6273,#8cc6d6);--c2:light-dark(#426b2c,#a7cf8e);--c3:light-dark(#8d4f14,#e6b078)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.15;margin:0;text-wrap:balance}
+p{margin:0}button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:9px 14px;text-align:left}
+button[aria-pressed=true],button[aria-selected=true]{background:var(--pick);border-color:var(--plum)}
+button.go{background:var(--plum);color:var(--on);border-color:var(--plum);font-weight:600}
+button.plain{background:none;border-color:transparent;color:var(--plum);font-weight:600;padding-inline:6px}
+:focus-visible{outline:3px solid var(--plum);outline-offset:2px}
+textarea,input{width:100%;border:1.5px solid var(--line);background:var(--wash);border-radius:10px;padding:10px 12px;font-size:16px;line-height:1.5}
+textarea{min-height:104px;resize:vertical;display:block}
+label{font-weight:600;display:block;margin-bottom:6px}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 16px 48px}
+.small{font-size:14px;color:var(--soft);line-height:1.5}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<style>
+.top{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:end;justify-content:space-between;margin-bottom:14px}
+.top h1{font-size:clamp(30px,5vw,44px)}
+.tabs{display:flex;gap:6px}.tabs button{padding-inline:16px;font-weight:600}
+.town{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+.map{background:light-dark(#a9cdd2,#1b4650);border-radius:20px;overflow:hidden;position:relative}
+.map svg{display:block;width:100%;height:auto}
+.map a{cursor:pointer}.map a:focus-visible{outline:none}.map a:focus-visible .ring{stroke:#694488;stroke-width:5}
+.under{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;justify-content:space-between;margin-top:8px}
+@media(min-width:940px){.town{grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);align-items:start}.left{position:sticky;top:12px}.map svg{max-height:calc(100vh - 150px)}}
+.weeks{display:flex;gap:6px;overflow-x:auto;padding:3px 3px 10px;margin:0 -3px 4px}
+.weeks button{flex:1 0 82px;text-align:center;padding:6px 6px;line-height:1.3;font-size:14px}
+.weeks button b{display:block}.weeks button.done{background:var(--good)}.weeks button.done[aria-pressed=true]{background:var(--pick)}
+</style>
+<header class="top"><h1>A town for 24 learners</h1><div class="tabs" role="tablist" id="tabs"></div></header>
+<main id="main"></main>
+</div>
+
+<style>
+.panel{background:var(--card);border-radius:20px;padding:20px;display:grid;gap:18px}
+.panel h2{font-size:28px}.chip{display:inline-block;font-size:14px;font-weight:600;border-radius:999px;padding:3px 11px;color:var(--on)}
+.step{display:grid;gap:10px;border-top:1.5px solid var(--line);padding-top:16px}.step h3{font-size:20px}
+.opts{display:grid;gap:8px}.say{background:var(--wash);border-radius:12px;padding:12px 14px}
+.advice{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
+.pals{display:flex;gap:4px}.pals button{padding:2px;width:66px;height:70px;display:grid;place-items:center}.pals svg{width:58px;height:58px}
+.feeds{display:flex;flex-wrap:wrap;gap:6px}.feeds span{font-size:14px;background:var(--wash);border-radius:8px;padding:4px 9px}.feeds b{font-weight:700}
+.floors{display:grid;gap:6px}.floor{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;align-items:center}
+.floor .n{font:600 20px "Source Serif 4",serif;text-align:center;color:var(--plum)}
+.hr{display:grid;grid-template-columns:44px 74px 44px minmax(0,1fr);gap:6px;align-items:center}.hr button{text-align:center;padding:0;font-size:20px}.hr .win{display:flex;gap:4px;flex-wrap:wrap}.hr .win i{width:14px;height:18px;border-radius:7px 7px 2px 2px;background:#f0b93f;border:1.5px solid #4a4338}
+.walk{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:8px}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two button{text-align:center;padding-inline:6px}
+.join{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:8px}
+.nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between}
+.drafts{display:grid;gap:18px}@media(min-width:940px){.drafts{grid-template-columns:1fr 1fr;align-items:start}}
+.part{border-top:1.5px solid var(--line);padding-top:14px;display:grid;gap:8px}.part h3{font-size:19px;display:flex;justify-content:space-between;gap:10px}
+.part blockquote{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--wash);border-radius:10px;padding:10px 12px}
+.gap{color:var(--soft)}table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-top:1.5px solid var(--line)}th{border-top:0}
+@media(max-width:600px){.panel{padding:18px 16px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1.5px solid var(--line)}.stack td{border:0;padding:2px 0}.stack td:first-child{font-weight:600}}
+</style>
+<script>
+{
+class DCLogic{constructor(p){this.props=p}}
+class Party extends DCLogic {
+  renderVals() {
+    const who = this.props.who || 'scholar';
+    const mood = this.props.mood || 'walk';
+    const size = this.props.size || 240;
+    const rest = mood === 'rest', walk = mood === 'walk', beckon = mood === 'beckon', wave = mood === 'wave';
+    const INK = '#4a4338';
+    const R = n => Math.round(n * 10) / 10;
+    const mix = (a, b, t) => {
+      const pa = [1, 3, 5].map(i => parseInt(a.slice(i, i + 2), 16));
+      const pb = [1, 3, 5].map(i => parseInt(b.slice(i, i + 2), 16));
+      return '#' + pa.map((v, i) => Math.round(v + (pb[i] - v) * t).toString(16).padStart(2, '0')).join('');
+    };
+    const ell = (cx, cy, rx, ry) => 'M' + R(cx - rx) + ' ' + R(cy) + ' a' + R(rx) + ' ' + R(ry) + ' 0 1 0 ' + R(2 * rx) + ' 0 a' + R(rx) + ' ' + R(ry) + ' 0 1 0 ' + R(-2 * rx) + ' 0 Z';
+    const poly = pts => 'M' + pts.map(p => R(p[0]) + ' ' + R(p[1])).join(' L') + ' Z';
+    const S = [];
+    const add = (d, fill, o) => { o = o || {}; S.push({ d, fill: fill || 'none', stroke: o.stroke || 'none', sw: o.sw || 0, op: o.op == null ? 1 : o.op }); };
+    const blob = (cx, cy, rx, ry, base) => {
+      add(ell(cx, cy, rx, ry), mix(base, INK, 0.3), { stroke: INK, sw: 3 });
+      add(ell(cx, cy - 3, rx - 3, ry - 3), base);
+      add(ell(cx - rx * 0.28, cy - ry * 0.38, rx * 0.36, ry * 0.24), mix(base, '#ffffff', 0.5), { op: 0.55 });
+    };
+    const shape = (pts, base) => {
+      add(poly(pts), mix(base, INK, 0.3), { stroke: INK, sw: 3 });
+      const c = [pts.reduce((a, p) => a + p[0], 0) / pts.length, pts.reduce((a, p) => a + p[1], 0) / pts.length];
+      add(poly(pts.map(p => [c[0] + (p[0] - c[0]) * 0.9, c[1] + (p[1] - c[1]) * 0.9 - 3])), base);
+    };
+    const limb = (d, w, base) => { add(d, 'none', { stroke: INK, sw: w + 6 }); add(d, 'none', { stroke: base, sw: w }); };
+    const line = (d, col, w, op) => add(d, 'none', { stroke: col, sw: w, op });
+    const star = (cx, cy, ro, ri) => { const pts = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? ri : ro; pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); } return poly(pts); };
+
+    const C = {
+      skin: '#f2c9a0', boot: '#7d5532', wood: '#a9794a', gold: '#d9ae3f',
+      scholar: { robe: '#7c5ea8', sleeve: '#8e72b6', hat: '#4a3a6a', hair: '#8a5a38', book: '#c4533f' },
+      scout: { robe: '#5f8a4a', sleeve: '#6f9a58', cloak: '#486e38', hat: '#6b9a52', hair: '#8a5a38', pack: '#a9794a', red: '#c4533f' },
+      tinker: { shirt: '#efe3c4', vest: '#d9a23f', pants: '#4b5a7a', hair: '#c9692a', strap: '#7d5532', brass: '#c9a23a', steel: '#aab4c0' }
+    };
+    const hy = rest ? 4 : 0;
+    const k = C[who];
+
+    // ---- back layers ----------------------------------------------------
+    if (who === 'scholar') {
+      limb('M62 205 L62 80', 9, C.wood);
+      add(ell(62, 64, 16, 16), mix(C.gold, INK, 0.25), { stroke: INK, sw: 3 });
+      add(ell(62, 63, 13, 13), C.gold);
+      add(ell(62, 64, 9, 9), '#9fe3f0', { stroke: INK, sw: 2.5 });
+      add(ell(58, 60, 3, 2.2), '#ffffff', { op: 0.8 });
+    }
+    if (who === 'scout') {
+      shape([[84, 126], [156, 126], [172, 196], [68, 196]], k.cloak);
+      shape([[68, 116], [100, 116], [98, 176], [66, 172]], k.pack);
+      blob(80, 112, 16, 8, mix(k.pack, '#ffffff', 0.15));
+    }
+    // ---- feet -----------------------------------------------------------
+    const lf = walk ? [92, 200, 18, 8] : [100, 199, 17, 8];
+    const rf = walk ? [152, 191, 15, 7] : [140, 199, 17, 8];
+    blob(lf[0], lf[1], lf[2], lf[3], C.boot); blob(rf[0], rf[1], rf[2], rf[3], C.boot);
+    // ---- torso ----------------------------------------------------------
+    if (who === 'scholar') {
+      shape([[92, 126], [148, 126], [162, 194], [78, 194]], k.robe);
+      shape([[86, 158], [154, 158], [157, 169], [83, 169]], C.gold);
+      line('M100 128 L148 166', '#7a4a28', 6);
+      shape([[134, 164], [162, 162], [164, 192], [136, 194]], k.book);
+      line('M140 172 L158 171', '#f3ead2', 3);
+    } else if (who === 'scout') {
+      shape([[96, 126], [144, 126], [152, 190], [88, 190]], k.robe);
+      shape([[88, 160], [152, 160], [153, 171], [87, 171]], '#8a5a2b');
+      add(ell(134, 166, 10, 10), mix(C.gold, INK, 0.25), { stroke: INK, sw: 3 });
+      add(ell(134, 165, 7.5, 7.5), '#fff6dc');
+      add(poly([[134, 158], [137, 166], [134, 173], [131, 166]]), k.red);
+    } else {
+      shape([[92, 126], [148, 126], [156, 192], [84, 192]], k.shirt);
+      shape([[92, 126], [112, 126], [108, 192], [84, 192]], k.vest);
+      shape([[128, 126], [148, 126], [156, 192], [132, 192]], k.vest);
+      shape([[85, 162], [155, 162], [156, 176], [84, 176]], k.strap);
+      shape([[88, 176], [106, 176], [106, 192], [88, 192]], '#8f6a43');
+      shape([[134, 176], [152, 176], [152, 192], [134, 192]], '#8f6a43');
+      shape([[111, 164], [129, 164], [129, 175], [111, 175]], k.brass);
+    }
+    // ---- arms and props -------------------------------------------------
+    const sleeve = who === 'tinker' ? C.tinker.vest : k.sleeve;
+    if (who === 'scholar') { limb('M94 136 L70 160', 15, sleeve); blob(64, 164, 9, 9, C.skin); }
+    else if (who === 'scout') { limb('M92 136 L84 170', 15, sleeve); blob(82, 175, 9, 9, C.skin); }
+    else {
+      limb('M72 150 L72 196', 8, k.steel); blob(72, 146, 12, 11, k.steel); add(ell(72, 142, 5, 4.5), '#c8d0d8', { stroke: INK, sw: 2 });
+      limb('M92 136 L74 164', 15, sleeve); blob(71, 168, 9, 9, C.skin);
+    }
+    if (wave) { limb('M150 134 L174 100', 15, sleeve); blob(178, 92, 10, 10, C.skin); }
+    else if (beckon) { limb('M148 136 L184 140', 15, sleeve); blob(192, 140, 10, 10, C.skin); shape([[197, 134], [214, 137], [214, 144], [199, 147]], C.skin); }
+    else if (walk) { limb('M148 136 L166 164', 15, sleeve); blob(168, 169, 9, 9, C.skin); }
+    else { limb('M148 138 L156 172', 15, sleeve); blob(157, 177, 9, 9, C.skin); }
+
+    // ---- head -----------------------------------------------------------
+    if (who === 'tinker') { blob(120, 82 + hy, 42, 34, k.hair); blob(86, 70 + hy, 14, 13, k.hair); blob(154, 68 + hy, 15, 14, k.hair); blob(120, 54 + hy, 18, 14, k.hair); }
+    else blob(120, 88 + hy, 40, 36, who === 'scout' ? C.scout.hair : C.scholar.hair);
+    blob(120, 94 + hy, 34, 31, C.skin);
+    // hats and headgear
+    if (who === 'scholar') {
+      blob(120, 66 + hy, 31, 13, k.hat);
+      shape([[76, 58 + hy], [120, 40 + hy], [164, 58 + hy], [120, 76 + hy]], k.hat);
+      line('M120 58 L158 60 L158 84', C.gold, 3.5);
+      blob(158, 88 + hy, 4.5, 7, C.gold);
+    }
+    if (who === 'scout') {
+      blob(120, 68 + hy, 54, 12, k.hat);
+      blob(120, 54 + hy, 31, 24, k.hat);
+      line('M90 64 Q120 74 150 64', '#7d5532', 8);
+      shape([[146, 46 + hy], [178, 18 + hy], [168, 56 + hy]], k.red);
+    }
+    // face
+    const ey = 95 + hy;
+    if (who === 'scholar') {
+      add(ell(107, ey, 13, 13), '#ffffff', { stroke: C.gold, sw: 4, op: 1 });
+      add(ell(133, ey, 13, 13), '#ffffff', { stroke: C.gold, sw: 4, op: 1 });
+      line('M120 ' + ey + ' L120 ' + ey, C.gold, 4);
+    }
+    if (rest) { line('M99 ' + ey + ' Q107 ' + (ey + 6) + ' 115 ' + ey, '#3a2f2a', 3.5); line('M125 ' + ey + ' Q133 ' + (ey + 6) + ' 141 ' + ey, '#3a2f2a', 3.5); }
+    else {
+      add(ell(107, ey, 4.5, 6), '#3a2f2a'); add(ell(133, ey, 4.5, 6), '#3a2f2a');
+      add(ell(108.6, ey - 2.4, 1.8, 2), '#ffffff'); add(ell(134.6, ey - 2.4, 1.8, 2), '#ffffff');
+    }
+    add(ell(94, 108 + hy, 7, 4.5), '#e8907a', { op: 0.55 }); add(ell(146, 108 + hy, 7, 4.5), '#e8907a', { op: 0.55 });
+    if (beckon || wave) add('M109 109 Q120 124 131 109 Z', '#9c4a3a', { stroke: INK, sw: 2.5 });
+    else line('M112 111 Q120 115 128 111', '#8a4a3a', 3);
+    if (who === 'tinker') {
+      line('M84 80 Q120 64 156 80', k.strap, 9);
+      add(ell(102, 70 + hy, 14, 14), mix(k.brass, INK, 0.25), { stroke: INK, sw: 3 }); add(ell(102, 69 + hy, 11.5, 11.5), k.brass); add(ell(102, 70 + hy, 8, 8), '#9fe3f0', { stroke: INK, sw: 2 });
+      add(ell(138, 70 + hy, 14, 14), mix(k.brass, INK, 0.25), { stroke: INK, sw: 3 }); add(ell(138, 69 + hy, 11.5, 11.5), k.brass); add(ell(138, 70 + hy, 8, 8), '#9fe3f0', { stroke: INK, sw: 2 });
+      add(ell(99, 67 + hy, 2.6, 2), '#ffffff', { op: 0.8 }); add(ell(135, 67 + hy, 2.6, 2), '#ffffff', { op: 0.8 });
+    }
+
+    // ---- glyph bubble and sparkles --------------------------------------
+    if (rest || beckon || wave) {
+      add('M22 10 h20 a8 8 0 0 1 8 8 v20 a8 8 0 0 1 -8 8 h-20 a8 8 0 0 1 -8 -8 v-20 a8 8 0 0 1 8 -8 Z', '#ffffff', { stroke: INK, sw: 3, op: 0.96 });
+      if (rest) line('M23 21 L37 21 L23 35 L37 35', '#5a7fb0', 4);
+      if (beckon) { line('M32 16 L32 30', '#b9751e', 5.5); add(ell(32, 37, 3.4, 3.4), '#b9751e'); }
+      if (wave) add(star(32, 28, 13, 5.5), C.gold, { stroke: INK, sw: 2.5 });
+    }
+    if (wave) { [[190, 62, 9], [208, 104, 7], [168, 38, 6]].forEach(([x, y, r]) => add(star(x, y, r, r * 0.42), '#f3c969', { stroke: '#b58a2b', sw: 1.8 })); }
+
+    const names = { scholar: 'Scholar', scout: 'Scout', tinker: 'Tinker' };
+    const moods = { rest: 'asleep', walk: 'on the move', wave: 'celebrating', beckon: 'calling you on' };
+    return { size, parts: S, cls: (walk || wave) ? 'bobpm' : '', label: names[who] + ', ' + moods[mood] };
+  }
+}
+const pal=(who,mood)=>{const v=new Party({who,mood,size:58}).renderVals();return `<svg viewBox="0 0 240 240" aria-hidden="true"><g stroke="#4a4338" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="120" cy="208" rx="96" ry="14" fill="#7e9a6a"/><ellipse cx="120" cy="205" rx="90" ry="10.5" fill="#a9bf94" stroke="none"/>${v.parts.map(p=>`<path d="${p.d}" fill="${p.fill}" stroke="${p.stroke}" stroke-width="${p.sw}" opacity="${p.op}"/>`).join('')}</g></svg>`};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TH=['Sequence','Learners and resources','Evidence','Feedback'];
+
+/* criteria: every mark in both tasks has a place in the town */
+const CR={
+ '1A':['AT1 A','Outline and forum post',5],'1B1':['AT1 B','Unit structure',20],'1B2':['AT1 B','Resources, ICT and safety',10],'1B3':['AT1 B','Learning activities',10],'1B4':['AT1 B','Formative assessment',10],'1C1':['AT1 C','Justifying decisions',20],'1C2':['AT1 C','Justifying resources',15],'1D2':['AT1 D','Reflection',10],
+ '2A1':['AT2 A','Quality of the design',25],'2A2':['AT2 A','Syllabus alignment',20],'2A3':['AT2 A','Theory and literature',15],'2B1':['AT2 B','Coherent redesign',20],'2B2':['AT2 B','Adjustments',10],'2C':['AT2 C','Reflection',10]};
+
+const T=[
+{id:'arc',wk:'1',n:'Archive',th:0,mod:'Module 1',ask:'Start from the last day. What will your learners build?',
+ ev:'The school is planning its senior courses by textbook chapter. You plan backwards instead: choose the model your 24 learners will build in the final week.',
+ opt:[['A poster that shows the idea','They can look at it, but they can’t change it. AT1 asks for a model learners can interact with, so nobody could test an idea on this one.'],['A working model with parts they can change','They can alter a rule, watch what happens and argue about why. That gives them something worth explaining.'],['A ready-made simulation','They can change the settings, but what have they built? It could still help earlier, as a resource.']],
+ pc:[['Your destination','By the final week, learners will build … and use it to explain …',['1A','1B1']]],
+ q:['Which syllabus outcome does that explanation belong to?','What would each learner physically do to it?','Could a pair finish it in the time you have?']},
+{id:'fld',wk:'2',n:'Field Station',th:0,mod:'Module 2',ask:'What will your learners do that scientists do?',
+ ev:'Two teachers open the same topic. One explains it first. The other hands out data first. In Stage 6, the nature of science shows up through Working Scientifically, so choose the practice that matters most here.',
+ opt:[['Plan and run an investigation','They will meet messy results. Leave time for the question “why don’t ours match?”'],['Process and analyse data','They can reach a pattern faster. Say where the data came from, and who collected it.'],['Argue from evidence','They will need claims to compare. Plan how quieter learners get a way in.']],
+ pc:[['Your evidence','Learners will … and the evidence they gather will be …',['1A','1B3']]],post:1,
+ q:['Which Working Scientifically skill is that, in the syllabus’s own words?','What will they notice first?','What equipment or data do you already have?']},
+{id:'que',wk:'3',n:'Question House',th:0,mod:'Module 3A',ask:'What happens on each floor of your unit?',
+ ev:'You ask the class what happens at equilibrium. Several say the reaction stops. Your Model Hall has five floors, one for each week of your unit. What comes first?',
+ opt:[['Explain it clearly','Some will repeat your words and keep their old idea. If you explain first, plan how you will find out.'],['Let them explore it','They will have something to talk about before you name it. Holding back the explanation is the hard part.'],['Ask them to predict, then test','Their ideas come out early. Return to them later, or the surprise fades.']],
+ floors:1,pc:[['Your reason for the order','I start with … because these learners … The model I am using is …',['1B1','1C1']]],
+ q:['Which phase of 5Es or IGASAR is each floor?','Where will they change their minds?','Which floor would you cut if you lost a week?']},
+{id:'wrk',wk:'4',n:'Workshop',th:1,mod:'Module 3B',ask:'How will you spend ten hours?',
+ ev:'You have up to ten hours for building models and portfolio work. Share them across the five floors, then choose what goes on the benches.',
+ hours:1,
+ pc:[['Your key resource','I chose … over … because it lets these learners … To keep it safe, …',['1B2','1C2']],['A perspective that belongs in the science','The Aboriginal or Torres Strait Islander perspective I would build in is … It connects to the outcome because … I would talk with …',['1B1','1B2']]],
+ q:['What does this resource make possible that nothing else does?','Who might be left out by it?','What has to be ready before the lesson?']},
+{id:'hal',wk:'5',n:'Model Hall',th:0,mod:'Modules 1 to 3B',ask:'Walk your unit as someone else.',
+ ev:'Your five floors are up. Before AT1 goes in, walk through them as one of your learners. Finding a floor to change is a good result.',
+ walk:1,
+ pc:[['How you will know, and what you will say','After … learners will … If I see … I will respond by …',['1B4']],['What the walk changed','Before the walk I thought … Now I would …',['1D2']]],
+ q:['Does each check match an outcome?','Whose experience surprised you?','What is the smallest change that would help?']},
+{id:'sig',wk:'5',n:'Signal Tower',th:3,mod:'Module 4A',ask:'What do you say back?',
+ ev:'Exit tickets are in, and tomorrow’s lesson is already planned. One learner wrote: “The reaction stops because nothing is changing.” What do you write back?',
+ opt:[['4 out of 10','They will read the mark and stop there. It says how far off they are, but not what to think about next.'],['“Check your notes on equilibrium”','Kind, but it asks them to look for an answer they don’t know they need.'],['“You noticed the amounts stay steady. What are the particles doing?”','It starts from what they noticed and gives them something to think about. Now tomorrow’s lesson can use the reply.']],
+ pc:[['Your feedback point','In the redesigned task, learners get feedback when … so that before submitting they can …',['2B1']]],
+ q:['Is there time to act on the feedback?','Would you want to receive that comment?','Who else could give feedback here?']},
+{id:'ass',wk:'6',n:'Assay Office',th:2,mod:'Module 4B',ask:'Which join is cracked?',
+ ev:'The Testing House was built for another state’s syllabus. Practise on this smaller task first. It is meant to assess whether learners can evaluate hazard evidence and explain risk. Its items: define earthquake, list three hazards, name monitoring instruments.',
+ joins:1,
+ pc:[['The weakest join in your AT2 task','In the supplied task, the weakest join is between … and … because …',['2A1','2A2']]],
+ q:['Which NSW outcome should it assess?','What could a learner score well without understanding?','Is the crack in the task or in the marking?']},
+{id:'gat',wk:'7',n:'Open Gate',th:1,mod:'Module 4C',ask:'Open the door without lowering the floor.',
+ ev:'Learners are waiting outside the Testing House. Some changes help them show what they know. Others quietly change what is being assessed.',
+ sort:1,
+ pc:[['Your adjustment','Because … learners need …, I would change … The outcome stays the same because …',['2B2','2A1']]],
+ q:['What exactly must stay the same?','Could everyone be offered this?','What would you have to prepare?']},
+{id:'lan',wk:'8',n:'Lantern',th:2,mod:'Module 4D',ask:'Make quality visible from the road.',
+ ev:'Two teachers mark the same answer and disagree about “a thorough understanding”. Which wording would bring them closest together?',
+ opt:[['“A deep and thorough understanding”','More praise, no more light. Both teachers still picture something different.'],['“Uses at least four key terms correctly”','They will agree on the count. A learner could list the words and explain nothing.'],['“Links equal rates to steady amounts, using evidence”','Both teachers can point to it in the answer, and so can the learner before handing it in.']],
+ pc:[['One criterion, rewritten','“…” becomes “…”, so a learner can see …',['2B1','2A1']]],
+ q:['Does the wording match the outcome’s verb?','Could a learner use it to improve a draft?','Would two busy markers agree?']},
+{id:'tes',wk:'9–11',n:'Testing House',th:2,mod:'No new module',ask:'Finish the repairs and open the doors.',
+ ev:'There are no new places to build. Use your pieces, your readings and your AT1 feedback to finish AT2. Placement can come first: nothing here fades.',
+ pc:[['What you would do in a real faculty','My strongest insight about assessment design is … Next time I am handed a task, I will …',['2C']]],
+ q:['Does each claim in the critique have a source?','Would all 24 learners get through the door?','What did your AT1 marker suggest that you can use here?']}
+];
+const by=Object.fromEntries(T.map((t,i)=>[t.id,i]));
+const JO=[['Outcome to questions','The outcome asks learners to evaluate evidence and explain risk.',1,'The questions only ask them to recall. This is the crack everything else hangs from.'],['Questions to evidence','Learners would write definitions and lists.',0,'The questions ask for recall, and recall is what you would get. This join holds, which is why the task can look fine.'],['Evidence to criteria','Marks go to correct terms.',0,'Marking would be consistent. It would be consistently measuring the wrong thing.'],['Task to the NSW syllabus','No NSW outcome or Working Scientifically skill is named.',1,'A task can travel between states, but its alignment does not travel with it.']];
+const SO=[['A word list with labelled diagrams',0,'It helps learners read the question. The thinking is still theirs.'],['Explain it aloud instead of in an essay',0,'It opens the door if writing isn’t the outcome being assessed.'],['Leave out the evaluation question',1,'Evaluation was the outcome. Without it, this is a different task.'],['Give them the evidence already interpreted',1,'It does the reasoning for them. Support the reading of the data instead.'],['A harder follow-on, open to anyone',0,'Keep one task with a higher ceiling, and let every learner choose it.']];
+const WA=[['the whole class',['What would make them want to come back tomorrow?','What are they doing here that a scientist would do?','Who does most of the talking on this floor?','How do they find out that an idea needs to change?','What can they explain now that they couldn’t in Week 1?']],['learners new to English (2 of 24)',['Which words do they need before they can join in?','Can they show an idea with hands or a drawing first?','Do they get to practise the explanation with a partner?','Is the feedback short, and in words they know?','Are they being marked on science or on English?']],['Aboriginal learners (4 of 24)',['Is there an Aboriginal or Torres Strait Islander perspective here that is part of the science?','Is there room to learn by doing, and with others?','Who in the community have you talked with about this?','Does the feedback respect different ways of explaining?','Is there more than one good way to show understanding?']],['learners ready to go further',['Is there a harder question, or only more questions?','Can they change the rule and see what breaks?','Is there time for a question you didn’t plan for?','Does the feedback stretch them, or just agree?','Do they reach the limits of the model?']]];
+
+const SAMPLE={arc0:'By the final week, learners will build a two-tray bead model and use it to explain why an equilibrium system looks still while its particles keep reacting.',fld0:'Learners will run the bead trays, record the counts each round and graph them. The evidence they gather will be the point where both lines level out.',
+ fl:['Bring out ideas: does the reaction stop?','Run the bead trays and graph the counts','Explain: equal rates, steady amounts','Change one rule and predict the shift','Build, test and defend their own model'],
+ que0:'I start with their own ideas because several learners expect the reaction to stop. The model I am using is the 5Es, so they explore the trays before I explain the rates.',
+ wrk0:'I chose coloured beads over an on-screen simulation because learners can show their reasoning with their hands before they have the words. To keep it safe, beads stay in deep trays on the bench.',wrk1:'[No sample is given here. This piece has to come from your own learning and consultation.]',
+ hal0:'After floor 2, learners will sketch the graph from memory. If I see a line drop to zero, I will respond by asking what the beads are still doing, and run one more round.',hal1:'Before the walk I thought the graph would explain itself. Now I would teach three words before floor 2.',
+ sig0:'In the redesigned task, learners get feedback when their evidence table is half finished, so that before submitting they can strengthen one claim.',
+ ass0:'In the supplied task, the weakest join is between the outcome and the questions because learners can score well by recalling facts, while the outcome asks them to analyse.',
+ gat0:'Because learners new to English need time with the wording, I would add a labelled diagram and a spoken option. The outcome stays the same because they still build the explanation from evidence.',
+ lan0:'“Thorough understanding” becomes “links two pieces of evidence to the claim”, so a learner can see what is missing from a draft.',
+ tes0:'My strongest insight about assessment design is that consistent marking can hide a poor task. Next time I am handed a task, I will check the outcome against the questions first.'};
+const mk=k=>{const s={v:1,cur:by.wrk,tab:'town',ch:{},tx:{fl:['','','','','']},hr:[0,0,0,0,0],jo:{},so:{},wa:0,wf:{},src:{},pal:1,post:{d:'',m:''}};
+ if(k==='new')return{...s,cur:0};
+ const keys=k==='done'?Object.keys(SAMPLE):['arc0','fld0','fl','que0'];keys.forEach(x=>s.tx[x]=Array.isArray(SAMPLE[x])?[...SAMPLE[x]]:SAMPLE[x]);
+ s.ch={arc:1,fld:1,que:1};s.post={d:'Year 12 Chemistry, Module 5',m:'pairs'};s.hr=[1,1,2,2,0];
+ if(k==='done')Object.assign(s,{cur:by.tes,hr:[1,1,2,3,3],ch:{arc:1,fld:1,que:1,sig:2,lan:2},jo:{0:1,1:0,2:0,3:1},so:{0:0,1:0,2:1,3:1,4:0},wf:{0:1,1:2,2:1,3:1,4:1}});
+ return s};
+const KEY='town24:v1';let S;
+const load=d=>{let x=d&&d.v?d:null;if(!x)try{x=JSON.parse(localStorage.getItem(KEY))}catch{}S=x&&x.v===1?x:mk('mid');draw()};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const has=k=>k==='fl'?S.tx.fl.filter(x=>x.trim()).length>2:!!(S.tx[k]||'').trim();
+const done=t=>t.pc.some((p,i)=>!p[3]&&has(t.id+i));
+const full=t=>t.pc.every((p,i)=>p[3]||has(t.id+i));
+const $=i=>document.getElementById(i);
+
+/* the map */
+const HW=64,VR=54,TK=13,M=['tBt','LGg','SCt','wbw','tHg','QWt','AFg'];
+const pos=(c,r)=>[72+c*2*HW+(r%2)*HW,86+r*1.5*VR];
+const K={A:'arc',F:'fld',Q:'que',W:'wrk',H:'hal',S:'sig',C:'ass',G:'gat',L:'lan',B:'tes'};
+const at={};M.forEach((row,r)=>[...row].forEach((ch,c)=>{if(K[ch])at[K[ch]]=pos(c,r);if(ch==='b')at.bridge=pos(c,r)}));
+const ROADS=[['arc','fld',0],['arc','que',0],['fld','wrk',0],['que','wrk',0],['que','hal',0],['wrk','hal',1],['hal','ass',2],['sig','ass',3],['ass','gat',1],['ass','lan',2],['gat','tes',1],['lan','tes',2]];
+const TC=['#694488','#2c6273','#4f7a3a','#b06a22'];
+function mapSVG(){
+ const INK='#4a4338',parts=[];
+ const add=(d,fill,o)=>parts.push({d,fill,stroke:INK,sw:2.4,dash:'none',op:1,...o});
+ const poly=p=>'M'+p.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L')+'Z';
+ const ell=(x,y,rx,ry)=>`M${x-rx} ${y}a${rx} ${ry} 0 1 0 ${2*rx} 0a${rx} ${ry} 0 1 0 ${-2*rx} 0Z`;
+ const hex=(x,y,s)=>[[x,y-VR*s],[x+HW*s,y-VR/2*s],[x+HW*s,y+VR/2*s],[x,y+VR*s],[x-HW*s,y+VR/2*s],[x-HW*s,y-VR/2*s]];
+    const tree = (x, y, k) => {
+      add(`M${x} ${y}v${-8 * k}`, 'none', { sw: 4 });
+      add(ell(x, y - 18 * k, 10 * k, 12 * k), '#5c7a4c');
+      add(ell(x - 1.5, y - 21 * k, 6.5 * k, 7 * k), '#7e9a6a', { stroke: 'none' });
+    };
+
+    const house = (x, y, w, h, wall, side, roof, o) => {
+      const g = o || {}, rh = g.rh || 18, dp = 10, ex = { dash: g.dash || 'none', op: g.op || 1 };
+      add(poly([[x + w / 2, y], [x + w / 2 + dp, y - 6], [x + w / 2 + dp, y - h - 6], [x + w / 2, y - h]]), side, ex);
+      add(poly([[x - w / 2, y], [x + w / 2, y], [x + w / 2, y - h], [x - w / 2, y - h]]), wall, ex);
+      add(poly([[x - w / 2 - 4, y - h], [x + w / 2 + 3, y - h], [x + 3, y - h - rh]]), roof, ex);
+      add(poly([[x + w / 2 + 3, y - h], [x + w / 2 + dp + 4, y - h - 7], [x + dp + 4, y - h - rh - 6], [x + 3, y - h - rh]]), roof, ex);
+      if (!g.nodoor) add(`M${x - 5} ${y}v-10a5 5 0 0 1 10 0v10Z`, '#5b4a3a', { sw: 1.8, op: ex.op });
+    };
+
+    const flag = (x, y, col) => { add(`M${x} ${y}v-22`, 'none', { sw: 2.6 }); add(poly([[x, y - 22], [x + 14, y - 17], [x, y - 12]]), col, { sw: 2 }); };
+
+
+ const era=T.slice(5,9).some(done)||done(T[4]);
+ const COL={land:['#a9bf94','#bccfa8','#7e9a6a'],town:['#e3d6b4','#eee4c9','#b7a47c'],mist:['#dfe3da','#e9ece4','#bcc5bb'],water:['#7db3bb','#90c3c9','#5b939c']};
+ M.forEach((row,r)=>[...row].forEach((ch,c)=>{const [x,y]=pos(c,r),h=hex(x,y,1),id=K[ch],site=id&&(done(T[by[id]])||id==='tes'||id==='hal');
+  const k=ch==='w'||ch==='b'?COL.water:site?COL.town:'gt'.includes(ch)&&(r>3||era)?COL.land:COL.mist;
+  add(poly([h[4],h[3],h[2],[h[2][0],h[2][1]+TK],[h[3][0],h[3][1]+TK],[h[4][0],h[4][1]+TK]]),k[2]);add(poly(h),k[0]);add(poly(hex(x,y-2,.85)),k[1],{stroke:'none'});
+  if(k===COL.water)[-14,8].forEach((q,i)=>add(`M${x-26+i*14} ${y+q}q6 -5 12 0t12 0`,'none',{stroke:'#d5ecec',sw:2.4}));
+  if(id&&by[id]===S.cur)add(poly(hex(x,y-1,.91)),'none',{stroke:'#694488',sw:4.5});}));
+ const line=(a,b,on,c)=>{const d=`M${a[0]} ${a[1]+9}L${b[0]} ${b[1]+9}`;if(on){add(d,'none',{sw:14});add(d,'none',{stroke:c,sw:9})}else add(d,'none',{stroke:'#6f7d78',sw:3,dash:'2 8'})};
+ {const b=at.bridge;add(poly([[b[0]-46,b[1]+16],[b[0]-34,b[1]+30],[b[0]+60,b[1]-22],[b[0]+46,b[1]-34]]),'#c99f63',{op:0,stroke:'none'})}
+ ROADS.forEach(([a,b,t])=>{const on=done(T[by[a]])&&(done(T[by[b]])||b==='tes'||b==='hal');if(a==='hal'){line(at.hal,at.bridge,on,TC[t]);line(at.bridge,at.ass,on,TC[t])}else line(at[a],at[b],on,TC[t])});
+ {const [x,y]=at.bridge;add(`M${x-30} ${y+26}V${y-4}Q${x} ${y-26} ${x+30} ${y-4}V${y+26}H${x+17}V${y+14}a17 14 0 0 0 -34 0V${y+26}Z`,'#d9c39a');add(`M${x-36} ${y-6}Q${x} ${y-32} ${x+36} ${y-6}`,'none',{sw:6});add(`M${x-36} ${y-6}Q${x} ${y-32} ${x+36} ${y-6}`,'none',{stroke:'#e9dbbb',sw:2.5})}
+ M.forEach((row,r)=>[...row].forEach((ch,c)=>{const [x,y]=pos(c,r);if(ch==='t'){tree(x-22,y+4,1);tree(x+20,y+2,.9);tree(x-2,y+20,1.15)}if(ch==='g'){tree(x+16,y+8,.85);add(`M${x-20} ${y+12}l-3 -8m3 8l1 -10m-1 10l5 -7`,'none',{stroke:'#5c7a4c',sw:2.2})}}));
+ const wall='#f3e7cc',side='#d2c29b',box=(x,y,w,h,f)=>add(poly([[x-w/2,y],[x+w/2,y],[x+w/2,y-h],[x-w/2,y-h]]),f||wall);
+ const B={
+ arc:(x,y)=>{house(x-4,y+14,48,28,wall,side,'#3f6a78',{rh:20});flag(x-26,y-12,'#d9a43b')},
+ fld:(x,y)=>{house(x+16,y+14,34,20,wall,side,'#b5603f',{rh:13});box(x-20,y+16,28,20,'#e6d8b5');add(`M${x-36} ${y-4}a16 17 0 0 1 32 0Z`,'#8fb7bd');add(`M${x-18} ${y-18}l12 -9`,'none',{sw:6})},
+ que:(x,y)=>{house(x+14,y+12,28,20,'#dfe7d2','#b9c6a5','#4f7a3a',{rh:14});house(x-18,y+16,38,28,wall,side,'#4f7a3a',{rh:20})},
+ wrk:(x,y)=>{house(x-6,y+16,54,24,wall,side,'#694488',{rh:16});box(x+17,y-6,10,20,'#b9a98a');add(ell(x+18,y-32,7,5),'#fff',{sw:2})},
+ sig:(x,y)=>{add(poly([[x-16,y+18],[x+14,y+18],[x+9,y-14],[x-11,y-14]]),'#e6d8b5');box(x-1,y-14,26,11,'#8fb7bd');add(poly([[x-18,y-25],[x+16,y-25],[x-1,y-37]]),'#c07a2c');add(`M${x+22} ${y-28}q8 8 0 16M${x+30} ${y-33}q13 13 0 26M${x-24} ${y-28}q-8 8 0 16`,'none',{stroke:'#a85f18',sw:3})},
+ ass:(x,y)=>{box(x,y+18,62,24);[-26,-9,9,26].forEach(q=>box(x+q,y+18,7,24,'#fff'));add(poly([[x-38,y-6],[x+38,y-6],[x,y-36]]),'#3f6a78');add(`M${x} ${y-26}v16M${x-10} ${y-21}h20`,'none',{stroke:'#f7dc8a',sw:2.4});add(`M${x-15} ${y-17}h10a5 5 0 0 1 -10 0ZM${x+5} ${y-17}h10a5 5 0 0 1 -10 0Z`,'#f7dc8a',{stroke:'none'})},
+ gat:(x,y)=>{box(x-26,y+14,18,34,'#e6d8b5');box(x+26,y+14,18,34,'#e6d8b5');add(`M${x-35} ${y-20}h70v-12h-70Z`,'#b5603f');add(`M${x-17} ${y-20}h34v8a17 17 0 0 0 -34 0Z`,'#e6d8b5');add(poly([[x-17,y+13],[x+17,y+13],[x+28,y+26],[x-28,y+26]]),'#d9b56a')},
+ lan:(x,y)=>{add(poly([[x-17,y+16],[x+17,y+16],[x+10,y-22],[x-10,y-22]]),'#fff');add(poly([[x-14,y+2],[x+14,y+2],[x+12,y-10],[x-12,y-10]]),'#b5603f');add(`M${x-12} ${y-29}l-26 -8v16ZM${x+12} ${y-29}l26 -8v16Z`,'#f7dc8a',{stroke:'none',op:.85});box(x,y-22,18,14,'#f7dc8a');add(poly([[x-14,y-36],[x+14,y-36],[x,y-48]]),'#3f6a78')}};
+ const hall=(x,y)=>{let yy=y+26;add(poly([[x-44,yy+4],[x+46,yy+4],[x+46,yy-3],[x-44,yy-3]]),'#a99a80');yy-=3;const seq=has('fl');
+  for(let i=0;i<5;i++){const h=12.5,w=74-i*4,ok=seq&&S.tx.fl[i].trim();const e=ok?{}:{dash:'4 4',op:.6};add(poly([[x+w/2,yy],[x+w/2+8,yy-5],[x+w/2+8,yy-h-5],[x+w/2,yy-h]]),ok?'#cdb274':'#eee',e);add(poly([[x-w/2,yy],[x+w/2,yy],[x+w/2,yy-h],[x-w/2,yy-h]]),ok?'#f1dfae':'#f4f3ee',e);
+   if(ok)for(let q=0;q<5;q++)add(`M${x-28+q*13} ${yy-2.5}v-4a3 3 0 0 1 6 0v4Z`,q<S.hr[i]?'#f0b93f':'#8c7f69',{sw:1.2});yy-=h}
+  if(done(T[4]))flag(x,yy,'#d9a43b')};
+ const test=(x,y)=>{const n=['sig','ass','gat','lan'].map(i=>done(T[by[i]]));house(x-5,y+14,62,32,n[1]?wall:'#b9b2a6',n[1]?side:'#958d80',n[0]?'#3f6a78':'#7d7468',{rh:24});[-28,8].forEach(q=>{add(poly([[x+q,y-3],[x+q+13,y-3],[x+q+13,y+7],[x+q,y+7]]),n[3]?'#f7dc8a':'#5b564d',{sw:1.8})});if(!n[1])add(`M${x-32} ${y-20}l8 8l-4 6l6 8`,'none',{sw:2.2});if(n[2])add(poly([[x-12,y+14],[x+3,y+14],[x+12,y+25],[x-21,y+25]]),'#d9b56a');if(done(T[9]))flag(x-3,y-40,'#d9a43b')};
+ ['tes','lan','gat','sig','ass','hal','que','wrk','arc','fld'].forEach(id=>{const [x,y]=at[id];id==='hal'?hall(x,y):id==='tes'?test(x,y):done(T[by[id]])?B[id](x,y):house(x-4,y+10,34,20,'#f6f4ee','#ebe8dd','#f6f4ee',{dash:'4 5',op:.7,nodoor:true})});
+ /* 24 learners */
+ const home=T.filter(done).map(t=>t.id);if(!home.length)home.push('arc');const off=[[-44,20],[-37,27],[40,21],[33,28],[-29,31],[26,32],[46,12],[-48,11]],sk=['#8a5a3c','#d9a37c','#f0c9a4','#6d4630','#c68b62'],co=['#694488','#2c6273','#b5603f','#4f7a3a','#d9a43b'];
+ for(let i=0;i<24;i++){const p=at[home[i%home.length]],o=off[Math.floor(i/home.length)%8],j=home.length<3?Math.floor(i/(home.length*8))*6:0,x=p[0]+o[0]+j,y=p[1]+o[1]-j;add(`M${x-4} ${y}v-5a4 5 0 0 1 8 0v5Z`,co[i%5],{sw:1.5});add(ell(x,y-11.5,3.4,3.6),sk[(i*3)%5],{sw:1.4})}
+ const g=parts.map(p=>`<path d="${p.d}" fill="${p.fill}" stroke="${p.stroke}" stroke-width="${p.sw}" stroke-dasharray="${p.dash}" opacity="${p.op}"/>`).join('');
+ const lab=T.map((t,i)=>{const [x,y]=at[t.id],w=t.n.length*8+18,big=t.id==='hal'||t.id==='tes',yy=y+29;return `<a tabindex="0" role="button" data-go="${i}" aria-label="${t.n}, Week ${t.wk}${done(t)?', started':''}"><path class="ring" d="${poly(hex(x,y,.95))}" fill="transparent"/><rect x="${x-w/2}" y="${yy}" width="${w}" height="22" rx="11" fill="${big?'#694488':'#fff'}"/><text x="${x}" y="${yy+15.8}" text-anchor="middle" font-size="14" font-weight="600" fill="${big?'#fff':'#1f2a30'}">${t.n}</text></a>`}).join('');
+ return `<svg viewBox="0 18 464 640" role="group" aria-label="Town map. Choose a place to visit."><g stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${g}</g>${lab}</svg>`}
+
+const feeds=l=>`<div class="feeds">${l.map(k=>`<span><b>${CR[k][0]}</b> ${CR[k][1]}, ${CR[k][2]}</span>`).join('')}</div>`;
+const words=s=>(s.trim().match(/\S+/g)||[]).length;
+const postText=()=>[S.post.d&&S.post.d+'.',S.tx.arc0,S.tx.fld0,S.post.m&&'Learners work in '+S.post.m+'.'].filter(Boolean).join(' ');
+function hourNote(){const h=S.hr,t=h.reduce((a,b)=>a+b,0);if(!t)return'Add your first hour.';if(h[4]>=5)return'Most of the building waits until the last floor. Learners would have little time to test it and change their minds.';if(t<10)return`${10-t} ${10-t===1?'hour':'hours'} still to place. You can leave some unused.`;if(h[4]+h[3]>=h[0]+h[1])return'All ten placed, building towards the end. Early ideas get tested before the final model.';return'All ten placed, most of them early. Learners may run out of building time just as their ideas improve.'}
+
+function panel(){const t=T[S.cur],c=S.ch[t.id];let n=1,h=`<section class="panel" id="panel" aria-label="${t.n}"><div style="display:grid;gap:8px"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="chip" style="background:var(--c${t.th})">${TH[t.th]}</span><span class="small">Week ${t.wk} · ${t.mod}</span></div><h2>${t.n}</h2><p style="font-weight:600;font-size:18px">${t.ask}</p><p>${t.ev}</p></div>
+ <div class="advice"><div class="pals" role="group" aria-label="Ask a companion">${['scholar','scout','tinker'].map((w,i)=>`<button data-pal="${i}" aria-pressed="${S.pal===i}" aria-label="Ask ${w}">${pal(w,S.pal===i?'beckon':'walk')}</button>`).join('')}</div><p><b>${['Scholar','Scout','Tinker'][S.pal]}</b><br>${t.q[S.pal]}</p></div>`;
+ const step=(title,b)=>`<div class="step"><h3>${n++}. ${title}</h3>${b}</div>`;
+ if(t.opt)h+=step('Decide',`<div class="opts">${t.opt.map((o,i)=>`<button data-ch="${i}" aria-pressed="${c===i}">${o[0]}</button>`).join('')}</div><p class="say" aria-live="polite">${c===undefined?'Choose one to see what follows. You can change your mind.':t.opt[c][1]}</p>`);
+ if(t.floors)h+=step('Fill the five floors',`<p class="small">One line for each week of your unit. These become the outline of your AT1 program.</p><div class="floors">${[4,3,2,1,0].map(i=>`<div class="floor"><span class="n">${i+1}</span><input id="fl${i}" data-fl="${i}" aria-label="Floor ${i+1}" value="${esc(S.tx.fl[i])}" placeholder="${['Bring out their ideas','Explore','Explain','Stretch it somewhere new','Build and defend the model'][i]}"></div>`).join('')}</div>`);
+ if(t.hours)h+=step('Share the hours',`<div class="floors">${[4,3,2,1,0].map(i=>`<div><div class="small">${i+1}. ${esc(S.tx.fl[i])||'Floor '+(i+1)}</div><div class="hr"><button data-hr="${i},-1" aria-label="One hour less on floor ${i+1}">−</button><span style="text-align:center"><b>${S.hr[i]}</b> ${S.hr[i]===1?'hour':'hours'}</span><button data-hr="${i},1" aria-label="One hour more on floor ${i+1}">+</button><span class="win" aria-hidden="true">${'<i></i>'.repeat(S.hr[i])}</span></div></div>`).join('')}</div><p class="say" aria-live="polite">${hourNote()}</p>`);
+ if(t.walk){const w=WA[S.wa],ch=Object.values(S.wf).filter(x=>x===2).length;h+=step('Walk with',`<div class="opts">${WA.map((x,i)=>`<button data-wa="${i}" aria-pressed="${S.wa===i}">${x[0][0].toUpperCase()+x[0].slice(1)}</button>`).join('')}</div><div class="floors">${[0,1,2,3,4].map(i=>`<div class="walk"><div><b>Floor ${i+1}.</b> ${esc(S.tx.fl[i])||'<span class="gap">Not written yet</span>'} <span class="small">${S.hr[i]?S.hr[i]+(S.hr[i]===1?' hour':' hours')+' of building':''}</span></div><p>${w[1][i]}</p><div class="two"><button data-wf="${i},1" aria-pressed="${S.wf[i]===1}">It works</button><button data-wf="${i},2" aria-pressed="${S.wf[i]===2}">I’d change this</button></div></div>`).join('')}</div><p class="say" aria-live="polite">${ch?`${ch} ${ch===1?'floor':'floors'} to change. That is what the walk is for, and it gives your reflection something real.`:'Mark at least one floor. Then walk again with someone else.'}</p>`)}
+ if(t.joins)h+=step('Test each join',`<div class="floors">${JO.map((j,i)=>`<div class="join"><div><b>${j[0]}</b><br>${j[1]}</div><div class="two"><button data-jo="${i},0" aria-pressed="${S.jo[i]===0}">It holds</button><button data-jo="${i},1" aria-pressed="${S.jo[i]===1}">Cracked</button></div>${S.jo[i]===undefined?'':`<p class="say">${S.jo[i]===j[2]?'':'Look again. '}${j[3]}</p>`}</div>`).join('')}</div>`);
+ if(t.sort)h+=step('Which changes open the door?',`<div class="floors">${SO.map((j,i)=>`<div class="join"><b>${j[0]}</b><div class="two"><button data-so="${i},0" aria-pressed="${S.so[i]===0}">Opens the door</button><button data-so="${i},1" aria-pressed="${S.so[i]===1}">Lowers the floor</button></div>${S.so[i]===undefined?'':`<p class="say">${S.so[i]===j[1]?'':'Look again. '}${j[2]}</p>`}</div>`).join('')}</div>`);
+ h+=step(t.pc.length>1?'Write your pieces':'Write your piece',t.pc.map((p,i)=>`<div style="display:grid;gap:8px"><div><label for="${t.id+i}">${p[0]}${p[3]?' (optional here, assessed in AT1)':''}</label><textarea id="${t.id+i}" data-tx="${t.id+i}" placeholder="${esc(p[1])}">${esc(S.tx[t.id+i])}</textarea></div>${feeds(p[2])}</div>`).join('')+`<div><label for="src-${t.id}" style="font-weight:500">A reading that supports this (optional)</label><input id="src-${t.id}" data-src="${t.id}" value="${esc(S.src[t.id])}" placeholder="Author, year"></div>`);
+ if(t.post)h+=step('Post your notice',`<p class="small">Your first two pieces make your AT1 Part A forum post. The task allows about 100 words.</p><div class="two"><div><label for="post-d">Course and module</label><input id="post-d" data-post="d" value="${esc(S.post.d)}"></div><div><label for="post-m">Alone, pairs or groups</label><input id="post-m" data-post="m" value="${esc(S.post.m)}"></div></div><p class="say" id="post">${esc(postText())||'Your notice appears here.'}</p><div class="nav"><span class="small" id="postn">${words(postText())} words</span><button data-copy="post">Copy post</button></div>`);
+ if(t.id==='tes'){const need=['sig','ass','gat','lan'].filter(i=>!full(T[by[i]]));h+=`<p class="say">${need.length?'Still open: '+need.map(i=>T[by[i]].n).join(', ')+'.':'Every repair has a piece. Your drafts page puts them in order.'}</p>`}
+ return h+`<div class="nav">${S.cur?`<button data-go="${S.cur-1}">${T[S.cur-1].n}</button>`:'<span></span>'}${S.cur<9?`<button class="go" data-go="${S.cur+1}">Go to the ${T[S.cur+1].n}</button>`:'<button class="go" data-tab="drafts">See my drafts</button>'}</div></section>`}
+
+const DR=[['AT1','The Model Hall','A five-week unit your learners walk through. 60%',[['A','Outline and forum post',5,['arc0','fld0']],['B','Unit program',50,['fl','hr','wrk0','wrk1','hal0']],['C','One justification essay',35,['que0','wrk0']],['D','Reflection',10,['hal1']]]],['AT2','The Testing House','A task you inherit, test and repair. 40%',[['A','Critique',60,['ass0','gat0','lan0','src']],['B','Redesigned task',30,['sig0','gat0','lan0']],['C','Reflection',10,['tes0']]]]];
+const site=k=>T[by[k.slice(0,3)]];
+const val=k=>k==='fl'?S.tx.fl.map((x,i)=>x.trim()&&`Week ${i+1}: ${x}`).filter(Boolean).join('\n'):k==='hr'?(S.hr.some(Boolean)?'Model building: '+S.hr.map((x,i)=>x&&`Week ${i+1}, ${x} h`).filter(Boolean).join('; '):''):k==='src'?Object.values(S.src).filter(x=>x&&x.trim()).join('\n'):S.tx[k]||'';
+const lbl=k=>k==='fl'?['Question House','que']:k==='hr'?['Workshop','wrk']:k==='src'?['Readings you noted','ass']:[site(k).n,site(k).id];
+const drafts=()=>`<p style="max-width:68ch;margin-bottom:16px">Your pieces, sorted into the assessment parts they feed. They are a starting point: the full tasks still need your analysis, evidence and literature.</p><div class="drafts">${DR.map((a,ai)=>`<section class="panel"><div><h2>${a[0]}: ${a[1]}</h2><p class="small">${a[2]}</p></div>${a[3].map((p,pi)=>`<div class="part"><h3><span>Part ${p[0]}. ${p[1]}</span><span>${p[2]}</span></h3>${p[3].map(k=>{const v=val(k),l=lbl(k);return v.trim()?`<div><div class="small">${l[0]}</div><blockquote>${esc(v)}</blockquote></div>`:`<button data-go="${by[l[1]]}" class="gap">${k==='src'?'Note a reading at any place':'Write at the '+l[0]}</button>`}).join('')}<div><button data-copy="${ai},${pi}">Copy Part ${p[0]}</button></div></div>`).join('')}</section>`).join('')}</div>`;
+function align(){const rows=Object.entries(CR).map(([k,c])=>{const w=[];T.forEach(t=>t.pc.forEach(p=>p[2].includes(k)&&w.push([t,p[0]])));if(k==='2A3')w.push([{n:'Every place',mod:'Readings noted as you go'},'A reading that supports this']);if(k==='1B1'||k==='1B3')w.push([T[by.que],'Five floors']);return[k,c,w]});
+ return `<section class="panel"><div style="display:grid;gap:10px;max-width:72ch"><h2>How the town follows the unit</h2><p>Each place takes its question from one module, and each piece feeds a rubric criterion. Modules 1 to 3B build the Model Hall for AT1. Module 4 repairs the Testing House for AT2. Every criterion has at least one starting point.</p><p class="small">Both tasks add to 100 marks. Steve Grant approved the wording on 23 December 2026. The walk questions about Aboriginal learners still need review with Aboriginal colleagues before release.</p></div><table class="stack"><thead><tr><th>Criterion</th><th>Marks</th><th>Where students practise it</th><th>Taught in</th></tr></thead><tbody>${rows.map(([k,c,w])=>`<tr><td>${c[0]}: ${c[1]}</td><td>${c[2]}<span class="mk"> marks</span></td><td>${w.map(x=>`${x[0].n}: ${x[1][0].toLowerCase()+x[1].slice(1)}`).join('<br>')}</td><td>${[...new Set(w.map(x=>x[0].mod))].join(', ')}</td></tr>`).join('')}</tbody></table></section>`}
+
+function draw(keep){
+ $('tabs').innerHTML=[['town','Town'],['drafts','Drafts'],['align','Alignment']].map(x=>`<button role="tab" data-tab="${x[0]}" aria-selected="${S.tab===x[0]}">${x[1]}</button>`).join('');
+ const m=$('main');
+ if(S.tab==='drafts')m.innerHTML=drafts();else if(S.tab==='align')m.innerHTML=align();
+ else m.innerHTML=`<div class="weeks" id="weeks"></div><div class="town"><div class="left"><div class="map" id="map"></div><div class="under"><span class="small">Sample student: Year 12 Chemistry</span><span><button class="plain" data-new="new">Start empty</button><button class="plain" data-new="mid">Week 4</button><button class="plain" data-new="done">Finished</button></span></div></div>${panel()}</div>`;
+ paint()}
+function paint(){if($('map')){$('map').innerHTML=mapSVG();$('weeks').innerHTML=T.map((t,i)=>`<button data-go="${i}" aria-pressed="${S.cur===i}" class="${full(t)?'done':''}"><b>${t.wk.includes('–')?'Weeks':'Week'} ${t.wk}</b>${{hal:'The walk',sig:'Signal',ass:'Joins',gat:'Gate',lan:'Lantern',tes:'Finish',arc:'Archive',fld:'Station',que:'Floors',wrk:'Hours'}[t.id]}</button>`).join('')}save()}
+const go=i=>{S.cur=+i;S.tab='town';draw();const p=$('panel');if(innerWidth<940)p.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});else scrollTo({top:0});const w=$('weeks'),b=w.children[S.cur];w.scrollLeft=b.offsetLeft-w.offsetLeft-w.clientWidth/2+b.offsetWidth/2};
+const re=e=>{const b=e.closest('button'),a=b&&[...b.attributes].find(x=>x.name.startsWith('data-'));draw();if(a)document.querySelector(`.panel button[${a.name}="${a.value}"]`)?.focus({preventScroll:true})};
+const copy=(t,b)=>navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied'},()=>{b.textContent='Select the text to copy'});
+document.addEventListener('click',e=>{const el=e.target.closest('[data-go],[data-tab],[data-new],[data-ch],[data-pal],[data-hr],[data-wa],[data-wf],[data-jo],[data-so],[data-copy]');if(!el)return;const d=el.dataset,id=T[S.cur].id,two=(o,v)=>{const[a,b]=v.split(',').map(Number);if(o[a]===b)delete o[a];else o[a]=b};
+ if(d.go!==undefined)return go(d.go);
+ if(d.tab){S.tab=d.tab;draw();return scrollTo({top:0})}
+ if(d.new){if(d.new==='new'||!S.own||el.dataset.sure){S=mk(d.new);return draw()}el.dataset.sure=1;el.textContent='Replace your town?';return}
+ if(d.copy){if(d.copy==='post')return copy(postText(),el);const[a,p]=d.copy.split(',');return copy(DR[a][3][p][3].map(val).filter(x=>x.trim()).join('\n\n'),el)}
+ if(d.ch!==undefined)S.ch[id]=+d.ch;if(d.pal!==undefined)S.pal=+d.pal;if(d.wa!==undefined)S.wa=+d.wa;
+ if(d.hr){const[i,x]=d.hr.split(',').map(Number),t=S.hr.reduce((a,b)=>a+b,0);if(S.hr[i]+x>=0&&t+x<=10)S.hr[i]+=x}
+ if(d.wf)two(S.wf,d.wf);if(d.jo)two(S.jo,d.jo);if(d.so)two(S.so,d.so);S.own=1;re(el)});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('a[data-go]')){e.preventDefault();go(e.target.dataset.go)}});
+document.addEventListener('input',e=>{const d=e.target.dataset,v=e.target.value;if(d.tx)S.tx[d.tx]=v;else if(d.fl)S.tx.fl[d.fl]=v;else if(d.src)S.src[d.src]=v;else if(d.post)S.post[d.post]=v;else return;S.own=1;paint();if($('post')){$('post').textContent=postText()||'Your notice appears here.';$('postn').textContent=words(postText())+' words'}});
+window.claude?.hot?.snapshot(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(load):load(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>

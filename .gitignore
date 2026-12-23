@@ -17,3 +17,6 @@ docs/LXDUNE-presubmission-checklists.html
 # Reckoner build artefacts
 tools/reckoner/node_modules/
 tools/reckoner/dist/
+
+# Working copies Claude Code makes for agents
+.claude/worktrees/
