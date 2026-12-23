@@ -34,10 +34,11 @@ const onDevice = storage => {
  *   even when the request fails, so a retry with the same value is never sent.
  * - cmi.suspend_data is at most 4,096 characters; an objective id is 1 to 255 printable characters with no
  *   spaces; cmi.objectives.n can be set only when n is at most _count (entries are added in order).
+ * - In review or browse mode (cmi.core.lesson_mode) nothing is recorded: LMSSetValue and LMSCommit fail.
  * A refused LMSSetValue returns 'false' and is logged in `rejected`.
  */
-function mockMoodle() {
-  const data = {};      // what Moodle holds
+function mockMoodle({ lessonMode = 'normal' } = {}) {
+  const data = { 'cmi.core.lesson_mode': lessonMode }; // what Moodle holds
   const sent = [];      // [key, value] sent by a commit, whether or not the request succeeded
   const set = [];       // every LMSSetValue call
   const rejected = [];  // LMSSetValue calls the player refused, with the reason
@@ -50,6 +51,7 @@ function mockMoodle() {
       const tried = new Map(Object.entries(data));
       const count = () => new Set([...session.keys()].map(k => k.match(/^cmi\.objectives\.(\d+)\./)?.[1]).filter(Boolean)).size;
       let error = '0';
+      const readOnly = () => ['review', 'browse'].includes(session.get('cmi.core.lesson_mode'));
       const no = (k, v, why) => { rejected.push([k, v, why]); error = '405'; return 'false'; };
       return {
         LMSInitialize: () => 'true',
@@ -58,6 +60,7 @@ function mockMoodle() {
         LMSSetValue(k, v) {
           v = String(v);
           set.push([k, v]);
+          if (readOnly()) return no(k, v, `lesson_mode is ${session.get('cmi.core.lesson_mode')}: nothing is recorded`);
           if (k === 'cmi.suspend_data' && v.length > 4096) return no(k, v, 'suspend_data over 4,096 characters');
           const m = k.match(/^cmi\.objectives\.(\d+)\.(id|status)$/);
           if (k.startsWith('cmi.objectives.') && !m) return no(k, v, 'not a writable objective field');
@@ -66,6 +69,7 @@ function mockMoodle() {
           session.set(k, v); error = '0'; return 'true';
         },
         LMSCommit() {
+          if (readOnly()) { error = '101'; return 'false'; }
           const ok = refuse === 0;
           if (!ok) refuse--;
           for (const [k, v] of session) if (tried.get(k) !== v) { tried.set(k, v); sent.push([k, v]); if (ok) data[k] = v; }
@@ -301,3 +305,30 @@ test(`${S}: opening from Moodle with no browser save is not reported as damaged`
   assert.equal(b.loaded.origin, 'moodle');
   assert.equal(b.loaded.recovered, false);
 });
+
+for (const mode of ['review', 'browse']) {
+  test(`${S}: when Moodle opens the activity in ${mode} mode, the town saves in the browser only and sends nothing`, async () => {
+    const moodle = mockMoodle();
+    // Progress saved earlier in a normal attempt.
+    const first = await open(moodle.api(), new Storage());
+    await first.st.save(play(first.loaded.state, { type: 'choose', id: 'ARC-B' }));
+    await wait();
+    moodle.data['cmi.core.lesson_mode'] = mode;
+    const before = { ...moodle.data };
+    const setBefore = moodle.set.length; const sentBefore = moodle.sent.length;
+    const disk = new Storage();
+    const { st, loaded } = await open(moodle.api(), disk);
+    const seen = [];
+    st.onStatus(x => seen.push(x));
+    await st.save(play(loaded.state, { type: 'choose', id: 'ARC-C' }, { type: 'write', piece: 'ARC-P1', text: 'Reviewing' }));
+    await wait(10 * 60_000);
+    assert.equal(st.status(), 'browser-only', `${mode} mode should show browser-only`);
+    assert.ok(!seen.includes('paused'), `${mode} mode reported paused: ${seen.join(' ')}`);
+    assert.ok(!seen.includes('saving') && !seen.includes('saved'), `${mode} mode claimed to save to Moodle: ${seen.join(' ')}`);
+    assert.deepEqual(moodle.set.slice(setBefore), [], `${mode} mode set values in Moodle`);
+    assert.deepEqual(moodle.sent.slice(sentBefore), [], `${mode} mode sent values to Moodle`);
+    assert.deepEqual(moodle.data, before, `${mode} mode changed what Moodle holds`);
+    const again = await open(null, disk);
+    assert.equal(again.loaded.state.writing.pieces['ARC-P1'], 'Reviewing', 'writing was not kept in the browser');
+  });
+}
