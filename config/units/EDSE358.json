@@ -172,25 +172,7 @@
           ]
         },
         {
-          "id": "D1",
-          "title": "Feedback planning",
-          "marks": 5,
-          "wordCount": 100,
-          "description": "Clearly articulated feedback plan embedded within the unit program for the model construction task.",
-          "requirements": [
-            "Specify when feedback will be provided relative to student work submission",
-            "State the form feedback will take (oral, written, peer, self-assessment)",
-            "Explain how feedback language will be differentiated for Aboriginal students and EAL/D learners",
-            "Explain how feedback will inform subsequent teaching decisions",
-            "Connect feedback planning explicitly to the syllabus outcomes addressed"
-          ],
-          "bespoke": null,
-          "loLinks": [
-            "LO4"
-          ]
-        },
-        {
-          "id": "D2",
+          "id": "D",
           "title": "Personal reflection",
           "marks": 5,
           "wordCount": 100,
@@ -426,37 +408,7 @@
           }
         },
         {
-          "part": "D1",
-          "criterion": "Planning timely and purposeful feedback",
-          "marks": 5,
-          "loLinks": [
-            "LO4"
-          ],
-          "bands": {
-            "HD": {
-              "range": "",
-              "descriptor": "Clearly articulated multi-point feedback plan specifying: timing of oral/written feedback relative to student work; form of feedback (written annotations, verbal conferencing, peer feedback, self-assessment); how feedback language will be differentiated for Aboriginal students and EAL/D learners; how feedback will inform subsequent teaching. Explicitly connected to syllabus outcomes. Demonstrates research-informed feedback principles."
-            },
-            "D": {
-              "range": "",
-              "descriptor": "Well-developed feedback plan with clear timing, form, and connection to outcomes. Differentiation for the cohort addressed. Feed-forward orientation evident."
-            },
-            "C": {
-              "range": "",
-              "descriptor": "Feedback plan with appropriate timing and form. Some differentiation for the cohort. Connection to outcomes evident though may be general."
-            },
-            "P": {
-              "range": "",
-              "descriptor": "Feedback plan present but timing or form may be vague. Limited differentiation. Connection to outcomes asserted rather than demonstrated."
-            },
-            "N": {
-              "range": "",
-              "descriptor": "Feedback planning absent, superficial, or not connected to outcomes or the cohort."
-            }
-          }
-        },
-        {
-          "part": "D2",
+          "part": "D",
           "criterion": "Evidence of reflective practice",
           "marks": 5,
           "loLinks": [
@@ -486,7 +438,7 @@
           }
         }
       ],
-      "hdCallout": "HD requires synthesis across parts — your Part C justification must explicitly connect back to specific decisions visible in Part B, and your D1 feedback plan must name cohort-specific differentiation strategies, not generic feedback principles.",
+      "hdCallout": "HD requires synthesis across parts — your Part C justification must explicitly connect back to specific decisions visible in Part B, and Part B must name cohort-specific differentiation strategies.",
       "checklist": [
         "Part A task outline complete with correct NSW syllabus outcomes",
         "Forum post submitted by 8 March (100 words, names discipline, topic, module, group/individual choice, first-hand experience)",
@@ -495,8 +447,7 @@
         "At least two formative assessment tasks per week",
         "Differentiation specific to named cohort (Aboriginal students, EAL/D learners)",
         "Part C essay cites peer-reviewed literature",
-        "D1 feedback plan specifies timing, form, language differentiation, and feed-forward",
-        "D2 reflection is analytical, not purely descriptive",
+        "Part D reflection is analytical, not purely descriptive",
         "Submitted as single PDF on the template by 5 April"
       ],
       "submissionInstructions": [
