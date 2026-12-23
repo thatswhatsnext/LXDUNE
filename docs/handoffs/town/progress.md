@@ -42,3 +42,4 @@ See section 11 of `contracts.md`: `store.load()` returns `recovered`; section 9 
 | 23 December 2026 | The town has its own Moodle activity |
 | 23 December 2026 | The 5 marks from the AT1 feedback plan go to reflection, which carries 10 |
 | 23 December 2026 | Gate 2: contracts and interface text approved as they are |
+| 23 December 2026 | The map's learners are fine as drawn, including the two who use wheelchairs |
