@@ -8,7 +8,7 @@ The lead keeps this up to date. `/build-town status` reads it.
 | 0. Get ready | Done | `fix/edse358-module4-at2` merged in (`dev` was already in). AT1 and AT2 each add to 100, AT1 Part D is 10. `npm run validate` passes; its only warnings are the known Week 4 Live Hub and Week 8 lecture links |
 | 1. Contracts | Done | Contracts finished (changes in section 10), `config/town/town.schema.json`, three views in `views/`, and the full interface text |
 | Gate 2. Contracts and look | Passed | Steve approved the contracts and all interface text as written, with no wording changes, on 23 December 2026 |
-| 2. Content, rules, pictures, checks | In progress | `town-content`, `town-mechanics`, `town-graphics`, `town-testing` started. Content merged: `config/town/EDSE358.json`, 121 lines, 108 interface lines, no `source` link or `approvedOn` date (contracts section 2). Mechanics merged: `engine.js` matches the three views with the real content. Lead accepted: `emptyState()` has nothing visited (the screens send `visit` on open); blank text here never clears a piece written on another device; an unknown saved place leaves nothing current, and the screens then open the Archive |
+| 2. Content, rules, pictures, checks | Done | `town-content`, `town-mechanics`, `town-graphics`, `town-testing` started. Content merged: `config/town/EDSE358.json`, 121 lines, 108 interface lines, no `source` link or `approvedOn` date (contracts section 2). Mechanics merged: `engine.js` matches the three views with the real content. Lead accepted: `emptyState()` has nothing visited (the screens send `visit` on open); blank text here never clears a piece written on another device; an unknown saved place leaves nothing current, and the screens then open the Archive. Graphics merged: `art.js`; `town.css` must set every `--town-*` colour for light and dark, because the `light-dark()` fallbacks fail in older Safari. Testing merged: `validate-town.js` passes, `--release` fails with 17 problems as intended, `npm run test:town` 47 of 49 (links and store wait for stage 3), browser checks wait for `test/town.html` |
 | 3. Screens and Moodle | Not started | |
 | 4. Testing and review | Not started | |
 | Gate 3. Sandpit | Waiting | Steve |
@@ -32,7 +32,7 @@ The lead keeps this up to date. `/build-town status` reads it.
 
 ## Contract changes
 
-None since gate 2. Changes made while finishing the draft in stage 1 are in section 10 of `contracts.md`.
+See section 11 of `contracts.md`: `store.load()` returns `recovered`; section 9 names `npm run test:town`; how the HAL review is recorded. Changes made while finishing the draft in stage 1 are in section 10 of `contracts.md`.
 
 ## Decisions from Steve
 

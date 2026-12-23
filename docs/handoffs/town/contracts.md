@@ -199,13 +199,14 @@ mountTown(element, { content, links, store, week })   // → { destroy() }
 
 ```js
 createStore({ courseId, userId, api })  // api is the SCORM 1.2 object, or null for browser only
-store.load()                            // → { state, origin: 'moodle' | 'browser' | 'new' }
+store.load()                            // → { state, origin: 'moodle' | 'browser' | 'new', recovered }
 store.save(state)                       // browser at once, Moodle shortly after
 store.status()                          // 'saved' | 'saving' | 'offline' | 'paused' | 'browser-only'
 store.onStatus(fn)
 ```
 
-The screens show each status with `UI-STAT-1` to `UI-STAT-5`, in the order listed.
+The screens show each status with `UI-STAT-1` to `UI-STAT-5`, in the order listed. `recovered` is true when a
+save in this browser could not be read (`upgrade` said so); the screens then show `UI-REC-1`.
 
 The town has its **own** SCORM 1.2 activity (Steve, 23 December 2026). It sends no score and no completion.
 
@@ -240,9 +241,12 @@ malformed. Leave both out until Steve supplies them. All other current links bel
 | Command | What it proves |
 |---|---|
 | `node scripts/validate-town.js` | Schema, exact wording, all 121 lines used, marks match the unit, all 14 criteria covered, no links or dates in the content |
-| `node --test test/town/` | Rules, saving, links and the four routes |
+| `npm run test:town` (`node --test test/town/*.test.js`) | Rules, saving, links and the four routes |
 | `npm --prefix test/town run browser` | Screens at 360, 390, 768 and 1240 pixels, light and dark, keyboard, reduced motion |
 | `node scripts/validate-town.js --release` | All of the first, plus T1 2027 links and dates, no known faulty link, and recorded review of HAL-W31 to W35 |
+
+The review of `HAL-W31` to `HAL-W35` is recorded by emptying `stillToReview` in both the approved file (lead)
+and the content file (`town-content`), only after Steve confirms the review himself.
 
 The release check is **expected to fail** until Steve supplies those things. Never make it pass by removing
 a test or by marking content as reviewed.
@@ -269,4 +273,12 @@ The four routes, from how students used the unit in T2 2026:
 7. Added `interface` to the content file, with no student-facing text held in code (sections 2 and 6).
 8. `townLinks` returns `mountTown`'s shape and checks addresses are `https://` (section 8).
 9. The Workshop's second piece loses the prototype's "optional here" note (section 6).
+
+## 11. Changes after gate 2
+
+| Date | Change | Who it affects |
+|---|---|---|
+| 23 December 2026 | `store.load()` also returns `recovered`, so the screens know when to show `UI-REC-1` (section 7). Wiring only: the text was approved at gate 2 | `town-moodle`, `town-interface`, `town-testing` |
+| 23 December 2026 | Section 9 names `npm run test:town`, because `node --test <folder>` fails on Node 22 | `town-testing` |
+| 23 December 2026 | How the HAL-W31 to W35 review is recorded (section 9) | `town-content`, `town-testing` |
 
