@@ -1,4 +1,4 @@
-// Saving: moodle-blocks/town/store.js (town-moodle, stage 3), against contracts sections 3 and 7.
+// Saving: moodle-blocks/town/store.js (town-moodle, stage 3), against contracts sections 3, 7 and 11.
 // A mock SCORM 1.2 Moodle is shared between "devices"; each device has its own browser storage.
 // Expected to fail until store.js exists.
 import { test, mock, beforeEach } from 'node:test';
@@ -73,6 +73,7 @@ test(`${S}: outside Moodle, saves in this browser only and opens it again`, asyn
   const disk = new Storage();
   const first = await open(null, disk);
   assert.equal(first.loaded.origin, 'new');
+  assert.equal(first.loaded.recovered, false, 'nothing saved yet is not a damaged save');
   assert.deepEqual(first.loaded.state, engine.emptyState());
   const s = play(fresh(), ...writeAll(['ARC-P1']), { type: 'choose', id: 'ARC-B' });
   await first.st.save(s);
@@ -80,6 +81,7 @@ test(`${S}: outside Moodle, saves in this browser only and opens it again`, asyn
   assert.equal(first.st.status(), 'browser-only');
   const again = await open(null, disk);
   assert.equal(again.loaded.origin, 'browser');
+  assert.equal(again.loaded.recovered, false, 'a good save was reported as damaged');
   assert.deepEqual(again.loaded.state, s);
 });
 
@@ -182,7 +184,7 @@ test(`${S}: a trimester of changes does not run out of room`, async () => {
   assert.equal(other.loaded.state.progress.place, s.progress.place);
 });
 
-test(`${S}: a damaged save in this browser opens an empty town and keeps the old value`, async () => {
+test(`${S}: a damaged save in this browser opens an empty town, says so, and keeps the old value under another key`, async () => {
   const disk = new Storage();
   const a = await open(null, disk);
   await a.st.save(play(fresh(), { type: 'write', piece: 'ARC-P1', text: 'Before' }));
@@ -191,6 +193,40 @@ test(`${S}: a damaged save in this browser opens an empty town and keeps the old
   assert.ok(ours.length > 0, 'nothing saved under this user');
   for (const k of ours) disk.setItem(k, '{"v":1,"progress":DAMAGED');
   const b = await open(null, disk);
+  assert.equal(b.loaded.recovered, true, 'recovered should be true so the screens show UI-REC-1');
   assert.deepEqual(b.loaded.state, engine.emptyState());
-  assert.ok([...disk.map.values()].some(v => v.includes('DAMAGED')), 'the damaged save was thrown away');
+  // The student carries on; the new town must not overwrite the kept copy.
+  const after = play(b.loaded.state, { type: 'write', piece: 'FLD-P1', text: 'After' });
+  await b.st.save(after);
+  await wait(5000);
+  const kept = [...disk.map.entries()].filter(([, v]) => v.includes('DAMAGED')).map(([k]) => k);
+  assert.ok(kept.length > 0, 'the damaged save was thrown away');
+  const current = [...disk.map.entries()].filter(([, v]) => v.includes('After')).map(([k]) => k);
+  assert.ok(current.length > 0, 'the new town was not saved');
+  assert.ok(kept.every(k => !current.includes(k)), 'the old value is not under its own key');
+  const c = await open(null, disk);
+  assert.equal(c.loaded.recovered, false, 'the next open should read the new save, not report damage again');
+  assert.equal(c.loaded.state.writing.pieces['FLD-P1'], 'After');
+});
+
+test(`${S}: a damaged browser save is reported even when Moodle has the progress`, async () => {
+  const moodle = mockMoodle();
+  const disk = new Storage();
+  const a = await open(moodle.api(), disk);
+  await a.st.save(play(a.loaded.state, { type: 'choose', id: 'QUE-C' }));
+  await wait();
+  for (const k of [...disk.map.keys()].filter(k => k.includes(ids.userId))) disk.setItem(k, 'not json at all');
+  const b = await open(moodle.api(), disk);
+  assert.equal(b.loaded.recovered, true);
+  assert.equal(b.loaded.state.progress.choices.que, 'QUE-C', 'progress from Moodle was not used');
+});
+
+test(`${S}: opening from Moodle with no browser save is not reported as damaged`, async () => {
+  const moodle = mockMoodle();
+  const a = await open(moodle.api(), new Storage());
+  await a.st.save(play(a.loaded.state, { type: 'choose', id: 'ARC-A' }));
+  await wait();
+  const b = await open(moodle.api(), new Storage());
+  assert.equal(b.loaded.origin, 'moodle');
+  assert.equal(b.loaded.recovered, false);
 });
