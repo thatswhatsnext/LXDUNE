@@ -82,10 +82,23 @@ Use a student test account, not your own, and two browsers or devices (one of th
 8. **Nothing graded.** In the gradebook, the town has no grade. In Activity completion, it has none.
 9. **What Moodle records on exit.** The town sends no status. In the activity's **Reports**, look at the
    student's attempt and note what Moodle shows as its status (for example "Not attempted", "Incomplete"
-   or "Completed") after the student closes the town. Then reopen as the student: the attempt must carry
-   on, with progress still there, not start a new empty attempt. Tell the lead what you see.
+   or "Completed") after the student closes the town. Then reopen as the student and check two things:
+   - Does the attempt carry on, with progress still there, rather than start a new empty attempt?
+   - Does the town open normally, or in **review mode**? In review mode the status line says
+     "Saved in this browser only" from the start, and nothing reaches Moodle. If that happens after a
+     "Completed" attempt, every second visit would save nothing.
+
+   If it opens in review mode, try these settings one at a time, closing and reopening as the student after
+   each, and tell the lead which one keeps the attempt open: Compatibility settings, **Force completed: No**
+   and **Mastery score overrides status: No** (both already in the table above); Attempts management,
+   **Number of attempts: Unlimited** with **Force new attempt: No**; Attempts management, **Lock after final
+   attempt: No**. If none works, tell the lead: the town would then need to send "incomplete" as its status,
+   as the Studio's package does, and that is a change to the contract.
 10. **What staff see.** In Reports, open the attempt's track details. You should see entries such as
     `choices.arc~2~ARC-C`: places, choices and counts only, never anything the student typed.
+11. **Back button.** Open the town, use a Readings link to leave it, then press the browser's Back button.
+    If the town reappears without reloading, the status line must say "Progress is not reaching Moodle.
+    Close this activity and open it again." Reopening the activity saves to Moodle again.
 
 Known limits: if two tabs change the same thing, the one saved last stays. Outside Moodle (for example a
 file opened directly), the town saves in that browser only and says so.
