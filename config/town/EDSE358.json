@@ -1,0 +1,1106 @@
+{
+  "unit": "EDSE358",
+  "version": 1,
+  "about": "The wording Steve Grant approved for the town game. Copy it exactly. Line IDs match the review document.",
+  "approvedBy": "Steve Grant",
+  "documentRevision": 20,
+  "lineCount": 121,
+  "changes": [
+    {
+      "id": "WRK-P2",
+      "note": "Not optional, essential",
+      "effect": "The piece is required. The Workshop is finished only when both pieces are written."
+    }
+  ],
+  "stillToReview": [
+    {
+      "ids": [
+        "HAL-W31",
+        "HAL-W32",
+        "HAL-W33",
+        "HAL-W34",
+        "HAL-W35"
+      ],
+      "by": "Aboriginal colleagues",
+      "before": "release"
+    }
+  ],
+  "threads": [
+    "Sequence",
+    "Learners and resources",
+    "Evidence",
+    "Feedback"
+  ],
+  "criteria": {
+    "1A": {
+      "task": "AT1",
+      "part": "A",
+      "name": "Outline and forum post",
+      "marks": 5
+    },
+    "1B1": {
+      "task": "AT1",
+      "part": "B",
+      "name": "Unit structure",
+      "marks": 20
+    },
+    "1B2": {
+      "task": "AT1",
+      "part": "B",
+      "name": "Resources, ICT and safety",
+      "marks": 10
+    },
+    "1B3": {
+      "task": "AT1",
+      "part": "B",
+      "name": "Learning activities",
+      "marks": 10
+    },
+    "1B4": {
+      "task": "AT1",
+      "part": "B",
+      "name": "Formative assessment",
+      "marks": 10
+    },
+    "1C1": {
+      "task": "AT1",
+      "part": "C",
+      "name": "Justifying decisions",
+      "marks": 20
+    },
+    "1C2": {
+      "task": "AT1",
+      "part": "C",
+      "name": "Justifying resources",
+      "marks": 15
+    },
+    "1D2": {
+      "task": "AT1",
+      "part": "D",
+      "name": "Reflection",
+      "marks": 10
+    },
+    "2A1": {
+      "task": "AT2",
+      "part": "A",
+      "name": "Quality of the design",
+      "marks": 25
+    },
+    "2A2": {
+      "task": "AT2",
+      "part": "A",
+      "name": "Syllabus alignment",
+      "marks": 20
+    },
+    "2A3": {
+      "task": "AT2",
+      "part": "A",
+      "name": "Theory and literature",
+      "marks": 15
+    },
+    "2B1": {
+      "task": "AT2",
+      "part": "B",
+      "name": "Coherent redesign",
+      "marks": 20
+    },
+    "2B2": {
+      "task": "AT2",
+      "part": "B",
+      "name": "Adjustments",
+      "marks": 10
+    },
+    "2C": {
+      "task": "AT2",
+      "part": "C",
+      "name": "Reflection",
+      "marks": 10
+    }
+  },
+  "places": [
+    {
+      "id": "arc",
+      "name": "Archive",
+      "week": "1",
+      "weekKeys": [
+        "1"
+      ],
+      "module": "Module 1",
+      "thread": 0,
+      "ask": {
+        "id": "ARC-1",
+        "text": "Start from the last day. What will your learners build?"
+      },
+      "event": {
+        "id": "ARC-2",
+        "text": "The school is planning its senior courses by textbook chapter. You plan backwards instead: choose the model your 24 learners will build in the final week."
+      },
+      "choices": [
+        {
+          "id": "ARC-A",
+          "label": "A poster that shows the idea",
+          "response": "They can look at it, but they can’t change it. AT1 asks for a model learners can interact with, so nobody could test an idea on this one."
+        },
+        {
+          "id": "ARC-B",
+          "label": "A working model with parts they can change",
+          "response": "They can alter a rule, watch what happens and argue about why. That gives them something worth explaining."
+        },
+        {
+          "id": "ARC-C",
+          "label": "A ready-made simulation",
+          "response": "They can change the settings, but what have they built? It could still help earlier, as a resource."
+        }
+      ],
+      "companions": {
+        "scholar": {
+          "id": "ARC-Q1",
+          "text": "Which syllabus outcome does that explanation belong to?"
+        },
+        "scout": {
+          "id": "ARC-Q2",
+          "text": "What would each learner physically do to it?"
+        },
+        "tinker": {
+          "id": "ARC-Q3",
+          "text": "Could a pair finish it in the time you have?"
+        }
+      },
+      "pieces": [
+        {
+          "id": "ARC-P1",
+          "label": "Your destination",
+          "frame": "By the final week, learners will build … and use it to explain …",
+          "criteria": [
+            "1A",
+            "1B1"
+          ],
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "fld",
+      "name": "Field Station",
+      "week": "2",
+      "weekKeys": [
+        "2"
+      ],
+      "module": "Module 2",
+      "thread": 0,
+      "ask": {
+        "id": "FLD-1",
+        "text": "What will your learners do that scientists do?"
+      },
+      "event": {
+        "id": "FLD-2",
+        "text": "Two teachers open the same topic. One explains it first. The other hands out data first. In Stage 6, the nature of science shows up through Working Scientifically, so choose the practice that matters most here."
+      },
+      "choices": [
+        {
+          "id": "FLD-A",
+          "label": "Plan and run an investigation",
+          "response": "They will meet messy results. Leave time for the question “why don’t ours match?”"
+        },
+        {
+          "id": "FLD-B",
+          "label": "Process and analyse data",
+          "response": "They can reach a pattern faster. Say where the data came from, and who collected it."
+        },
+        {
+          "id": "FLD-C",
+          "label": "Argue from evidence",
+          "response": "They will need claims to compare. Plan how quieter learners get a way in."
+        }
+      ],
+      "companions": {
+        "scholar": {
+          "id": "FLD-Q1",
+          "text": "Which Working Scientifically skill is that, in the syllabus’s own words?"
+        },
+        "scout": {
+          "id": "FLD-Q2",
+          "text": "What will they notice first?"
+        },
+        "tinker": {
+          "id": "FLD-Q3",
+          "text": "What equipment or data do you already have?"
+        }
+      },
+      "pieces": [
+        {
+          "id": "FLD-P1",
+          "label": "Your evidence",
+          "frame": "Learners will … and the evidence they gather will be …",
+          "criteria": [
+            "1A",
+            "1B3"
+          ],
+          "required": true
+        }
+      ],
+      "post": true
+    },
+    {
+      "id": "que",
+      "name": "Question House",
+      "week": "3",
+      "weekKeys": [
+        "3"
+      ],
+      "module": "Module 3A",
+      "thread": 0,
+      "ask": {
+        "id": "QUE-1",
+        "text": "What happens on each floor of your unit?"
+      },
+      "event": {
+        "id": "QUE-2",
+        "text": "You ask the class what happens at equilibrium. Several say the reaction stops. Your Model Hall has five floors, one for each week of your unit. What comes first?"
+      },
+      "choices": [
+        {
+          "id": "QUE-A",
+          "label": "Explain it clearly",
+          "response": "Some will repeat your words and keep their old idea. If you explain first, plan how you will find out."
+        },
+        {
+          "id": "QUE-B",
+          "label": "Let them explore it",
+          "response": "They will have something to talk about before you name it. Holding back the explanation is the hard part."
+        },
+        {
+          "id": "QUE-C",
+          "label": "Ask them to predict, then test",
+          "response": "Their ideas come out early. Return to them later, or the surprise fades."
+        }
+      ],
+      "floorHints": [
+        {
+          "id": "QUE-F1",
+          "text": "Bring out their ideas"
+        },
+        {
+          "id": "QUE-F2",
+          "text": "Explore"
+        },
+        {
+          "id": "QUE-F3",
+          "text": "Explain"
+        },
+        {
+          "id": "QUE-F4",
+          "text": "Stretch it somewhere new"
+        },
+        {
+          "id": "QUE-F5",
+          "text": "Build and defend the model"
+        }
+      ],
+      "companions": {
+        "scholar": {
+          "id": "QUE-Q1",
+          "text": "Which phase of 5Es or IGASAR is each floor?"
+        },
+        "scout": {
+          "id": "QUE-Q2",
+          "text": "Where will they change their minds?"
+        },
+        "tinker": {
+          "id": "QUE-Q3",
+          "text": "Which floor would you cut if you lost a week?"
+        }
+      },
+      "pieces": [
+        {
+          "id": "QUE-P1",
+          "label": "Your reason for the order",
+          "frame": "I start with … because these learners … The model I am using is …",
+          "criteria": [
+            "1B1",
+            "1C1"
+          ],
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "wrk",
+      "name": "Workshop",
+      "week": "4",
+      "weekKeys": [
+        "4"
+      ],
+      "module": "Module 3B",
+      "thread": 1,
+      "ask": {
+        "id": "WRK-1",
+        "text": "How will you spend ten hours?"
+      },
+      "event": {
+        "id": "WRK-2",
+        "text": "You have up to ten hours for building models and portfolio work. Share them across the five floors, then choose what goes on the benches."
+      },
+      "hourMessages": {
+        "none": {
+          "id": "WRK-H1",
+          "text": "Add your first hour."
+        },
+        "late": {
+          "id": "WRK-H2",
+          "text": "Most of the building waits until the last floor. Learners would have little time to test it and change their minds."
+        },
+        "some": {
+          "id": "WRK-H3",
+          "text": "{n} hours still to place. You can leave some unused.",
+          "one": "1 hour still to place. You can leave some unused.",
+          "reviewedAs": "4 hours still to place. You can leave some unused."
+        },
+        "building": {
+          "id": "WRK-H4",
+          "text": "All ten placed, building towards the end. Early ideas get tested before the final model."
+        },
+        "early": {
+          "id": "WRK-H5",
+          "text": "All ten placed, most of them early. Learners may run out of building time just as their ideas improve."
+        }
+      },
+      "companions": {
+        "scholar": {
+          "id": "WRK-Q1",
+          "text": "What does this resource make possible that nothing else does?"
+        },
+        "scout": {
+          "id": "WRK-Q2",
+          "text": "Who might be left out by it?"
+        },
+        "tinker": {
+          "id": "WRK-Q3",
+          "text": "What has to be ready before the lesson?"
+        }
+      },
+      "pieces": [
+        {
+          "id": "WRK-P1",
+          "label": "Your key resource",
+          "frame": "I chose … over … because it lets these learners … To keep it safe, …",
+          "criteria": [
+            "1B2",
+            "1C2"
+          ],
+          "required": true
+        },
+        {
+          "id": "WRK-P2",
+          "label": "A perspective that belongs in the science",
+          "frame": "The Aboriginal or Torres Strait Islander perspective I would build in is … It connects to the outcome because … I would talk with …",
+          "criteria": [
+            "1B1",
+            "1B2"
+          ],
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "hal",
+      "name": "Model Hall",
+      "week": "5",
+      "weekKeys": [
+        "5"
+      ],
+      "module": "Modules 1 to 3B",
+      "thread": 0,
+      "ask": {
+        "id": "HAL-1",
+        "text": "Walk your unit as someone else."
+      },
+      "event": {
+        "id": "HAL-2",
+        "text": "Your five floors are up. Before AT1 goes in, walk through them as one of your learners. Finding a floor to change is a good result."
+      },
+      "walk": [
+        {
+          "group": "the whole class",
+          "questions": [
+            {
+              "id": "HAL-W11",
+              "text": "What would make them want to come back tomorrow?"
+            },
+            {
+              "id": "HAL-W12",
+              "text": "What are they doing here that a scientist would do?"
+            },
+            {
+              "id": "HAL-W13",
+              "text": "Who does most of the talking on this floor?"
+            },
+            {
+              "id": "HAL-W14",
+              "text": "How do they find out that an idea needs to change?"
+            },
+            {
+              "id": "HAL-W15",
+              "text": "What can they explain now that they couldn’t in Week 1?"
+            }
+          ]
+        },
+        {
+          "group": "learners new to English (2 of 24)",
+          "questions": [
+            {
+              "id": "HAL-W21",
+              "text": "Which words do they need before they can join in?"
+            },
+            {
+              "id": "HAL-W22",
+              "text": "Can they show an idea with hands or a drawing first?"
+            },
+            {
+              "id": "HAL-W23",
+              "text": "Do they get to practise the explanation with a partner?"
+            },
+            {
+              "id": "HAL-W24",
+              "text": "Is the feedback short, and in words they know?"
+            },
+            {
+              "id": "HAL-W25",
+              "text": "Are they being marked on science or on English?"
+            }
+          ]
+        },
+        {
+          "group": "Aboriginal learners (4 of 24)",
+          "questions": [
+            {
+              "id": "HAL-W31",
+              "text": "Is there an Aboriginal or Torres Strait Islander perspective here that is part of the science?"
+            },
+            {
+              "id": "HAL-W32",
+              "text": "Is there room to learn by doing, and with others?"
+            },
+            {
+              "id": "HAL-W33",
+              "text": "Who in the community have you talked with about this?"
+            },
+            {
+              "id": "HAL-W34",
+              "text": "Does the feedback respect different ways of explaining?"
+            },
+            {
+              "id": "HAL-W35",
+              "text": "Is there more than one good way to show understanding?"
+            }
+          ]
+        },
+        {
+          "group": "learners ready to go further",
+          "questions": [
+            {
+              "id": "HAL-W41",
+              "text": "Is there a harder question, or only more questions?"
+            },
+            {
+              "id": "HAL-W42",
+              "text": "Can they change the rule and see what breaks?"
+            },
+            {
+              "id": "HAL-W43",
+              "text": "Is there time for a question you didn’t plan for?"
+            },
+            {
+              "id": "HAL-W44",
+              "text": "Does the feedback stretch them, or just agree?"
+            },
+            {
+              "id": "HAL-W45",
+              "text": "Do they reach the limits of the model?"
+            }
+          ]
+        }
+      ],
+      "walkMessages": {
+        "none": {
+          "id": "HAL-M1",
+          "text": "Mark at least one floor. Then walk again with someone else."
+        },
+        "some": {
+          "id": "HAL-M2",
+          "text": "{n} floors to change. That is what the walk is for, and it gives your reflection something real.",
+          "one": "1 floor to change. That is what the walk is for, and it gives your reflection something real.",
+          "reviewedAs": "2 floors to change. That is what the walk is for, and it gives your reflection something real."
+        }
+      },
+      "companions": {
+        "scholar": {
+          "id": "HAL-Q1",
+          "text": "Does each check match an outcome?"
+        },
+        "scout": {
+          "id": "HAL-Q2",
+          "text": "Whose experience surprised you?"
+        },
+        "tinker": {
+          "id": "HAL-Q3",
+          "text": "What is the smallest change that would help?"
+        }
+      },
+      "pieces": [
+        {
+          "id": "HAL-P1",
+          "label": "How you will know, and what you will say",
+          "frame": "After … learners will … If I see … I will respond by …",
+          "criteria": [
+            "1B4"
+          ],
+          "required": true
+        },
+        {
+          "id": "HAL-P2",
+          "label": "What the walk changed",
+          "frame": "Before the walk I thought … Now I would …",
+          "criteria": [
+            "1D2"
+          ],
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "sig",
+      "name": "Signal Tower",
+      "week": "5",
+      "weekKeys": [
+        "5"
+      ],
+      "module": "Module 4A",
+      "thread": 3,
+      "ask": {
+        "id": "SIG-1",
+        "text": "What do you say back?"
+      },
+      "event": {
+        "id": "SIG-2",
+        "text": "Exit tickets are in, and tomorrow’s lesson is already planned. One learner wrote: “The reaction stops because nothing is changing.” What do you write back?"
+      },
+      "choices": [
+        {
+          "id": "SIG-A",
+          "label": "4 out of 10",
+          "response": "They will read the mark and stop there. It says how far off they are, but not what to think about next."
+        },
+        {
+          "id": "SIG-B",
+          "label": "“Check your notes on equilibrium”",
+          "response": "Kind, but it asks them to look for an answer they don’t know they need."
+        },
+        {
+          "id": "SIG-C",
+          "label": "“You noticed the amounts stay steady. What are the particles doing?”",
+          "response": "It starts from what they noticed and gives them something to think about. Now tomorrow’s lesson can use the reply."
+        }
+      ],
+      "companions": {
+        "scholar": {
+          "id": "SIG-Q1",
+          "text": "Is there time to act on the feedback?"
+        },
+        "scout": {
+          "id": "SIG-Q2",
+          "text": "Would you want to receive that comment?"
+        },
+        "tinker": {
+          "id": "SIG-Q3",
+          "text": "Who else could give feedback here?"
+        }
+      },
+      "pieces": [
+        {
+          "id": "SIG-P1",
+          "label": "Your feedback point",
+          "frame": "In the redesigned task, learners get feedback when … so that before submitting they can …",
+          "criteria": [
+            "2B1"
+          ],
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "ass",
+      "name": "Assay Office",
+      "week": "6",
+      "weekKeys": [
+        "6"
+      ],
+      "module": "Module 4B",
+      "thread": 2,
+      "ask": {
+        "id": "ASS-1",
+        "text": "Which join is cracked?"
+      },
+      "event": {
+        "id": "ASS-2",
+        "text": "The Testing House was built for another state’s syllabus. Practise on this smaller task first. It is meant to assess whether learners can evaluate hazard evidence and explain risk. Its items: define earthquake, list three hazards, name monitoring instruments."
+      },
+      "joins": [
+        {
+          "id": "ASS-J1",
+          "label": "Outcome to questions",
+          "claim": "The outcome asks learners to evaluate evidence and explain risk.",
+          "cracked": true,
+          "response": "The questions only ask them to recall. This is the crack everything else hangs from."
+        },
+        {
+          "id": "ASS-J2",
+          "label": "Questions to evidence",
+          "claim": "Learners would write definitions and lists.",
+          "cracked": false,
+          "response": "The questions ask for recall, and recall is what you would get. This join holds, which is why the task can look fine."
+        },
+        {
+          "id": "ASS-J3",
+          "label": "Evidence to criteria",
+          "claim": "Marks go to correct terms.",
+          "cracked": false,
+          "response": "Marking would be consistent. It would be consistently measuring the wrong thing."
+        },
+        {
+          "id": "ASS-J4",
+          "label": "Task to the NSW syllabus",
+          "claim": "No NSW outcome or Working Scientifically skill is named.",
+          "cracked": true,
+          "response": "A task can travel between states, but its alignment does not travel with it."
+        }
+      ],
+      "companions": {
+        "scholar": {
+          "id": "ASS-Q1",
+          "text": "Which NSW outcome should it assess?"
+        },
+        "scout": {
+          "id": "ASS-Q2",
+          "text": "What could a learner score well without understanding?"
+        },
+        "tinker": {
+          "id": "ASS-Q3",
+          "text": "Is the crack in the task or in the marking?"
+        }
+      },
+      "pieces": [
+        {
+          "id": "ASS-P1",
+          "label": "The weakest join in your AT2 task",
+          "frame": "In the supplied task, the weakest join is between … and … because …",
+          "criteria": [
+            "2A1",
+            "2A2"
+          ],
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "gat",
+      "name": "Open Gate",
+      "week": "7",
+      "weekKeys": [
+        "7"
+      ],
+      "module": "Module 4C",
+      "thread": 1,
+      "ask": {
+        "id": "GAT-1",
+        "text": "Open the door without lowering the floor."
+      },
+      "event": {
+        "id": "GAT-2",
+        "text": "Learners are waiting outside the Testing House. Some changes help them show what they know. Others quietly change what is being assessed."
+      },
+      "sort": [
+        {
+          "id": "GAT-S1",
+          "label": "A word list with labelled diagrams",
+          "opens": true,
+          "response": "It helps learners read the question. The thinking is still theirs."
+        },
+        {
+          "id": "GAT-S2",
+          "label": "Explain it aloud instead of in an essay",
+          "opens": true,
+          "response": "It opens the door if writing isn’t the outcome being assessed."
+        },
+        {
+          "id": "GAT-S3",
+          "label": "Leave out the evaluation question",
+          "opens": false,
+          "response": "Evaluation was the outcome. Without it, this is a different task."
+        },
+        {
+          "id": "GAT-S4",
+          "label": "Give them the evidence already interpreted",
+          "opens": false,
+          "response": "It does the reasoning for them. Support the reading of the data instead."
+        },
+        {
+          "id": "GAT-S5",
+          "label": "A harder follow-on, open to anyone",
+          "opens": true,
+          "response": "Keep one task with a higher ceiling, and let every learner choose it."
+        }
+      ],
+      "companions": {
+        "scholar": {
+          "id": "GAT-Q1",
+          "text": "What exactly must stay the same?"
+        },
+        "scout": {
+          "id": "GAT-Q2",
+          "text": "Could everyone be offered this?"
+        },
+        "tinker": {
+          "id": "GAT-Q3",
+          "text": "What would you have to prepare?"
+        }
+      },
+      "pieces": [
+        {
+          "id": "GAT-P1",
+          "label": "Your adjustment",
+          "frame": "Because … learners need …, I would change … The outcome stays the same because …",
+          "criteria": [
+            "2B2",
+            "2A1"
+          ],
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "lan",
+      "name": "Lantern",
+      "week": "8",
+      "weekKeys": [
+        "8"
+      ],
+      "module": "Module 4D",
+      "thread": 2,
+      "ask": {
+        "id": "LAN-1",
+        "text": "Make quality visible from the road."
+      },
+      "event": {
+        "id": "LAN-2",
+        "text": "Two teachers mark the same answer and disagree about “a thorough understanding”. Which wording would bring them closest together?"
+      },
+      "choices": [
+        {
+          "id": "LAN-A",
+          "label": "“A deep and thorough understanding”",
+          "response": "More praise, no more light. Both teachers still picture something different."
+        },
+        {
+          "id": "LAN-B",
+          "label": "“Uses at least four key terms correctly”",
+          "response": "They will agree on the count. A learner could list the words and explain nothing."
+        },
+        {
+          "id": "LAN-C",
+          "label": "“Links equal rates to steady amounts, using evidence”",
+          "response": "Both teachers can point to it in the answer, and so can the learner before handing it in."
+        }
+      ],
+      "companions": {
+        "scholar": {
+          "id": "LAN-Q1",
+          "text": "Does the wording match the outcome’s verb?"
+        },
+        "scout": {
+          "id": "LAN-Q2",
+          "text": "Could a learner use it to improve a draft?"
+        },
+        "tinker": {
+          "id": "LAN-Q3",
+          "text": "Would two busy markers agree?"
+        }
+      },
+      "pieces": [
+        {
+          "id": "LAN-P1",
+          "label": "One criterion, rewritten",
+          "frame": "“…” becomes “…”, so a learner can see …",
+          "criteria": [
+            "2B1",
+            "2A1"
+          ],
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "tes",
+      "name": "Testing House",
+      "week": "9–11",
+      "weekKeys": [
+        "9",
+        "10",
+        "11"
+      ],
+      "module": "No new module",
+      "thread": 2,
+      "ask": {
+        "id": "TES-1",
+        "text": "Finish the repairs and open the doors."
+      },
+      "event": {
+        "id": "TES-2",
+        "text": "There are no new places to build. Use your pieces, your readings and your AT1 feedback to finish AT2. Placement can come first: nothing here fades."
+      },
+      "companions": {
+        "scholar": {
+          "id": "TES-Q1",
+          "text": "Does each claim in the critique have a source?"
+        },
+        "scout": {
+          "id": "TES-Q2",
+          "text": "Would all 24 learners get through the door?"
+        },
+        "tinker": {
+          "id": "TES-Q3",
+          "text": "What did your AT1 marker suggest that you can use here?"
+        }
+      },
+      "pieces": [
+        {
+          "id": "TES-P1",
+          "label": "What you would do in a real faculty",
+          "frame": "My strongest insight about assessment design is … Next time I am handed a task, I will …",
+          "criteria": [
+            "2C"
+          ],
+          "required": true
+        }
+      ],
+      "finishedMessage": {
+        "id": "TES-M1",
+        "text": "Every repair has a piece. Your drafts page puts them in order."
+      }
+    }
+  ],
+  "alsoFedBy": {
+    "1B1": [
+      "floors"
+    ],
+    "1B3": [
+      "floors"
+    ],
+    "2A3": [
+      "sources"
+    ]
+  },
+  "drafts": [
+    {
+      "task": "AT1",
+      "building": "The Model Hall",
+      "line": "A five-week unit your learners walk through. 60%",
+      "parts": [
+        {
+          "part": "A",
+          "name": "Outline and forum post",
+          "marks": 5,
+          "items": [
+            "ARC-P1",
+            "FLD-P1"
+          ]
+        },
+        {
+          "part": "B",
+          "name": "Unit program",
+          "marks": 50,
+          "items": [
+            "floors",
+            "hours",
+            "WRK-P1",
+            "WRK-P2",
+            "HAL-P1"
+          ]
+        },
+        {
+          "part": "C",
+          "name": "One justification essay",
+          "marks": 35,
+          "items": [
+            "QUE-P1",
+            "WRK-P1"
+          ]
+        },
+        {
+          "part": "D",
+          "name": "Reflection",
+          "marks": 10,
+          "items": [
+            "HAL-P2"
+          ]
+        }
+      ]
+    },
+    {
+      "task": "AT2",
+      "building": "The Testing House",
+      "line": "A task you inherit, test and repair. 40%",
+      "parts": [
+        {
+          "part": "A",
+          "name": "Critique",
+          "marks": 60,
+          "items": [
+            "ASS-P1",
+            "GAT-P1",
+            "LAN-P1",
+            "sources"
+          ]
+        },
+        {
+          "part": "B",
+          "name": "Redesigned task",
+          "marks": 30,
+          "items": [
+            "SIG-P1",
+            "GAT-P1",
+            "LAN-P1"
+          ]
+        },
+        {
+          "part": "C",
+          "name": "Reflection",
+          "marks": 10,
+          "items": [
+            "TES-P1"
+          ]
+        }
+      ]
+    }
+  ],
+  "pages": {
+    "alignment": {
+      "id": "ALI-1",
+      "text": "Each place takes its question from one module, and each piece feeds a rubric criterion. Modules 1 to 3B build the Model Hall for AT1. Module 4 repairs the Testing House for AT2. Every criterion has at least one starting point."
+    },
+    "drafts": {
+      "id": "DRA-1",
+      "text": "Your pieces, sorted into the assessment parts they feed. They are a starting point: the full tasks still need your analysis, evidence and literature."
+    }
+  },
+  "interface": {
+    "UI-SAVE-1": "Your progress saves to Moodle, so your town is here on any device. Teaching staff can see that progress.",
+    "UI-SAVE-2": "Your writing stays in this browser. Copy anything you want to keep.",
+    "UI-SAVE-3": "The town is optional and gives no marks.",
+    "UI-ELSE-1": "You wrote this on another device. Open it there to copy it, or write it again here.",
+    "UI-REC-1": "Your saved town could not be read, so this one starts empty. The old save is kept in this browser.",
+    "UI-STAT-1": "Saving to Moodle…",
+    "UI-STAT-2": "Saved to Moodle",
+    "UI-STAT-3": "You are offline. Your progress is saved here and will go to Moodle later.",
+    "UI-STAT-4": "Progress is not reaching Moodle. Close this activity and open it again.",
+    "UI-STAT-5": "Saved in this browser only",
+    "UI-TITLE": "A town for 24 learners",
+    "UI-TAB-1": "Town",
+    "UI-TAB-2": "Drafts",
+    "UI-TAB-3": "Alignment",
+    "UI-WEEK-1": "Week {n}",
+    "UI-WEEK-2": "Weeks {n}",
+    "UI-MAP-1": "Town map. Choose a place to visit.",
+    "UI-MAP-2": "{place}, {week}, {state}",
+    "UI-STATE-1": "not started",
+    "UI-STATE-2": "started",
+    "UI-STATE-3": "finished",
+    "UI-STRIP-ARC": "Archive",
+    "UI-STRIP-FLD": "Station",
+    "UI-STRIP-QUE": "Floors",
+    "UI-STRIP-WRK": "Hours",
+    "UI-STRIP-HAL": "The walk",
+    "UI-STRIP-SIG": "Signal",
+    "UI-STRIP-ASS": "Joins",
+    "UI-STRIP-GAT": "Gate",
+    "UI-STRIP-LAN": "Lantern",
+    "UI-STRIP-TES": "Finish",
+    "UI-NAV-1": "Go to the {place}",
+    "UI-NAV-2": "See my drafts",
+    "UI-NAV-3": "Back to the {place}",
+    "UI-LINK-0": "This week in Moodle",
+    "UI-LINK-1": "Readings",
+    "UI-LINK-2": "Lecture",
+    "UI-LINK-3": "Forum",
+    "UI-LINK-4": "Live Hub",
+    "UI-PLACE-1": "{week} · {module}",
+    "UI-PAL-1": "Ask a companion",
+    "UI-PAL-2": "Ask {companion}",
+    "UI-PAL-SCHOLAR": "Scholar",
+    "UI-PAL-SCOUT": "Scout",
+    "UI-PAL-TINKER": "Tinker",
+    "UI-STEP-1": "{n}. {step}",
+    "UI-CHO-0": "Decide",
+    "UI-CHO-1": "Choose one to see what follows. You can change your mind.",
+    "UI-FLO-0": "Fill the five floors",
+    "UI-FLO-1": "One line for each week of your unit. These become the outline of your AT1 program.",
+    "UI-FLO-2": "Floor {n}",
+    "UI-HRS-0": "Share the hours",
+    "UI-HRS-1": "One hour less on floor {n}",
+    "UI-HRS-2": "One hour more on floor {n}",
+    "UI-HRS-3": "{n} hours",
+    "UI-HRS-3-ONE": "1 hour",
+    "UI-WLK-0": "Walk with",
+    "UI-WLK-1": "Floor {n}.",
+    "UI-WLK-2": "Not written yet",
+    "UI-WLK-3": "{n} hours of building",
+    "UI-WLK-3-ONE": "1 hour of building",
+    "UI-WLK-4": "It works",
+    "UI-WLK-5": "I’d change this",
+    "UI-JOIN-0": "Test each join",
+    "UI-JOIN-1": "Look again.",
+    "UI-JOIN-2": "It holds",
+    "UI-JOIN-3": "Cracked",
+    "UI-SORT-0": "Which changes open the door?",
+    "UI-SORT-1": "Opens the door",
+    "UI-SORT-2": "Lowers the floor",
+    "UI-PIECE-1": "Write your piece",
+    "UI-PIECE-2": "Write your pieces",
+    "UI-FEED-1": "{code} {name}, {n} marks",
+    "UI-SRC-1": "A reading that supports this (optional)",
+    "UI-SRC-2": "Author, year",
+    "UI-POST-0": "Post your notice",
+    "UI-POST-1": "Your first two pieces make your AT1 Part A forum post. The task allows about 100 words.",
+    "UI-POST-2": "Course and module",
+    "UI-POST-3": "Alone, pairs or groups",
+    "UI-POST-4": "Your notice appears here.",
+    "UI-POST-5": "{course}.",
+    "UI-POST-6": "Learners work in {groups}.",
+    "UI-POST-7": "{n} words",
+    "UI-POST-7-ONE": "1 word",
+    "UI-POST-8": "Copy post",
+    "UI-TES-1": "Still open: {places}.",
+    "UI-COPY-1": "Copied",
+    "UI-COPY-2": "Select the text to copy",
+    "UI-DRA-1": "{task}: {building}",
+    "UI-DRA-2": "Part {part}. {name}",
+    "UI-DRA-3": "{n} marks",
+    "UI-DRA-4": "Write at the {place}",
+    "UI-DRA-5": "Note a reading at any place",
+    "UI-DRA-6": "Copy Part {part}",
+    "UI-DRA-7": "Week {n}: {floor}",
+    "UI-DRA-8": "Model building: {list}",
+    "UI-DRA-9": "Week {n}, {h} h",
+    "UI-DRA-10": "Readings you noted",
+    "UI-ALI-0": "How the town follows the unit",
+    "UI-ALI-2": "Both tasks add to 100 marks.",
+    "UI-ALI-3": "Criterion",
+    "UI-ALI-4": "Marks",
+    "UI-ALI-5": "Where students practise it",
+    "UI-ALI-6": "Taught in",
+    "UI-ALI-7": "Every place",
+    "UI-ALI-8": "Readings noted as you go",
+    "UI-ALI-9": "Five floors",
+    "UI-ALI-10": "{n} marks"
+  }
+}
