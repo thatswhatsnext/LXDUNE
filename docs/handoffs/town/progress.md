@@ -5,8 +5,8 @@ The lead keeps this up to date. `/build-town status` reads it.
 | Stage | State | Notes |
 |---|---|---|
 | Gate 1. Wording | Passed | Steve approved all 121 lines on 23 December 2026. He made one change: `WRK-P2` is required |
-| 0. Get ready | Not started | |
-| 1. Contracts | Drafted | `contracts.md` and `interface-text.md` are drafts for the lead to finish |
+| 0. Get ready | Done | `fix/edse358-module4-at2` merged in (`dev` was already in). AT1 and AT2 each add to 100, AT1 Part D is 10. `npm run validate` passes; its only warnings are the known Week 4 Live Hub and Week 8 lecture links |
+| 1. Contracts | Done | Contracts finished (changes in section 10), `config/town/town.schema.json`, three views in `views/`, and the full interface text |
 | Gate 2. Contracts and look | Waiting | Steve |
 | 2. Content, rules, pictures, checks | Not started | |
 | 3. Screens and Moodle | Not started | |
@@ -14,6 +14,14 @@ The lead keeps this up to date. `/build-town status` reads it.
 | Gate 3. Sandpit | Waiting | Steve |
 | 5. Hand back | Not started | |
 | Gate 4. Release | Waiting | Steve |
+
+## Notes from stage 0
+
+- Shipping the town also ships the AT1 and AT2 corrections from `fix/edse358-module4-at2`.
+- The handoff says all 14 criteria are covered. 13 are covered by pieces; `2A3` (Theory and literature) is
+  covered only by the readings noted at each place (`alsoFedBy`). This matches the prototype.
+- Steve's working copy had an uncommitted `unit-editor` entry in `.claude/launch.json` and an untracked
+  `Field-Guide-Visual-Asset-Kit-v1.0/`. The lead left both alone and has not committed them.
 
 ## Needed before release
 
@@ -24,7 +32,7 @@ The lead keeps this up to date. `/build-town status` reads it.
 
 ## Contract changes
 
-None yet.
+None since gate 2. Changes made while finishing the draft in stage 1 are in section 10 of `contracts.md`.
 
 ## Decisions from Steve
 

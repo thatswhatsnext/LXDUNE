@@ -1,7 +1,7 @@
-# Town contracts (draft for the lead)
+# Town contracts
 
-These are the agreements between the parts. The lead finalises them in stage 1, Steve checks them at
-gate 2, and after that they change only through the lead.
+These are the agreements between the parts. The lead finished them in stage 1 (section 10 lists what
+changed from the draft). Steve checks them at gate 2, and after that they change only through the lead.
 
 Read this with `approved-wording.json` (what students read) and `prototype.html` (how it behaves and looks).
 Where they disagree: approved wording first, then this file, then the prototype.
@@ -25,9 +25,10 @@ Browser code is plain ES modules with no build step, like the rest of `moodle-bl
 
 ## 2. Content: `config/town/EDSE358.json`
 
-The same structure as `approved-wording.json`, plus `unit`, `version` (integer) and `weekKeys` on each
-place, which are the keys under `weeks` in `config/units/EDSE358.json`. Schema:
-`config/town/town.schema.json`.
+The same structure as `approved-wording.json`, plus `unit` (`"EDSE358"`), `version` (integer, starting at 1),
+`weekKeys` on each place and `interface`. `weekKeys` are the keys under `weeks` in
+`config/units/EDSE358.json`: `["1"]` to `["8"]` by week, `["5"]` for both the Model Hall and the Signal Tower,
+and `["9", "10", "11"]` for the Testing House. Schema: `config/town/town.schema.json`.
 
 - Every line keeps its approved ID. Text matches the approved file character for character.
 - `{n}` in a message is replaced with a number. Use `one` when the number is 1. `reviewedAs` records the
@@ -36,7 +37,10 @@ place, which are the keys under `weeks` in `config/units/EDSE358.json`. Schema:
 - The content file holds no links and no dates.
 
 Text on buttons, labels and notices is in `docs/handoffs/town/interface-text.md`. It was not part of the wording
-review, so Steve approves it at gate 2. It then goes in the content file under `interface`.
+review, so Steve approves it at gate 2. It then goes in the content file under `interface`, as
+`{ "<UI id>": "<text>" }`. Placeholders in braces (`{n}`, `{place}`, `{part}` and so on) are filled by the code
+that shows the text. An ID ending in `-ONE` is the form used when `{n}` is 1. No code holds its own copy of
+any student-facing text: everything comes from the content file.
 
 ## 3. Saved state, version 1
 
@@ -65,6 +69,12 @@ review, so Steve approves it at gate 2. It then goes in the content file under `
 }
 ```
 
+- **Facts and `rev`.** Each of these is one fact with its own count in `rev`: `companion`, `place`,
+  `choices.<place>`, `hours` (the whole list, because the total of 10 spans the floors), `walk.<floor>`,
+  `joins.<id>`, `sort.<id>`, `written.<piece>` and `floorsWritten.<floor>`. A missing count is 0. Every action
+  that changes a fact adds 1 to its count, including clearing it. `visited` has no count: once true, it
+  stays true.
+- A cleared walk mark, join or sort answer is removed from its object, not stored as `null`.
 - **Writing never leaves the browser.** No text a student types goes to Moodle, the address bar, a log or
   any other service.
 - Browser storage keys include the Moodle course ID and user ID, so people who share a computer do not see
@@ -82,7 +92,7 @@ reduce(content, state, action)        // → new state, or the same object if no
 view(content, state)                  // → everything the pictures and screens need
 drafts(content, state)                // → tasks, parts and pieces in order, for the Drafts page
 postText(content, state)              // → the AT1 Part A notice
-mergeProgress(content, moodle, browser) // → progress
+mergeProgress(content, moodle, local)   // moodle: progress or null; local: state → state
 upgrade(raw)                          // → { state, recovered }
 ```
 
@@ -95,28 +105,40 @@ upgrade(raw)                          // → { state, recovered }
 | `{type:'walk', floor, mark}` | `works` or `change`. The same mark again clears it |
 | `{type:'join', id, cracked}` | The same answer again clears it |
 | `{type:'sort', id, opens}` | The same answer again clears it |
-| `{type:'write', piece, text}` | Saves a piece |
-| `{type:'floor', floor, text}`, `{type:'source', place, text}`, `{type:'post', field, text}` | Saves that text |
+| `{type:'write', piece, text}` | Saves a piece, and sets `written` for it |
+| `{type:'floor', floor, text}` | Saves that floor, and sets `floorsWritten` for it |
+| `{type:'source', place, text}`, `{type:'post', field, text}` | Saves that text. `field` is `course` or `groups` |
+
+An action with an unknown type, place, piece, floor or ID returns the same state object.
 
 - **No locks, no fading, no scores, no lost progress.** Every place is open from the first visit.
 - A place is `empty` with no piece written, `started` with one, and `finished` when every piece is written.
   The Workshop has two pieces and needs both.
 - Clearing a piece returns the place to its earlier state. Spaces alone do not count as writing.
 - Choices, joins, sorting, hours and the walk give a response. None of them is needed for `finished`.
-- `mergeProgress`: for each fact, the higher `rev` wins. If equal, the browser wins. Then `visited` is
-  true if either side is true.
+  Floors, hours and sources are not pieces and do not change a place's state.
+- `mergeProgress`: for each fact, the higher `rev` wins, with its count. If equal, the browser wins. Then
+  `visited` is true if either side is true. `writing` always comes from `local`. Last, any piece or floor with
+  text in this browser is marked written, adding 1 to its count if that changed it, so a clear on another
+  device never hides writing that is still here.
 - If Moodle says a piece is written and this browser has no text for it, its `where` is `elsewhere`.
+- `drafts` returns `[{ task, building, line, parts: [{ part, name, marks, items: [{ key, place, text }] }] }]`
+  in the order of `drafts` in the content file. `key` is a piece ID, `floors`, `hours` or `sources`; `place` is
+  where to go to write it (`que` for floors, `wrk` for hours, `ass` for sources); `text` is `''` when there is
+  nothing yet. Floors, hours and sources are built from the `UI-DRA-*` lines.
+- `postText` joins, with single spaces: the course (`UI-POST-5`), `ARC-P1`, `FLD-P1` and the groups
+  (`UI-POST-6`), leaving out any that are blank.
 
 ### What `view` returns
 
 ```js
 {
-  places: [{ id, name, week, thread, state, current }],
+  places: [{ id, name, week, thread, state, current }], // state: 'empty' | 'started' | 'finished'
   floors: [{ written, hours }],                 // five, first week first
   repairs: { feedback, structure, door, light, open }, // from Signal Tower, Assay Office, Open Gate, Lantern, Testing House
-  roads:  [{ from, to, thread, open }],         // open when both ends have started
+  roads:  [{ from, to, thread, open }],         // see below
   crossed,                                      // true once the Model Hall or a later place has started
-  learners: ['arc', 'arc', ...],                // 24 place IDs, shared evenly over started places
+  learners: ['arc', 'arc', ...],                // 24 place IDs: learner i is at started place i mod n
   companion,
   hours: { total, message: { id, n } },
   walk:  { changes, message: { id, n } },
@@ -124,7 +146,22 @@ upgrade(raw)                          // → { state, recovered }
 }
 ```
 
-The road list, the hours messages and their order come from the prototype (`ROADS` and `hourNote`).
+The road list, the hours messages and their order come from the prototype (`ROADS` and `hourNote`):
+
+- Roads, as `[from, to, thread]`: `arc fld 0`, `arc que 0`, `fld wrk 0`, `que wrk 0`, `que hal 0`, `wrk hal 1`,
+  `hal ass 2`, `sig ass 3`, `ass gat 1`, `ass lan 2`, `gat tes 1`, `lan tes 2`. A road is open when `from` has
+  started and either `to` has started or `to` is the Model Hall or the Testing House, which are being built.
+- Hours, first match wins: total 0 → `WRK-H1`; last floor 5 or more → `WRK-H2`; total under 10 → `WRK-H3`
+  with `n` = hours left; floors 4 and 5 together at least floors 1 and 2 together → `WRK-H4`; otherwise `WRK-H5`.
+- Walk: no floor marked `change` → `HAL-M1`; otherwise `HAL-M2` with `n` = floors marked `change`.
+- `learners`: started places in place order; if none has started, all 24 are at the Archive.
+- `repairs`: each is true once its place has started. `crossed` is true once the Model Hall or any place
+  after it in the content file has started.
+- `floors[i].written` is `floorsWritten[i]`. `hours` is that floor's hours.
+- "Started" includes finished.
+
+`docs/handoffs/town/views/` has three worked examples (`empty.json`, `week-4.json`, `finished.json`), from
+the prototype's three samples. Tests use them.
 
 ## 5. Pictures: `art.js`
 
@@ -147,9 +184,12 @@ drawCompanion(who, mood)      // → SVG text; mood: 'rest' | 'walk' | 'wave' | 
 mountTown(element, { content, links, store, week })   // → { destroy() }
 ```
 
-- `week` (optional, 1 to 8) opens that week's place. Otherwise the town opens where the student left off.
+- `week` (optional, 1 to 11) opens that week's place: Week 5 opens the Model Hall, Weeks 9 to 11 the Testing
+  House. Any other value is ignored, and the town opens where the student left off.
 - `links` is `{ [placeId]: [{ kind, label, url }] }`. A missing link is left out, never shown as broken.
 - Views: Town, Drafts and Alignment, as in the prototype. No sample student and no reset to a sample.
+- Every label comes from `content.interface`, listed in `interface-text.md`. The Workshop's second piece
+  has no "optional" note: it is required.
 - The first screen tells students where progress and writing are kept.
 - Phone first, from 360 pixels wide. Everything works by touch, mouse and keyboard. Focus stays on the
   control just used. Responses are announced. Motion stops when the student asks for less.
@@ -164,6 +204,8 @@ store.save(state)                       // browser at once, Moodle shortly after
 store.status()                          // 'saved' | 'saving' | 'offline' | 'paused' | 'browser-only'
 store.onStatus(fn)
 ```
+
+The screens show each status with `UI-STAT-1` to `UI-STAT-5`, in the order listed.
 
 The town has its **own** SCORM 1.2 activity (Steve, 23 December 2026). It sends no score and no completion.
 
@@ -186,6 +228,10 @@ one with every file inside it. The sandpit package lets Steve test in Moodle bef
 `townLinks(unitConfig, content)` picks each place's readings, lecture, forum and Live Hub from
 `config/units/EDSE358.json`. It never builds or guesses an address.
 
+It returns `{ [placeId]: [{ kind, label, url }] }`, in the shape `mountTown` takes. `kind` is `readings`,
+`lecture`, `forum` or `liveHub`; `label` is the matching `UI-LINK-*` line. It reads the weeks in the place's
+`weekKeys`, and leaves out any address that is not `https://`.
+
 Known faults: the Week 4 Live Hub may belong to the T1 2026 site, and the Week 8 lecture address is
 malformed. Leave both out until Steve supplies them. All other current links belong to T2 2026.
 
@@ -207,3 +253,20 @@ The four routes, from how students used the unit in T2 2026:
 2. **Catching up:** stops after two places, returns near AT1, and finds nothing lost or locked.
 3. **Selective:** opens only the places that feed the next assessment.
 4. **Assessment first:** starts at the Model Hall or Testing House and works back.
+
+## 10. Changes the lead made in stage 1
+
+1. Settled the `rev` facts, and that clearing a fact also adds to its count (section 3).
+2. `mergeProgress` takes the local state and returns a state. Writing in this browser marks its piece as
+   written, so a clear on another device cannot hide it (section 4).
+3. Roads follow the prototype, not the draft: a road into the Model Hall or Testing House opens once the other
+   end has started. The draft said both ends (section 4).
+4. Model Hall floors: the prototype drew floors only after three were written. Now each floor shows once it
+   has a line (section 4).
+5. Wrote down the hours and walk message order, the learners when nothing has started, `repairs`, `crossed`,
+   and the shapes of `drafts` and `postText` (section 4).
+6. `week` runs from 1 to 11 (section 6).
+7. Added `interface` to the content file, with no student-facing text held in code (sections 2 and 6).
+8. `townLinks` returns `mountTown`'s shape and checks addresses are `https://` (section 8).
+9. The Workshop's second piece loses the prototype's "optional here" note (section 6).
+

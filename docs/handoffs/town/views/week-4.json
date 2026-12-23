@@ -1,0 +1,266 @@
+{
+  "places": [
+    {
+      "id": "arc",
+      "name": "Archive",
+      "week": "1",
+      "thread": 0,
+      "state": "finished",
+      "current": false
+    },
+    {
+      "id": "fld",
+      "name": "Field Station",
+      "week": "2",
+      "thread": 0,
+      "state": "finished",
+      "current": false
+    },
+    {
+      "id": "que",
+      "name": "Question House",
+      "week": "3",
+      "thread": 0,
+      "state": "finished",
+      "current": false
+    },
+    {
+      "id": "wrk",
+      "name": "Workshop",
+      "week": "4",
+      "thread": 1,
+      "state": "empty",
+      "current": true
+    },
+    {
+      "id": "hal",
+      "name": "Model Hall",
+      "week": "5",
+      "thread": 0,
+      "state": "empty",
+      "current": false
+    },
+    {
+      "id": "sig",
+      "name": "Signal Tower",
+      "week": "5",
+      "thread": 3,
+      "state": "empty",
+      "current": false
+    },
+    {
+      "id": "ass",
+      "name": "Assay Office",
+      "week": "6",
+      "thread": 2,
+      "state": "empty",
+      "current": false
+    },
+    {
+      "id": "gat",
+      "name": "Open Gate",
+      "week": "7",
+      "thread": 1,
+      "state": "empty",
+      "current": false
+    },
+    {
+      "id": "lan",
+      "name": "Lantern",
+      "week": "8",
+      "thread": 2,
+      "state": "empty",
+      "current": false
+    },
+    {
+      "id": "tes",
+      "name": "Testing House",
+      "week": "9–11",
+      "thread": 2,
+      "state": "empty",
+      "current": false
+    }
+  ],
+  "floors": [
+    {
+      "written": true,
+      "hours": 1
+    },
+    {
+      "written": true,
+      "hours": 1
+    },
+    {
+      "written": true,
+      "hours": 2
+    },
+    {
+      "written": true,
+      "hours": 2
+    },
+    {
+      "written": true,
+      "hours": 0
+    }
+  ],
+  "repairs": {
+    "feedback": false,
+    "structure": false,
+    "door": false,
+    "light": false,
+    "open": false
+  },
+  "roads": [
+    {
+      "from": "arc",
+      "to": "fld",
+      "thread": 0,
+      "open": true
+    },
+    {
+      "from": "arc",
+      "to": "que",
+      "thread": 0,
+      "open": true
+    },
+    {
+      "from": "fld",
+      "to": "wrk",
+      "thread": 0,
+      "open": false
+    },
+    {
+      "from": "que",
+      "to": "wrk",
+      "thread": 0,
+      "open": false
+    },
+    {
+      "from": "que",
+      "to": "hal",
+      "thread": 0,
+      "open": true
+    },
+    {
+      "from": "wrk",
+      "to": "hal",
+      "thread": 1,
+      "open": false
+    },
+    {
+      "from": "hal",
+      "to": "ass",
+      "thread": 2,
+      "open": false
+    },
+    {
+      "from": "sig",
+      "to": "ass",
+      "thread": 3,
+      "open": false
+    },
+    {
+      "from": "ass",
+      "to": "gat",
+      "thread": 1,
+      "open": false
+    },
+    {
+      "from": "ass",
+      "to": "lan",
+      "thread": 2,
+      "open": false
+    },
+    {
+      "from": "gat",
+      "to": "tes",
+      "thread": 1,
+      "open": false
+    },
+    {
+      "from": "lan",
+      "to": "tes",
+      "thread": 2,
+      "open": false
+    }
+  ],
+  "crossed": false,
+  "learners": [
+    "arc",
+    "fld",
+    "que",
+    "arc",
+    "fld",
+    "que",
+    "arc",
+    "fld",
+    "que",
+    "arc",
+    "fld",
+    "que",
+    "arc",
+    "fld",
+    "que",
+    "arc",
+    "fld",
+    "que",
+    "arc",
+    "fld",
+    "que",
+    "arc",
+    "fld",
+    "que"
+  ],
+  "companion": "scout",
+  "hours": {
+    "total": 6,
+    "message": {
+      "id": "WRK-H3",
+      "n": 4
+    }
+  },
+  "walk": {
+    "changes": 0,
+    "message": {
+      "id": "HAL-M1"
+    }
+  },
+  "pieces": {
+    "ARC-P1": {
+      "where": "here"
+    },
+    "FLD-P1": {
+      "where": "here"
+    },
+    "QUE-P1": {
+      "where": "here"
+    },
+    "WRK-P1": {
+      "where": "none"
+    },
+    "WRK-P2": {
+      "where": "none"
+    },
+    "HAL-P1": {
+      "where": "none"
+    },
+    "HAL-P2": {
+      "where": "none"
+    },
+    "SIG-P1": {
+      "where": "none"
+    },
+    "ASS-P1": {
+      "where": "none"
+    },
+    "GAT-P1": {
+      "where": "none"
+    },
+    "LAN-P1": {
+      "where": "none"
+    },
+    "TES-P1": {
+      "where": "none"
+    }
+  }
+}
