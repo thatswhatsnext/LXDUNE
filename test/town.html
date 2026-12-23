@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Town preview (EDSE358)</title>
+<link rel="stylesheet" href="../moodle-blocks/town/town.css">
+<style>
+  /* Preview chrome only. Stands in for the Moodle page around the town. */
+  body { margin: 0; padding: 12px; font: 15px/1.5 system-ui, sans-serif; background: #f4f4f4; color: #222; overflow-x: clip; }
+  .preview { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+  .preview select { font: inherit; min-height: 36px; }
+  @media (prefers-color-scheme: dark) { body { background: #111; color: #ddd; } }
+</style>
+</head>
+<body>
+<form class="preview">
+  <label for="week">Preview: open at</label>
+  <select id="week" name="week">
+    <option value="">where the student left off</option>
+  </select>
+  <span>Browser-only store. Clear this site's storage to start empty.</span>
+</form>
+<div id="town"></div>
+<script type="module">
+  import { mountTown } from '../moodle-blocks/town/town.js';
+  import { createStore } from '../moodle-blocks/town/store.js';
+
+  const week = new URLSearchParams(location.search).get('week');
+  const select = document.getElementById('week');
+  for (let n = 1; n <= 11; n++) select.add(new Option(`Week ${n}`, n, false, String(n) === week));
+  select.addEventListener('change', () => select.form.submit());
+
+  const content = await (await fetch('../config/town/EDSE358.json')).json();
+  let links = {};
+  try {
+    const { townLinks } = await import('../moodle-blocks/town/links.js');
+    links = townLinks(await (await fetch('../config/units/EDSE358.json')).json(), content);
+  } catch (e) {
+    console.warn('Town preview: no links (links.js missing or failed)', e);
+  }
+  const store = createStore({ courseId: 'test', userId: 'test', api: null });
+  mountTown(document.getElementById('town'), { content, links, store, week: week ? Number(week) : undefined });
+</script>
+</body>
+</html>
