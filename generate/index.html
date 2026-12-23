@@ -108,6 +108,7 @@
         <option value="current-week">Current week spotlight</option>
         <option value="full-section">Full section (all blocks)</option>
         <option value="topic-section">Topic section (announcement + orientation + forum prompts + worked example)</option>
+        <option value="town">Town (its own SCORM activity, EDSE358)</option>
       </select>
     </div>
     <div class="form-row" id="studio-week-row" hidden>
@@ -126,6 +127,13 @@
       </div>
     </fieldset>
     <p class="studio-hint" id="studio-hint" hidden></p>
+    <fieldset id="town-options" hidden>
+      <legend>Town activity</legend>
+      <p>Download <a href="./town-sync/town-sandpit.zip" download>the sandpit package</a> (every file inside, for testing before release) or <a href="./town-sync/town.zip" download>the normal package</a> (loads the town from the live site, so it works only after the town is released). Steps and checks: <code>generate/town-sync/README.md</code>.</p>
+      <p>Add it as a SCORM activity in this Unit with these settings. Appearance: Display package <strong>Current window</strong>; under Show more, Student skip content structure page <strong>Always</strong>, Disable preview mode <strong>Yes</strong>, Display course structure in player <strong>Hidden</strong>, Show Navigation <strong>No</strong>. Grade: Maximum grade <strong>0</strong>. Attempts management: Number of attempts <strong>1</strong>, Force new attempt <strong>No</strong>, Lock after final attempt <strong>No</strong>. Compatibility settings: Force completed <strong>No</strong>, Mastery score overrides status <strong>No</strong>. Completion: <strong>Do not indicate activity completion</strong>.</p>
+      <label for="town-url">Town activity link</label>
+      <input id="town-url" type="url" style="width:100%" placeholder="https://mylearn.une.edu.au/mod/scorm/view.php?id=…">
+    </fieldset>
     <div class="form-row" id="task-row" style="display:none;">
       <label for="sel-task">Assessment task</label>
       <select id="sel-task">
@@ -152,6 +160,7 @@
 
 <script type="module">
   import { studioUnit, studioTerm, studioSnippet, moodleLaunch, moodleSidebar } from './studio-shell.js?v=sync-drawer-3';
+  import { townLaunch, townPlace } from './town-shell.js';
   const PAGES_BASE = 'https://thatswhatsnext.github.io/LXDUNE';
 
   const unitSel = document.getElementById('sel-unit');
@@ -254,6 +263,7 @@
     });
     for (const sel of [unitSel, yearSel, triSel]) sel.addEventListener('change', syncOffering);
     typeSel.addEventListener('change', syncSelectors);
+    typeSel.addEventListener('change', () => { document.getElementById('town-options').hidden = typeSel.value !== 'town'; });
     await syncOffering();
     if (studioPreset && group.isConnected && !formRevision) {
       typeSel.value = preset === 'full' ? 'studio-full' : 'studio-weekly';
@@ -576,6 +586,34 @@
   function showError(msg) { const b = document.getElementById('error-box'); b.textContent = msg; b.style.display = 'block'; }
   function clearError()   { const b = document.getElementById('error-box'); b.textContent = '';  b.style.display = 'none'; }
 
+  // ── Town: launch links for its own SCORM activity ─────────────────────────
+  async function showTown(unit) {
+    if (unit !== 'EDSE358') { showError('The town is built for EDSE358 only.'); return; }
+    const activity = document.getElementById('town-url').value.trim();
+    let content;
+    try { content = await loadJson('../config/town/EDSE358.json'); }
+    catch { showError('Could not load config/town/EDSE358.json.'); return; }
+    try { townLaunch(activity, content); }
+    catch { showError('Paste the UNE Moodle SCORM activity link for the town.'); return; }
+    const cards = [snippetCard({
+      title: 'Town — open where the student left off', badge: 'Town', badgeClass: 'badge-ready',
+      code: townLaunch(activity, content), rows: 2,
+      note: 'Paste anywhere in the Unit, for example the home page. Opens in the same tab.',
+    })];
+    for (let week = 1; week <= 11; week++) {
+      cards.push(snippetCard({
+        title: `Town — Week ${week} · ${townPlace(content, week).name}`, badge: 'Town', badgeClass: 'badge-ready',
+        code: townLaunch(activity, content, week), rows: 9,
+        note: `Paste in the Week ${week} section. Opens the town at the ${townPlace(content, week).name}; every place stays open.`,
+      }));
+    }
+    const output = document.getElementById('output');
+    output.innerHTML = `<div class="result-banner">Town links for <strong>${unit}</strong></div>` + cards.join('');
+    output.style.display = 'block';
+    bindCopyButtons();
+    output.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
   // ── Generate ──────────────────────────────────────────────────────────────
   document.getElementById('gen-btn').addEventListener('click', async () => {
     clearError();
@@ -593,6 +631,7 @@
       try { moodleLaunch(activity, 'calendar'); }
       catch { showError('Paste the UNE Moodle SCORM activity link for this Unit.'); return; }
     }
+    if (pageType === 'town') { await showTown(unit); return; }
     btn.disabled = true;
     btn.textContent = 'Loading…';
 

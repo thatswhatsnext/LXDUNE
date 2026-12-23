@@ -1,0 +1,53 @@
+// Starts the town inside its SCORM 1.2 activity. Contracts sections 6 to 8.
+// The build sets FILES: the live site for the normal package, './' for the sandpit, which carries every file.
+const FILES = '__FILES__';
+const base = new URL(FILES, import.meta.url).href;
+const at = path => new URL(path, base).href;
+
+// The Moodle page around the player, if this page may reach it (as generate/studio-sync/sync.js does).
+function findMoodle() {
+  try {
+    let host = window.parent;
+    for (let i = 0; i < 6 && !host.API && host !== host.parent; i++) host = host.parent;
+    if (!host.API) return null;
+    const doc = host.document, cfg = host.M?.cfg;
+    const courseId = doc.body.className.match(/(?:^|\s)course-([1-9]\d*)(?:\s|$)/)?.[1];
+    const userId = String(cfg?.userid || cfg?.userId ||
+      doc.querySelector('#nav-notification-popover-container[data-userid]')?.dataset.userid ||
+      doc.querySelector('[data-region="message-drawer"][data-user-id]')?.dataset.userId || '');
+    const cmid = doc.body.className.match(/(?:^|\s)cmid-(\d+)(?:\s|$)/)?.[1] ?? '';
+    const known = courseId && /^[1-9]\d*$/.test(userId) && !cfg?.isguestuser;
+    return { api: host.API, courseId: known ? courseId : null, userId: known ? userId : null, cmid };
+  } catch { return null; }
+}
+
+// The week a launch link asked for (generate/town-shell.js), used once and only if recent.
+function askedWeek({ courseId, userId, cmid }) {
+  try {
+    const name = `town-entry:${courseId}:${userId}:${cmid}`;
+    const hint = JSON.parse(sessionStorage.getItem(name));
+    sessionStorage.removeItem(name);
+    return hint?.until > Date.now() && Number.isInteger(hint.week) ? hint.week : undefined;
+  } catch { return undefined; }
+}
+
+const json = async path => { const r = await fetch(at(path)); if (!r.ok) throw new Error(path); return r.json(); };
+const element = document.getElementById('town');
+const [content, unit, { mountTown }, { createStore }, { townLinks }] = await Promise.all([
+  json('config/town/EDSE358.json'), json('config/units/EDSE358.json'),
+  import(at('moodle-blocks/town/town.js')), import(at('moodle-blocks/town/store.js')), import(at('moodle-blocks/town/links.js')),
+]);
+const css = document.createElement('link');
+css.rel = 'stylesheet'; css.href = at('moodle-blocks/town/town.css');
+document.head.append(css);
+document.title = content.interface['UI-TITLE'];
+
+const moodle = findMoodle();
+if (moodle && !moodle.userId) {
+  // In Moodle, but the signed-in account cannot be confirmed: load nothing rather than risk another person's town.
+  element.textContent = content.interface['UI-STAT-4'];
+} else {
+  const ids = moodle ?? { courseId: 'outside-moodle', userId: 'outside-moodle', api: null };
+  const store = createStore({ courseId: ids.courseId, userId: ids.userId, api: ids.api });
+  mountTown(element, { content, links: townLinks(unit, content), store, week: moodle ? askedWeek(moodle) : undefined });
+}
