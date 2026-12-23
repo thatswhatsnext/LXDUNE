@@ -135,3 +135,66 @@ test('town.js (town-interface): no page errors while visiting every place and vi
   for (const name of [ui['UI-TAB-2'], ui['UI-TAB-3'], ui['UI-TAB-1']]) await tab(page, name).click();
   expect(errors).toEqual([]);
 });
+
+const fill = (t, v) => t.replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m));
+
+/** Records every text put into a live region (polite or assertive, status, alert or log) in window.announced. */
+const recordAnnouncements = page => page.addInitScript(() => {
+  window.announced = [];
+  const live = el => el?.closest?.('[aria-live]:not([aria-live="off"]), [role="status"], [role="alert"], [role="log"]');
+  new MutationObserver(records => {
+    for (const r of records) {
+      const target = r.type === 'characterData' ? r.target.parentElement : r.target;
+      const added = r.type === 'characterData' ? r.target.data : [...r.addedNodes].map(n => n.textContent).join('');
+      // Text put into a live region, or a live region or alert added already holding its text.
+      if (added.trim() && (live(target) || [...r.addedNodes].some(n => n.nodeType === 1 && live(n) === n))) window.announced.push(added.trim());
+    }
+  }).observe(document, { subtree: true, childList: true, characterData: true });
+});
+
+test('town.js (town-interface): a damaged save announces UI-REC-1 once, and not again after further clicks', async ({ page }) => {
+  await openPlace(page, 'arc');
+  const piece = placeById.arc.pieces[0];
+  await page.getByLabel(piece.label).fill('Saved before');
+  await page.getByLabel(piece.label).blur();
+  await page.waitForTimeout(500);
+  await page.evaluate(() => {
+    for (const k of Object.keys(localStorage)) if (localStorage.getItem(k).includes('Saved before')) localStorage.setItem(k, '{"v":1,"progress":DAMAGED');
+  });
+  await recordAnnouncements(page);
+  await page.reload();
+  await expect(page.getByText(ui['UI-REC-1']).filter({ visible: true }).first()).toBeVisible();
+  const count = () => page.evaluate(t => window.announced.filter(x => x.includes(t)).length, ui['UI-REC-1']);
+  await expect.poll(count, { message: 'UI-REC-1 was not announced' }).toBe(1);
+  for (const id of ['fld', 'wrk', 'arc']) await openPlace(page, id);
+  for (const c of placeById.arc.choices) await page.getByRole('button', { name: c.label, exact: true }).click();
+  for (const name of [ui['UI-TAB-2'], ui['UI-TAB-3'], ui['UI-TAB-1']]) await tab(page, name).click();
+  expect(await count(), 'UI-REC-1 was announced again after further clicks').toBe(1);
+});
+
+test('town.js (town-interface): each week strip button names its week, its place and its state', async ({ page }) => {
+  const states = { empty: ui['UI-STATE-1'], started: ui['UI-STATE-2'], finished: ui['UI-STATE-3'] };
+  const strip = p => page.getByRole('button', { name: ui[`UI-STRIP-${p.id.toUpperCase()}`] })
+    .filter({ hasText: fill(ui[p.week.includes('–') ? 'UI-WEEK-2' : 'UI-WEEK-1'], { n: p.week }) }).first();
+  const expectState = (p, state) => expect(strip(p), `${p.id} strip button`).toHaveAccessibleName(new RegExp(`\\b${states[state]}\\b`));
+  for (const p of content.places) await expectState(p, 'empty');
+  const [one, two] = placeById.wrk.pieces;
+  await openPlace(page, 'wrk');
+  await page.getByLabel(one.label).fill('One of two');
+  await page.getByLabel(one.label).blur();
+  await expectState(placeById.wrk, 'started');
+  await page.getByLabel(two.label).fill('Two of two');
+  await page.getByLabel(two.label).blur();
+  await expectState(placeById.wrk, 'finished');
+});
+
+test('town.js (town-interface): Left and Right arrow keys move between the tabs, wrapping at the ends', async ({ page }) => {
+  const names = [ui['UI-TAB-1'], ui['UI-TAB-2'], ui['UI-TAB-3']];
+  const focused = () => page.evaluate(() => (document.activeElement?.getAttribute('role') === 'tab' ? document.activeElement.textContent.trim() : null));
+  await tab(page, names[0]).focus();
+  for (const want of [names[1], names[2], names[0]]) { await page.keyboard.press('ArrowRight'); expect(await focused(), 'ArrowRight').toBe(want); }
+  for (const want of [names[2], names[1], names[0]]) { await page.keyboard.press('ArrowLeft'); expect(await focused(), 'ArrowLeft').toBe(want); }
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Enter');
+  await expect(page.getByText(content.pages.drafts.text)).toBeVisible();
+});
