@@ -7,8 +7,8 @@ The lead keeps this up to date. `/build-town status` reads it.
 | Gate 1. Wording | Passed | Steve approved all 121 lines on 23 December 2026. He made one change: `WRK-P2` is required |
 | 0. Get ready | Done | `fix/edse358-module4-at2` merged in (`dev` was already in). AT1 and AT2 each add to 100, AT1 Part D is 10. `npm run validate` passes; its only warnings are the known Week 4 Live Hub and Week 8 lecture links |
 | 1. Contracts | Done | Contracts finished (changes in section 10), `config/town/town.schema.json`, three views in `views/`, and the full interface text |
-| Gate 2. Contracts and look | Waiting | Steve |
-| 2. Content, rules, pictures, checks | Not started | |
+| Gate 2. Contracts and look | Passed | Steve approved the contracts and all interface text as written, with no wording changes, on 23 December 2026 |
+| 2. Content, rules, pictures, checks | In progress | `town-content`, `town-mechanics`, `town-graphics`, `town-testing` started |
 | 3. Screens and Moodle | Not started | |
 | 4. Testing and review | Not started | |
 | Gate 3. Sandpit | Waiting | Steve |
@@ -41,3 +41,4 @@ None since gate 2. Changes made while finishing the draft in stage 1 are in sect
 | 23 December 2026 | The build plan is agreed |
 | 23 December 2026 | The town has its own Moodle activity |
 | 23 December 2026 | The 5 marks from the AT1 feedback plan go to reflection, which carries 10 |
+| 23 December 2026 | Gate 2: contracts and interface text approved as they are |
