@@ -9,7 +9,7 @@ The lead keeps this up to date. `/build-town status` reads it.
 | 1. Contracts | Done | Contracts finished (changes in section 10), `config/town/town.schema.json`, three views in `views/`, and the full interface text |
 | Gate 2. Contracts and look | Passed | Steve approved the contracts and all interface text as written, with no wording changes, on 23 December 2026 |
 | 2. Content, rules, pictures, checks | Done | `town-content`, `town-mechanics`, `town-graphics`, `town-testing` started. Content merged: `config/town/EDSE358.json`, 121 lines, 108 interface lines, no `source` link or `approvedOn` date (contracts section 2). Mechanics merged: `engine.js` matches the three views with the real content. Lead accepted: `emptyState()` has nothing visited (the screens send `visit` on open); blank text here never clears a piece written on another device; an unknown saved place leaves nothing current, and the screens then open the Archive. Graphics merged: `art.js`; `town.css` must set every `--town-*` colour for light and dark, because the `light-dark()` fallbacks fail in older Safari. Testing merged: `validate-town.js` passes, `--release` fails with 17 problems as intended, `npm run test:town` 47 of 49 (links and store wait for stage 3), browser checks wait for `test/town.html` |
-| 3. Screens and Moodle | In progress | `town-interface` and `town-moodle` started; Moodle does its storage trial first. `town-testing` checks for `recovered` merged (store and screen tests wait for stage 3 files) |
+| 3. Screens and Moodle | In progress | `town-interface` and `town-moodle` started; Moodle storage trial merged: way C, one fixed objective per fact, chosen and written into section 7. `town-testing` checks for `recovered` merged (store and screen tests wait for stage 3 files) |
 | 4. Testing and review | Not started | |
 | Gate 3. Sandpit | Waiting | Steve |
 | 5. Hand back | Not started | |
@@ -32,7 +32,7 @@ The lead keeps this up to date. `/build-town status` reads it.
 
 ## Contract changes
 
-See section 11 of `contracts.md`: `store.load()` returns `recovered`; section 9 names `npm run test:town`; how the HAL review is recorded. Changes made while finishing the draft in stage 1 are in section 10 of `contracts.md`.
+See section 11 of `contracts.md`: `store.load()` returns `recovered`; saving uses way C; section 9 names `npm run test:town`; how the HAL review is recorded. Changes made while finishing the draft in stage 1 are in section 10 of `contracts.md`.
 
 ## Decisions from Steve
 

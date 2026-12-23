@@ -221,6 +221,22 @@ open tab does not erase newer progress; saving offline catches up later; a refus
 repeated changes over a whole trimester do not run out of room. Moodle remembers submitted values after a failed request, which
 `generate/studio-sync/sync.js` already works around. Read it before starting, and do not change it.
 
+**The way chosen: C, one fixed objective per fact** (trial run on 23 December 2026; method and numbers in
+`generate/town-sync/README.md`). A and B each failed the old-tab test, and B also ran out of room.
+
+- 49 entries in `cmi.objectives`, one per fact: the counted facts in section 3, plus `visited.<place>` for each
+  place. The list is laid out in full, in a fixed order, by the first session that finds fewer than 49 entries,
+  before any change is saved.
+- Each entry's `id` is `<fact>~<count>~<value>`, for example `choices.arc~3~ARC-C`. Values are only IDs,
+  numbers and yes or no. Student writing cannot be expressed in this format and must never be sent.
+- A save sends only the facts that changed. A retry changes the value (a `~R` ending) so the player sends it,
+  as `generate/studio-sync/sync.js` does.
+- On opening, the facts read from Moodle go to `mergeProgress` as Moodle progress.
+- Known limits: two tabs changing the same fact keep the one saved last; a change saved in the moment between
+  another device opening a brand-new record and laying out its entries can be lost.
+- To check in the sandpit: what Moodle records on exit when the town sends no `cmi.core.lesson_status`.
+  The town still sends no status, score or completion.
+
 **Two packages from one build:** the normal one, which loads the town from the live site, and a sandpit
 one with every file inside it. The sandpit package lets Steve test in Moodle before anything is released.
 
@@ -281,4 +297,5 @@ The four routes, from how students used the unit in T2 2026:
 | 23 December 2026 | `store.load()` also returns `recovered`, so the screens know when to show `UI-REC-1` (section 7). Wiring only: the text was approved at gate 2 | `town-moodle`, `town-interface`, `town-testing` |
 | 23 December 2026 | Section 9 names `npm run test:town`, because `node --test <folder>` fails on Node 22 | `town-testing` |
 | 23 December 2026 | How the HAL-W31 to W35 review is recorded (section 9) | `town-content`, `town-testing` |
+| 23 December 2026 | Saving uses way C, one fixed objective per fact, after the trial (section 7). The same facts are saved as before | `town-moodle`, `town-testing` |
 
