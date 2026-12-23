@@ -174,7 +174,7 @@
         {
           "id": "D",
           "title": "Personal reflection",
-          "marks": 5,
+          "marks": 10,
           "wordCount": 100,
           "description": "Brief reflection on learning throughout the assessment task.",
           "requirements": [
@@ -410,7 +410,7 @@
         {
           "part": "D",
           "criterion": "Evidence of reflective practice",
-          "marks": 5,
+          "marks": 10,
           "loLinks": [
             "LO4"
           ],
