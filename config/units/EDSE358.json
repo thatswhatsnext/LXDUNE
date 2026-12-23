@@ -172,27 +172,9 @@
           ]
         },
         {
-          "id": "D1",
-          "title": "Feedback planning",
-          "marks": 5,
-          "wordCount": 100,
-          "description": "Clearly articulated feedback plan embedded within the unit program for the model construction task.",
-          "requirements": [
-            "Specify when feedback will be provided relative to student work submission",
-            "State the form feedback will take (oral, written, peer, self-assessment)",
-            "Explain how feedback language will be differentiated for Aboriginal students and EAL/D learners",
-            "Explain how feedback will inform subsequent teaching decisions",
-            "Connect feedback planning explicitly to the syllabus outcomes addressed"
-          ],
-          "bespoke": null,
-          "loLinks": [
-            "LO4"
-          ]
-        },
-        {
-          "id": "D2",
+          "id": "D",
           "title": "Personal reflection",
-          "marks": 5,
+          "marks": 10,
           "wordCount": 100,
           "description": "Brief reflection on learning throughout the assessment task.",
           "requirements": [
@@ -366,7 +348,7 @@
         {
           "part": "C",
           "criterion": "Justification of pedagogical decisions",
-          "marks": 15,
+          "marks": 20,
           "loLinks": [
             "LO1",
             "LO2"
@@ -426,39 +408,9 @@
           }
         },
         {
-          "part": "D1",
-          "criterion": "Planning timely and purposeful feedback",
-          "marks": 5,
-          "loLinks": [
-            "LO4"
-          ],
-          "bands": {
-            "HD": {
-              "range": "",
-              "descriptor": "Clearly articulated multi-point feedback plan specifying: timing of oral/written feedback relative to student work; form of feedback (written annotations, verbal conferencing, peer feedback, self-assessment); how feedback language will be differentiated for Aboriginal students and EAL/D learners; how feedback will inform subsequent teaching. Explicitly connected to syllabus outcomes. Demonstrates research-informed feedback principles."
-            },
-            "D": {
-              "range": "",
-              "descriptor": "Well-developed feedback plan with clear timing, form, and connection to outcomes. Differentiation for the cohort addressed. Feed-forward orientation evident."
-            },
-            "C": {
-              "range": "",
-              "descriptor": "Feedback plan with appropriate timing and form. Some differentiation for the cohort. Connection to outcomes evident though may be general."
-            },
-            "P": {
-              "range": "",
-              "descriptor": "Feedback plan present but timing or form may be vague. Limited differentiation. Connection to outcomes asserted rather than demonstrated."
-            },
-            "N": {
-              "range": "",
-              "descriptor": "Feedback planning absent, superficial, or not connected to outcomes or the cohort."
-            }
-          }
-        },
-        {
-          "part": "D2",
+          "part": "D",
           "criterion": "Evidence of reflective practice",
-          "marks": 5,
+          "marks": 10,
           "loLinks": [
             "LO4"
           ],
@@ -486,7 +438,7 @@
           }
         }
       ],
-      "hdCallout": "HD requires synthesis across parts — your Part C justification must explicitly connect back to specific decisions visible in Part B, and your D1 feedback plan must name cohort-specific differentiation strategies, not generic feedback principles.",
+      "hdCallout": "HD requires synthesis across parts — your Part C justification must explicitly connect back to specific decisions visible in Part B, and Part B must name cohort-specific differentiation strategies.",
       "checklist": [
         "Part A task outline complete with correct NSW syllabus outcomes",
         "Forum post submitted by 8 March (100 words, names discipline, topic, module, group/individual choice, first-hand experience)",
@@ -495,8 +447,7 @@
         "At least two formative assessment tasks per week",
         "Differentiation specific to named cohort (Aboriginal students, EAL/D learners)",
         "Part C essay cites peer-reviewed literature",
-        "D1 feedback plan specifies timing, form, language differentiation, and feed-forward",
-        "D2 reflection is analytical, not purely descriptive",
+        "Part D reflection is analytical, not purely descriptive",
         "Submitted as single PDF on the template by 5 April"
       ],
       "submissionInstructions": [
@@ -1433,7 +1384,7 @@
         "focus": "Module 4A focuses on assessment for learning — the use of feedback, questioning, and peer and self-reflection to improve student understanding during the learning process. As you work through the materials, think about how assessment can be woven into teaching rather than added on at the end.",
         "keyIdea": "A key idea this week is that the most powerful assessment happens before the final mark — in the moments where a teacher notices where a student is and responds."
       },
-      "orientationNote": "Modules 4A through 4D form a deliberate spiral. Module 4A establishes why we assess and how feedback moves learning forward. Module 4B applies that thinking to designing assessment instruments. Module 4C extends this to differentiated and inclusive assessment. Module 4D brings it together through rubric design and feedback practice. Assessment Task 1 draws on all four modules — and Assessment Task 2 asks you to apply everything you have learned across the sequence. As you work through each module, keep asking: how does this change the way I would design or respond to an assessment task?",
+      "orientationNote": "Modules 4A through 4D form a deliberate spiral. Module 4A establishes why we assess and how feedback moves learning forward. Module 4B applies that thinking to designing assessment instruments. Module 4C extends this to differentiated and inclusive assessment. Module 4D brings it together through rubric design and feedback practice. Together, the four modules prepare you for Assessment Task 2, which asks you to critique and redesign an assessment task. As you work through each module, keep asking: how does this change the way I would design or respond to an assessment task?",
       "liveSessionFocus": "Identify where teacher feedback, peer input, and student self-reflection can move learning forward in a portfolio task.",
       "liveSessionTasks": [
         "Work through the Module 4A learning materials.",
@@ -1563,7 +1514,7 @@
         "Bring one question about alignment between syllabus outcomes, task design, and marking criteria.",
         "Contribute a short post about the syllabus mapping exercise conducted on a task and marking rubric."
       ],
-      "orientationNote": "Module 4B sits at the heart of Assessment Task 1. The constructive alignment principles you study this week — the relationship between outcomes, task design, the evidence students produce, and marking criteria — are the same principles you need to demonstrate in your AT1 unit program (Part B) and justify in your essays (Part C1). Pay particular attention to the evaluation strategy requirement in Part B4: the rubric asks whether your sequence of formative and summative tasks tells a coherent story about student learning across the five weeks. Work through Module 4B with your unit program in mind — every alignment principle you internalise this week will make your Part B design stronger and your Part C1 justification more precise.",
+      "orientationNote": "Module 4B sits at the heart of Assessment Task 2. The constructive alignment principles you study this week — the relationship between outcomes, task design, the evidence students produce, and marking criteria — are the lens you will use to critique the supplied task in AT2 Part A. They are also the standard your redesigned task needs to meet in Part B. Work through Module 4B with the AT2 task beside you, and ask where outcomes, instructions, evidence and criteria stop pointing to the same thing.",
       "workflow": [
         "Study the Materials",
         "Watch the Lectures",
@@ -1695,7 +1646,7 @@
         "Bring one example of how an assessment task could be adjusted for inclusion without changing the outcome.",
         "Reflect on how inclusion is, or is not, evident in an assessment task notification."
       ],
-      "orientationNote": "Module 4C prepares you directly for two of the most closely assessed requirements in Assessment Task 1. The differentiation you embed in your unit program (Part B) needs to be specific — not 'I would differentiate for diverse learners' but 'I would adjust X strategy because students with Y characteristic need Z support to access the outcome'. The resource justification essay in Part C2 should also explain why your chosen resources suit the specific needs of your named cohort. Students who engage seriously with the UDL principles and adjustment frameworks in Module 4C will find that their AT1 unit program becomes more precise and their Part C2 reasoning more grounded in evidence. The differentiation you specify in Part B is what the Part C2 essay should justify.",
+      "orientationNote": "Module 4C prepares you for the cohort and equity requirements in Assessment Task 2. Your critique (Part A) needs to analyse how well the supplied task serves the given cohort, and your redesign (Part B) needs adjustments that are specific — not 'I would differentiate for diverse learners' but 'I would adjust X because students with Y characteristic need Z support to access the outcome'. Use the UDL principles and adjustment frameworks in this module to increase access without lowering expectations or changing what is being assessed.",
       "workflow": [
         "Study the Materials",
         "Watch the Lecture",
@@ -1842,8 +1793,8 @@
         }
       ],
       "forumPrompts": [
-        "Select one differentiation strategy from the Module 4C materials — a UDL principle, an access arrangement, or a specific adjustment approach — and explain how you would embed it in one week of your AT1 unit program. Be specific: name the cohort characteristic you are responding to, describe what you would adjust in your program, and explain how the adjustment maintains access to the syllabus outcome without changing what is being assessed. Post your response to the Module 4C forum.",
-        "Open your AT1 unit program draft (or sketch a draft if you have not yet started). Find one place where differentiation is explicitly stated and one place where it is present but implied — described in general terms rather than specified for your cohort. For the implied differentiation: what specific language or detail would you need to add to make it explicit enough to satisfy the Part B marking rubric? Post your findings to the forum."
+        "Select one differentiation strategy from the Module 4C materials — a UDL principle, an access arrangement, or a specific adjustment approach — and explain how you would embed it in your redesigned AT2 task. Be specific: name the cohort characteristic you are responding to, describe what you would adjust in the task, and explain how the adjustment maintains access to the syllabus outcome without changing what is being assessed. Post your response to the Module 4C forum.",
+        "Open the task supplied for AT2. Find one place where it supports diverse learners explicitly and one place where support is missing or only implied. For the second: what specific language or detail would you add to the task to make the support explicit for the given cohort, without reducing rigour? Post your findings to the forum."
       ],
       "synthesisTemplate": null,
       "video": "ZMXgRNeHBEw",
@@ -1949,7 +1900,7 @@
         "Write 100–150 words of feedback for this student. Your feedback must: (a) identify one specific strength linked to a criterion, (b) provide one actionable improvement with explicit guidance on how to address it, and (c) include one forward-looking comment connecting to the next task.",
         "Post your feedback to the Module 4D forum and respond to one peer's post, noting one thing they did well in their feedback."
       ],
-      "orientationNote": "Module 4D brings the teaching program to a close and focuses directly on what is now an assessed criterion in Assessment Task 1: feedback planning. AT1 Part D1 (5 marks) asks you to articulate a specific feedback plan for your unit — specifying when feedback will occur, what form it will take, how feedback language will be differentiated for your named cohort (including Aboriginal students and EAL/D learners), and how feedback will inform your subsequent teaching decisions. The forum activity this week — writing 100 to 150 words of feedback for an anonymised student response — is a direct rehearsal for Part D1 thinking. Approach it seriously. AT1 submission closes 5 April.",
+      "orientationNote": "Module 4D brings the teaching program to a close and prepares you for Assessment Task 2 Part B, where your redesigned task needs clear marking criteria and at least one purposeful feedback point before final submission. The forum activity this week — writing 100 to 150 words of feedback for an anonymised student response — is a direct rehearsal for planning that feedback point. Approach it seriously.",
       "workflow": [
         "Work through the Module 4D materials in Moodle",
         "Watch the lecture on rubrics and feedback",
