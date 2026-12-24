@@ -210,7 +210,7 @@ The screens show each status by meaning: `saving` → `UI-STAT-1`, `saved` → `
 save in this browser could not be read (`upgrade` said so); the screens then show `UI-REC-1`.
 
 The town has its **own** SCORM 1.2 activity (Steve, 23 December 2026). It sends no score and never sends
-`completed` or `passed`. It sends `cmi.core.lesson_status` = `incomplete` with the first save of each visit (Steve,
+`completed` or `passed`. It sets `cmi.core.lesson_status` = `incomplete` once each visit, when it opens (Steve,
 gate 3, 24 December 2026): with no status, Moodle 4.5 records the attempt as completed on exit and opens the next
 visit in review mode, where nothing saves.
 
@@ -238,12 +238,12 @@ repeated changes over a whole trimester do not run out of room. Moodle remembers
 - On opening, the facts read from Moodle go to `mergeProgress` as Moodle progress.
 - Known limits: two tabs changing the same fact keep the one saved last; a change saved in the moment between
   another device opening a brand-new record and laying out its entries can be lost.
-- `lesson_status` = `incomplete` goes with the first save of each visit. The first save happens when the visit
-  opens (after the entries are read or laid out), even if no fact changed, so a visit where the student only looks
-  is covered too. It is sent once per visit, not with every save. If that save is refused, the store sets it again on
-  each retry, but Moodle's player never re-sends a value it has already tried, so it may not reach Moodle in that
-  visit. That is harmless: the player already holds `incomplete`, so the exit does not record completed, and the
-  next visit sends it again. The checks test that outcome. It is the only status
+- `lesson_status` = `incomplete` (with `exit` = `suspend`) is set once per visit, in the player, as soon as the
+  visit opens and is not read-only. Setting it needs no network, so it holds even if the student opened offline
+  and leaves before reconnecting. The store then makes its first save at once, even if no fact changed, which
+  carries the status to Moodle. If that save is refused, the status is not set again: Moodle's player never
+  re-sends a value it has already tried. That is harmless: the player already holds `incomplete`, so the exit does
+  not record completed, and the next visit sends it again. The checks test that outcome. It is the only status
   value the town sends. No `cmi.core.score.*`.
 - Found in the sandpit (Moodle 4.5): with no `lesson_status`, the exit is recorded as completed and the second
   visit opens in review mode; no activity setting avoids this. The mock Moodle in the checks behaves the same way.
@@ -310,5 +310,5 @@ The four routes, from how students used the unit in T2 2026:
 | 23 December 2026 | How the HAL-W31 to W35 review is recorded (section 9) | `town-content`, `town-testing` |
 | 23 December 2026 | Section 7 maps statuses to `UI-STAT-*` by meaning; the draft's "in the order listed" swapped the first two. The screens already did this | none |
 | 23 December 2026 | Saving uses way C, one fixed objective per fact, after the trial (section 7). The same facts are saved as before | `town-moodle`, `town-testing` |
-| 24 December 2026 | Gate 3: the town sends `lesson_status` = `incomplete` with the first save of each visit, still no score (Steve's decision, section 7). The mock Moodle records completed on exit when no status was sent, and opens the next visit in review mode | `town-moodle`, `town-testing` |
+| 24 December 2026 | Gate 3: the town sets `lesson_status` = `incomplete` once each visit, when it opens, and saves at once, still no score (Steve's decision, section 7). The mock Moodle records completed on exit when no status was sent, and opens the next visit in review mode | `town-moodle`, `town-testing` |
 
