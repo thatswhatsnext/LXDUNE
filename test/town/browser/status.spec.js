@@ -45,3 +45,31 @@ test('town.js (town-interface): saving and saved are never announced; offline an
   const statuses = await page.evaluate(() => window.statuses.join(' '));
   expect(paused, `paused should be announced once over 15 minutes of refused saves; store statuses were: ${statuses}`).toBe(1);
 });
+
+// Gate 3: Moodle 4.5 records an attempt with no status as completed on exit and opens the next visit in review mode.
+test('store.js (town-moodle): a second visit in the same attempt is not in review mode, keeps the first visit and saves to Moodle', async ({ page }) => {
+  test.skip(test.info().project.name !== '360-light', 'runs once');
+  await page.clock.install();
+  const held = () => page.evaluate(() => JSON.parse(sessionStorage.getItem('mock-moodle') ?? '{}'));
+  const choiceIn = (db, id) => Object.entries(db).some(([k, v]) => /^cmi\.objectives\.\d+\.id$/.test(k) && v.split('~')[0] === 'choices.arc' && v.split('~')[2] === id);
+  await page.goto('test/town/browser/moodle.html');
+  await page.locator('[data-place="arc"]').first().click();
+  await page.getByRole('button', { name: a.label, exact: true }).click();
+  await page.clock.runFor(60_000);
+  expect(choiceIn(await held(), a.id), 'visit one did not save its choice to Moodle').toBe(true);
+
+  await page.reload(); // the student closes the activity and opens it again
+  expect(await page.evaluate(() => window.moodle.visit)).toBe(2);
+  expect(await page.evaluate(() => window.moodle.mode), 'visit two opened in review mode, where nothing saves').toBe('normal');
+  await page.locator('[data-place="arc"]').first().click();
+  await expect(page.getByRole('button', { name: a.label, exact: true }), "visit two does not show visit one's choice").toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: b.label, exact: true }).click();
+  await page.clock.runFor(60_000);
+  const statuses = await page.evaluate(() => window.statuses);
+  expect(statuses, 'visit two shows browser-only').not.toContain('browser-only');
+  expect(statuses.at(-1)).toBe('saved');
+  await expect(page.getByText(ui['UI-STAT-5']).filter({ visible: true })).toHaveCount(0);
+  const db = await held();
+  expect(choiceIn(db, b.id), "visit two's change did not reach Moodle").toBe(true);
+  expect(db['cmi.core.lesson_status'], 'Moodle should hold incomplete').toBe('incomplete');
+});
