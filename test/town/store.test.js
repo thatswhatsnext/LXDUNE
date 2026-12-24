@@ -63,7 +63,9 @@ function mockMoodle({ lessonMode = 'normal' } = {}) {
       let error = '0';
       const readOnly = () => ['review', 'browse'].includes(session.get('cmi.core.lesson_mode'));
       const no = (k, v, why) => { rejected.push([k, v, why]); error = '405'; return 'false'; };
+      let finished = false;
       const commit = () => {
+        if (finished) { error = '301'; return 'false'; } // SCORM 1.2: a finished session accepts nothing more
         if (readOnly()) { error = '101'; return 'false'; }
         const ok = refuse === 0;
         if (!ok) refuse--;
@@ -71,21 +73,22 @@ function mockMoodle({ lessonMode = 'normal' } = {}) {
         error = ok ? '0' : '101';
         return String(ok);
       };
-      let finished = false;
       return {
         visit,
         LMSInitialize: () => 'true',
         LMSFinish() {
           if (finished || readOnly()) return 'true';
-          finished = true;
           // Moodle 4.5's player, on exit: a status never set is recorded as completed.
           if (session.get('cmi.core.lesson_status') === 'not attempted') session.set('cmi.core.lesson_status', 'completed');
-          return commit();
+          const ok = commit();
+          finished = true;
+          return ok;
         },
         LMSGetValue: k => (k === 'cmi.objectives._count' ? String(count()) : session.get(k) ?? ''),
         LMSSetValue(k, v) {
           v = String(v);
           set.push([k, v, visit]);
+          if (finished) { error = '301'; return 'false'; }
           if (readOnly()) return no(k, v, `lesson_mode is ${session.get('cmi.core.lesson_mode')}: nothing is recorded`);
           if (k === 'cmi.suspend_data' && v.length > 4096) return no(k, v, 'suspend_data over 4,096 characters');
           const m = k.match(/^cmi\.objectives\.(\d+)\.(id|status)$/);
@@ -194,7 +197,7 @@ test(`${S}: a visit where the student only looks still sends incomplete, so the 
   noRejects(moodle);
 });
 
-test(`${S}: a refused status save is retried, and the next visit still saves`, async () => {
+test(`${S}: when the first commits are refused, the status is set once, the attempt is not closed as completed, and the next visit still saves`, async () => {
   const moodle = mockMoodle();
   const disk = new Storage();
   moodle.refuseNext(3);
@@ -203,8 +206,7 @@ test(`${S}: a refused status save is retried, and the next visit still saves`, a
   const seen = [];
   st.onStatus(x => seen.push(x));
   await wait(10 * 60_000);
-  const sets = moodle.set.filter(([k, , n]) => k === 'cmi.core.lesson_status' && n === api.visit).length;
-  assert.ok(sets >= 2, `lesson_status was set ${sets} time(s) in a visit whose first commits were refused: it should be retried`);
+  assert.deepEqual(statusSet(moodle, api.visit), ['incomplete'], 'lesson_status should be set once in the visit, when it opens, and not again on retry (section 7)');
   assert.equal(st.status(), 'saved', 'the store gave up after refused commits');
   api.LMSFinish('');
   assert.notEqual(moodle.data['cmi.core.lesson_status'], 'completed', 'after a refused status save, leaving recorded the attempt as completed');
@@ -433,3 +435,36 @@ for (const mode of ['review', 'browse']) {
     assert.equal(again.loaded.state.writing.pieces['ARC-P1'], 'Reviewing', 'writing was not kept in the browser');
   });
 }
+
+test(`${S}: a visit that opens offline and ends before reconnecting leaves Moodle holding incomplete, and the next visit saves`, async () => {
+  const moodle = mockMoodle();
+  const disk = new Storage();
+  const real = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  const setOnline = onLine => Object.defineProperty(globalThis, 'navigator', { value: { onLine }, configurable: true, writable: true });
+  try {
+    setOnline(false);
+    const api1 = moodle.api();
+    const one = await open(api1, disk);
+    await one.st.save(play(one.loaded.state, { type: 'choose', id: 'ARC-A' }));
+    await wait();
+    // The student closes the activity before the connection returns; the mock's LMSFinish commits the session.
+    api1.LMSFinish('');
+    assert.equal(moodle.data['cmi.core.lesson_status'], 'incomplete',
+      'a visit that opened offline was recorded as completed on exit: the status must be set in the session when the visit opens (section 7)');
+    setOnline(true);
+    const api2 = moodle.api();
+    assert.equal(api2.LMSGetValue('cmi.core.lesson_mode'), 'normal', 'the visit after an offline one opened in review mode, where nothing saves');
+    const two = await open(api2, disk);
+    assert.equal(two.loaded.state.progress.choices.arc, 'ARC-A', 'the choice made offline was lost');
+    await two.st.save(play(two.loaded.state, { type: 'choose', id: 'FLD-C' }));
+    await wait();
+    assert.equal(two.st.status(), 'saved');
+    api2.LMSFinish('');
+    const other = await open(moodle.api(), new Storage());
+    assert.equal(other.loaded.state.progress.choices.fld, 'FLD-C', 'the visit after an offline one did not save to Moodle');
+    assert.equal(other.loaded.state.progress.choices.arc, 'ARC-A', 'the choice made offline never reached Moodle');
+    noRejects(moodle);
+  } finally {
+    if (real) Object.defineProperty(globalThis, 'navigator', real); else delete globalThis.navigator;
+  }
+});
