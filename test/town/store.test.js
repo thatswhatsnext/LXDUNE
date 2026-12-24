@@ -35,31 +35,57 @@ const onDevice = storage => {
  * - cmi.suspend_data is at most 4,096 characters; an objective id is 1 to 255 printable characters with no
  *   spaces; cmi.objectives.n can be set only when n is at most _count (entries are added in order).
  * - In review or browse mode (cmi.core.lesson_mode) nothing is recorded: LMSSetValue and LMSCommit fail.
+ * - As Moodle 4.5 (found at gate 3): LMSFinish records "completed" when this session never moved the status
+ *   from "not attempted"; a session that opens on a completed or passed attempt is in review mode; one that
+ *   opens on an incomplete attempt resumes (cmi.core.entry = resume) in normal mode with its objectives.
  * A refused LMSSetValue returns 'false' and is logged in `rejected`.
  */
 function mockMoodle({ lessonMode = 'normal' } = {}) {
-  const data = { 'cmi.core.lesson_mode': lessonMode }; // what Moodle holds
-  const sent = [];      // [key, value] sent by a commit, whether or not the request succeeded
-  const set = [];       // every LMSSetValue call
+  const data = { 'cmi.core.lesson_mode': lessonMode, 'cmi.core.lesson_status': 'not attempted' }; // what Moodle holds
+  const sent = [];      // [key, value, visit] sent by a commit, whether or not the request succeeded
+  const set = [];       // every LMSSetValue call, as [key, value, visit]
   const rejected = [];  // LMSSetValue calls the player refused, with the reason
   let refuse = 0;
+  let visits = 0;
   return {
     data, sent, set, rejected,
     refuseNext(n) { refuse = n; },
     api() {
-      const session = new Map(Object.entries(data));
-      const tried = new Map(Object.entries(data));
+      const visit = ++visits;
+      const status = data['cmi.core.lesson_status'];
+      const session = new Map(Object.entries({
+        ...data,
+        'cmi.core.lesson_mode': ['completed', 'passed'].includes(status) ? 'review' : data['cmi.core.lesson_mode'],
+        'cmi.core.entry': status === 'not attempted' ? 'ab-initio' : 'resume',
+      }));
+      const tried = new Map(session);
       const count = () => new Set([...session.keys()].map(k => k.match(/^cmi\.objectives\.(\d+)\./)?.[1]).filter(Boolean)).size;
       let error = '0';
       const readOnly = () => ['review', 'browse'].includes(session.get('cmi.core.lesson_mode'));
       const no = (k, v, why) => { rejected.push([k, v, why]); error = '405'; return 'false'; };
+      const commit = () => {
+        if (readOnly()) { error = '101'; return 'false'; }
+        const ok = refuse === 0;
+        if (!ok) refuse--;
+        for (const [k, v] of session) if (tried.get(k) !== v) { tried.set(k, v); sent.push([k, v, visit]); if (ok) data[k] = v; }
+        error = ok ? '0' : '101';
+        return String(ok);
+      };
+      let finished = false;
       return {
+        visit,
         LMSInitialize: () => 'true',
-        LMSFinish: () => 'true',
+        LMSFinish() {
+          if (finished || readOnly()) return 'true';
+          finished = true;
+          // Moodle 4.5's player, on exit: a status never set is recorded as completed.
+          if (session.get('cmi.core.lesson_status') === 'not attempted') session.set('cmi.core.lesson_status', 'completed');
+          return commit();
+        },
         LMSGetValue: k => (k === 'cmi.objectives._count' ? String(count()) : session.get(k) ?? ''),
         LMSSetValue(k, v) {
           v = String(v);
-          set.push([k, v]);
+          set.push([k, v, visit]);
           if (readOnly()) return no(k, v, `lesson_mode is ${session.get('cmi.core.lesson_mode')}: nothing is recorded`);
           if (k === 'cmi.suspend_data' && v.length > 4096) return no(k, v, 'suspend_data over 4,096 characters');
           const m = k.match(/^cmi\.objectives\.(\d+)\.(id|status)$/);
@@ -68,14 +94,7 @@ function mockMoodle({ lessonMode = 'normal' } = {}) {
           if (m?.[2] === 'id' && !/^[\x21-\x7e]{1,255}$/.test(v)) return no(k, v, 'objective id is not 1 to 255 printable characters without spaces');
           session.set(k, v); error = '0'; return 'true';
         },
-        LMSCommit() {
-          if (readOnly()) { error = '101'; return 'false'; }
-          const ok = refuse === 0;
-          if (!ok) refuse--;
-          for (const [k, v] of session) if (tried.get(k) !== v) { tried.set(k, v); sent.push([k, v]); if (ok) data[k] = v; }
-          error = ok ? '0' : '101';
-          return String(ok);
-        },
+        LMSCommit: commit,
         LMSGetLastError: () => error,
         LMSGetErrorString: () => '',
         LMSGetDiagnostic: () => '',
@@ -132,20 +151,102 @@ test(`${S}: people who share a computer do not see each other's town`, async () 
   assert.ok(!JSON.stringify(b.loaded.state).includes(MARKER), 'another user sees this writing');
 });
 
-test(`${S}: no typed text goes to Moodle, and no score or completion is sent`, async () => {
+/** The lesson_status values the store set in one visit. (The player commits a value only when it differs from what Moodle holds.) */
+const statusSet = (moodle, visit) => moodle.set.filter(([k, , n]) => k === 'cmi.core.lesson_status' && n === visit).map(([, v]) => v);
+
+test(`${S}: no typed text goes to Moodle, no score is sent, and the only status is incomplete, once in each visit`, async () => {
   const moodle = mockMoodle();
-  const { st } = await open(moodle.api(), new Storage());
-  const s = play(fresh(), ...writeAll(['ARC-P1', 'FLD-P1', 'WRK-P2'], id => `${MARKER} ${id}`),
-    ...[0, 1, 2, 3, 4].map(floor => ({ type: 'floor', floor, text: MARKER })),
-    { type: 'source', place: 'arc', text: MARKER }, { type: 'post', field: 'course', text: MARKER }, { type: 'post', field: 'groups', text: MARKER });
-  await st.save(s);
-  await wait();
+  const disk = new Storage();
+  for (const round of [1, 2]) {
+    const api = moodle.api();
+    const { st, loaded } = await open(api, disk);
+    let s = play(loaded.state, ...writeAll(['ARC-P1', 'FLD-P1', 'WRK-P2'], id => `${MARKER} ${round} ${id}`),
+      ...[0, 1, 2, 3, 4].map(floor => ({ type: 'floor', floor, text: MARKER })),
+      { type: 'source', place: 'arc', text: MARKER }, { type: 'post', field: 'course', text: MARKER }, { type: 'post', field: 'groups', text: MARKER });
+    await st.save(s);
+    await wait();
+    s = play(s, { type: 'choose', id: round === 1 ? 'ARC-A' : 'ARC-B' });
+    await st.save(s);
+    await wait();
+    assert.equal(st.status(), 'saved');
+    assert.deepEqual(statusSet(moodle, api.visit), ['incomplete'], `visit ${round}: lesson_status should be set once, as incomplete (section 7)`);
+    api.LMSFinish('');
+  }
   assert.ok(moodle.sent.length > 0, 'nothing reached Moodle, so this test proves nothing');
   for (const [k, v] of moodle.set) {
     assert.ok(!v.includes(MARKER) && !k.includes(MARKER), `typed text sent to Moodle in ${k}`);
-    assert.ok(!/^cmi\.core\.(score|lesson_status)/.test(k), `sent ${k}: the town sends no score or completion`);
+    assert.ok(!/^cmi\.core\.score/.test(k), `sent ${k}: the town sends no score`);
+    if (k === 'cmi.core.lesson_status') assert.equal(v, 'incomplete', `sent lesson_status ${v}: incomplete is the only status the town sends`);
   }
+  assert.equal(moodle.data['cmi.core.lesson_status'], 'incomplete', 'Moodle should hold incomplete after the student leaves');
+  noRejects(moodle);
+});
+
+test(`${S}: a visit where the student only looks still sends incomplete, so the attempt is not closed as completed`, async () => {
+  const moodle = mockMoodle();
+  const api = moodle.api();
+  const { st } = await open(api, new Storage());
+  await wait();
+  assert.deepEqual(statusSet(moodle, api.visit), ['incomplete'], 'opening the town should send incomplete even with no change (section 7)');
   assert.equal(st.status(), 'saved');
+  api.LMSFinish('');
+  assert.equal(moodle.data['cmi.core.lesson_status'], 'incomplete', 'Moodle 4.5 recorded the attempt as completed on exit');
+  noRejects(moodle);
+});
+
+test(`${S}: a refused status save is retried, and the next visit still saves`, async () => {
+  const moodle = mockMoodle();
+  const disk = new Storage();
+  moodle.refuseNext(3);
+  const api = moodle.api();
+  const { st } = await open(api, disk);
+  const seen = [];
+  st.onStatus(x => seen.push(x));
+  await wait(10 * 60_000);
+  const sets = moodle.set.filter(([k, , n]) => k === 'cmi.core.lesson_status' && n === api.visit).length;
+  assert.ok(sets >= 2, `lesson_status was set ${sets} time(s) in a visit whose first commits were refused: it should be retried`);
+  assert.equal(st.status(), 'saved', 'the store gave up after refused commits');
+  api.LMSFinish('');
+  assert.notEqual(moodle.data['cmi.core.lesson_status'], 'completed', 'after a refused status save, leaving recorded the attempt as completed');
+  // Moodle's player never resends a value it already tried, so the next visit must send incomplete again.
+  const api2 = moodle.api();
+  assert.equal(api2.LMSGetValue('cmi.core.lesson_mode'), 'normal', 'the next visit opened in review mode');
+  const two = await open(api2, disk);
+  await two.st.save(play(two.loaded.state, { type: 'choose', id: 'QUE-B' }));
+  await wait();
+  assert.equal(moodle.data['cmi.core.lesson_status'], 'incomplete');
+  assert.equal(two.st.status(), 'saved');
+  const other = await open(moodle.api(), new Storage());
+  assert.equal(other.loaded.state.progress.choices.que, 'QUE-B', 'the next visit did not save to Moodle');
+  noRejects(moodle);
+});
+
+test(`${S}: a second visit in the same attempt resumes, keeps the first visit's progress and saves to Moodle`, async () => {
+  const moodle = mockMoodle();
+  const disk = new Storage();
+  const api1 = moodle.api();
+  const one = await open(api1, disk);
+  await one.st.save(play(one.loaded.state, { type: 'choose', id: 'ARC-A' }, { type: 'write', piece: 'ARC-P1', text: 'Visit one' }));
+  await wait();
+  api1.LMSFinish(''); // the student closes the activity; Moodle's player finishes the session
+  const api2 = moodle.api();
+  assert.equal(api2.LMSGetValue('cmi.core.lesson_mode'), 'normal', 'visit two opened in review mode, where nothing saves (gate 3)');
+  assert.equal(api2.LMSGetValue('cmi.core.entry'), 'resume');
+  const two = await open(api2, disk);
+  const seen = [];
+  two.st.onStatus(x => seen.push(x));
+  assert.equal(two.loaded.state.progress.choices.arc, 'ARC-A', "visit two lost visit one's choice");
+  assert.equal(two.loaded.state.writing.pieces['ARC-P1'], 'Visit one', "visit two lost visit one's writing");
+  await two.st.save(play(two.loaded.state, { type: 'choose', id: 'FLD-C' }));
+  await wait();
+  assert.notEqual(two.st.status(), 'browser-only', 'visit two shows browser-only');
+  assert.ok(!seen.includes('browser-only'), `visit two showed browser-only: ${seen.join(' ')}`);
+  assert.equal(two.st.status(), 'saved');
+  api2.LMSFinish('');
+  const other = await open(moodle.api(), new Storage());
+  assert.equal(other.loaded.state.progress.choices.arc, 'ARC-A', "visit one's choice is not in Moodle");
+  assert.equal(other.loaded.state.progress.choices.fld, 'FLD-C', "visit two's change did not reach Moodle");
+  noRejects(moodle);
 });
 
 test(`${S}: a change on a second device appears on the first after reopening; writing shows as elsewhere`, async () => {

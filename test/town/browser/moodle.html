@@ -26,20 +26,38 @@
     }
   }).observe(document.body, { subtree: true, childList: true, characterData: true });
 
+  // Behaves as Moodle 4.5 (gate 3): each page load is a visit. Leaving with the status never moved from
+  // "not attempted" records "completed"; a visit that opens on a completed or passed attempt is in review mode,
+  // where nothing is stored; an incomplete attempt resumes in normal mode. Reload the page for a second visit.
   const db = JSON.parse(sessionStorage.getItem('mock-moodle') ?? '{}');
-  window.moodle = { refuse: false, commits: 0 };
-  const session = { ...db };
+  db['cmi.core.lesson_status'] ??= 'not attempted';
+  const mode = ['completed', 'passed'].includes(db['cmi.core.lesson_status']) ? 'review' : 'normal';
+  window.moodle = { refuse: false, commits: 0, mode, visit: Number(sessionStorage.getItem('mock-visits') ?? 0) + 1 };
+  sessionStorage.setItem('mock-visits', String(window.moodle.visit));
+  const session = { ...db, 'cmi.core.lesson_mode': mode, 'cmi.core.entry': db['cmi.core.lesson_status'] === 'not attempted' ? 'ab-initio' : 'resume' };
+  const persist = () => {
+    const { 'cmi.core.lesson_mode': _m, 'cmi.core.entry': _e, ...keep } = session;
+    sessionStorage.setItem('mock-moodle', JSON.stringify(keep));
+  };
+  let finished = false;
   const api = {
-    LMSInitialize: () => 'true', LMSFinish: () => 'true', LMSGetErrorString: () => '', LMSGetDiagnostic: () => '',
+    LMSInitialize: () => 'true', LMSGetErrorString: () => '', LMSGetDiagnostic: () => '',
+    LMSFinish: () => {
+      if (finished || mode !== 'normal') return 'true';
+      finished = true;
+      if (session['cmi.core.lesson_status'] === 'not attempted') session['cmi.core.lesson_status'] = 'completed';
+      persist();
+      return 'true';
+    },
     LMSGetLastError: () => (window.moodle.refuse ? '101' : '0'),
     LMSGetValue: k => (k === 'cmi.objectives._count'
       ? String(new Set(Object.keys(session).map(x => x.match(/^cmi\.objectives\.(\d+)\./)?.[1]).filter(Boolean)).size)
       : session[k] ?? ''),
-    LMSSetValue: (k, v) => { session[k] = String(v); return 'true'; },
+    LMSSetValue: (k, v) => { if (mode !== 'normal') return 'false'; session[k] = String(v); return 'true'; },
     LMSCommit: () => {
       window.moodle.commits++;
-      if (window.moodle.refuse || !navigator.onLine) return 'false';
-      sessionStorage.setItem('mock-moodle', JSON.stringify(session));
+      if (mode !== 'normal' || window.moodle.refuse || !navigator.onLine) return 'false';
+      persist();
       return 'true';
     },
   };
