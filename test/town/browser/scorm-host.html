@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Town checks: mock Moodle player</title>
+<style>body{margin:0}iframe{border:0;width:100%;height:100vh;display:block}</style></head>
+<body class="course-5 cmid-9">
+<script>
+  // A Moodle 4.5 SCORM player round the package's index.html, for load.spec.js. ?mode=review opens in review mode.
+  // Leaving with the status never moved from "not attempted" records "completed", as Moodle does (gate 3).
+  window.M = { cfg: { userid: 7 } };
+  const mode = new URLSearchParams(location.search).get('mode') ?? 'normal';
+  window.db = { 'cmi.core.lesson_status': 'not attempted', 'cmi.core.lesson_mode': mode, 'cmi.core.entry': 'ab-initio' };
+  window.calls = [];
+  window.API = {
+    LMSInitialize: () => { calls.push(['init']); return 'true'; },
+    LMSGetValue: k => db[k] ?? '', LMSGetLastError: () => '0', LMSGetErrorString: () => '', LMSGetDiagnostic: () => '',
+    LMSSetValue: (k, v) => { calls.push(['set', k, String(v)]); if (mode !== 'normal') return 'false'; db[k] = String(v); return 'true'; },
+    LMSCommit: () => { calls.push(['commit']); return 'true'; },
+    LMSFinish: () => {
+      calls.push(['finish']);
+      if (mode === 'normal' && db['cmi.core.lesson_status'] === 'not attempted') db['cmi.core.lesson_status'] = 'completed';
+      return 'true';
+    },
+  };
+</script>
+<iframe title="Town" src="../../../generate/town-sync/package/index.html"></iframe>
+</body>
+</html>
