@@ -108,6 +108,9 @@ completed, and would open in review mode, where nothing saves.
     If the page shows no Moodle link (with the course structure hidden and navigation off, it may not), copy
     the Unit's address from another tab beforehand, paste it into the address bar of the same tab and open it,
     then press Back.
+12. **If the town's files fail to load.** The activity shows "The town could not load. Anything you saved
+    is still there. Check your connection, then close this activity and open it again." and keeps the
+    attempt incomplete. The sandpit gives no easy way to break a file, so the automated tests cover this.
 
 Known limits: if two tabs change the same thing, the one saved last stays. Outside Moodle (for example a
 file opened directly), the town saves in that browser only and says so.
