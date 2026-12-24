@@ -240,7 +240,10 @@ repeated changes over a whole trimester do not run out of room. Moodle remembers
   another device opening a brand-new record and laying out its entries can be lost.
 - `lesson_status` = `incomplete` goes with the first save of each visit. The first save happens when the visit
   opens (after the entries are read or laid out), even if no fact changed, so a visit where the student only looks
-  is covered too. It is sent once per visit, not with every save, and retried like any other save. It is the only status
+  is covered too. It is sent once per visit, not with every save. If that save is refused, the store sets it again on
+  each retry, but Moodle's player never re-sends a value it has already tried, so it may not reach Moodle in that
+  visit. That is harmless: the player already holds `incomplete`, so the exit does not record completed, and the
+  next visit sends it again. The checks test that outcome. It is the only status
   value the town sends. No `cmi.core.score.*`.
 - Found in the sandpit (Moodle 4.5): with no `lesson_status`, the exit is recorded as completed and the second
   visit opens in review mode; no activity setting avoids this. The mock Moodle in the checks behaves the same way.
