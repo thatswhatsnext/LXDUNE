@@ -252,7 +252,8 @@ repeated changes over a whole trimester do not run out of room. Moodle remembers
 `launch.js` itself because the content file may be what failed. Its text must equal `interface.UI-LOAD-1` in the
 content file. In Moodle, and not in review or browse mode, that path still initialises the player, sets
 `lesson_status` = `incomplete` and `exit` = `suspend` and commits, so the attempt is not recorded completed. The
-message stays true: nothing saved is lost.
+message stays true: nothing saved is lost. The same step runs when Moodle is found but the signed-in account
+cannot be confirmed (`UI-STAT-4`); that path sends nothing else.
 
 **Two packages from one build:** the normal one, which loads the town from the live site, and a sandpit
 one with every file inside it. The sandpit package lets Steve test in Moodle before anything is released.
@@ -318,4 +319,5 @@ The four routes, from how students used the unit in T2 2026:
 | 23 December 2026 | Saving uses way C, one fixed objective per fact, after the trial (section 7). The same facts are saved as before | `town-moodle`, `town-testing` |
 | 24 December 2026 | Gate 3: the town sets `lesson_status` = `incomplete` once each visit, when it opens, and saves at once, still no score (Steve's decision, section 7). The mock Moodle records completed on exit when no status was sent, and opens the next visit in review mode | `town-moodle`, `town-testing` |
 | 24 December 2026 | `UI-LOAD-1`, the failed-load message, approved by Steve after gate 2; shown by `launch.js`, which also sets `incomplete` on that path (section 7) | `town-content`, `town-moodle`, `town-testing` |
+| 24 December 2026 | When the account cannot be confirmed, `launch.js` also keeps the attempt open (`incomplete`), sending nothing else (section 7) | `town-moodle`, `town-testing` |
 
