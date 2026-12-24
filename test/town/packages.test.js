@@ -74,3 +74,12 @@ test(`${P}: town-sandpit.zip carries exactly the town's current files, byte for 
   const stale = carried.filter(f => !entry('town-sandpit.zip', f).equals(repo(f)));
   assert.deepEqual(stale, [], `the sandpit holds old copies of ${stale.join(', ')}: rebuild with node generate/town-sync/build.mjs`);
 });
+
+// Contracts section 7, "If the town's files fail to load": launch.js carries UI-LOAD-1 itself, because the
+// content file may be what failed. Both zips' launch.js equal this template apart from __FILES__ (checked above).
+test(`${P}: launch.js carries the failed-load text, equal to interface.UI-LOAD-1`, () => {
+  const text = JSON.parse(readText('config/town/EDSE358.json')).interface?.['UI-LOAD-1'];
+  assert.ok(text, 'config/town/EDSE358.json (town-content) has no interface.UI-LOAD-1');
+  assert.ok(readText('generate/town-sync/package/launch.js').includes(text),
+    'generate/town-sync/package/launch.js (town-moodle) does not carry interface.UI-LOAD-1 word for word');
+});
