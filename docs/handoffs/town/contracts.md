@@ -209,7 +209,10 @@ The screens show each status by meaning: `saving` → `UI-STAT-1`, `saved` → `
 `paused` → `UI-STAT-4`, `browser-only` → `UI-STAT-5`. Offline and paused are announced once when they start. `recovered` is true when a
 save in this browser could not be read (`upgrade` said so); the screens then show `UI-REC-1`.
 
-The town has its **own** SCORM 1.2 activity (Steve, 23 December 2026). It sends no score and no completion.
+The town has its **own** SCORM 1.2 activity (Steve, 23 December 2026). It sends no score and never sends
+`completed` or `passed`. It sends `cmi.core.lesson_status` = `incomplete` with the first save of each visit (Steve,
+gate 3, 24 December 2026): with no status, Moodle 4.5 records the attempt as completed on exit and opens the next
+visit in review mode, where nothing saves.
 
 **First, a short trial.** The existing package only adds facts and never changes one. The town's choices do
 change. Compare two ways in a mock Moodle and write the result in `generate/town-sync/README.md`:
@@ -235,8 +238,12 @@ repeated changes over a whole trimester do not run out of room. Moodle remembers
 - On opening, the facts read from Moodle go to `mergeProgress` as Moodle progress.
 - Known limits: two tabs changing the same fact keep the one saved last; a change saved in the moment between
   another device opening a brand-new record and laying out its entries can be lost.
-- To check in the sandpit: what Moodle records on exit when the town sends no `cmi.core.lesson_status`.
-  The town still sends no status, score or completion.
+- `lesson_status` = `incomplete` goes with the first save of each visit. The first save happens when the visit
+  opens (after the entries are read or laid out), even if no fact changed, so a visit where the student only looks
+  is covered too. It is sent once per visit, not with every save, and retried like any other save. It is the only status
+  value the town sends. No `cmi.core.score.*`.
+- Found in the sandpit (Moodle 4.5): with no `lesson_status`, the exit is recorded as completed and the second
+  visit opens in review mode; no activity setting avoids this. The mock Moodle in the checks behaves the same way.
 
 **Two packages from one build:** the normal one, which loads the town from the live site, and a sandpit
 one with every file inside it. The sandpit package lets Steve test in Moodle before anything is released.
@@ -300,4 +307,5 @@ The four routes, from how students used the unit in T2 2026:
 | 23 December 2026 | How the HAL-W31 to W35 review is recorded (section 9) | `town-content`, `town-testing` |
 | 23 December 2026 | Section 7 maps statuses to `UI-STAT-*` by meaning; the draft's "in the order listed" swapped the first two. The screens already did this | none |
 | 23 December 2026 | Saving uses way C, one fixed objective per fact, after the trial (section 7). The same facts are saved as before | `town-moodle`, `town-testing` |
+| 24 December 2026 | Gate 3: the town sends `lesson_status` = `incomplete` with the first save of each visit, still no score (Steve's decision, section 7). The mock Moodle records completed on exit when no status was sent, and opens the next visit in review mode | `town-moodle`, `town-testing` |
 
