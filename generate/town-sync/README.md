@@ -67,6 +67,11 @@ Use a student test account, not your own, and two browsers or devices (one of th
 | Reopening on a second device | Open the activity on the other device | 4, 5 |
 | Going offline | Turn the network off, make a change, then turn it back on | 6 |
 
+**Before the checks:** upload the rebuilt `town-sandpit.zip` over the old one in the activity's settings
+(or make a new activity with it). Then in the activity's **Reports**, delete the test student's earlier
+attempts, or use a different test student. An attempt from before this fix may already be recorded as
+completed, and would open in review mode, where nothing saves.
+
 **Checks**
 
 1. **It opens.** Open the activity as the student. The town appears inside Moodle, with no Moodle contents
@@ -99,6 +104,10 @@ Use a student test account, not your own, and two browsers or devices (one of th
     Then press the browser's Back button. If the town reappears without reloading, the status line must say
     "Progress is not reaching Moodle. Close this activity and open it again." Reopening the activity saves
     to Moodle again.
+
+    If the page shows no Moodle link (with the course structure hidden and navigation off, it may not), copy
+    the Unit's address from another tab beforehand, paste it into the address bar of the same tab and open it,
+    then press Back.
 
 Known limits: if two tabs change the same thing, the one saved last stays. Outside Moodle (for example a
 file opened directly), the town saves in that browser only and says so.

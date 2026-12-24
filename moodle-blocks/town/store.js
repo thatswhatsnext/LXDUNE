@@ -1,8 +1,8 @@
 // Saving the town: this browser at once, Moodle (SCORM 1.2) shortly after. Contracts sections 3, 7 and 11.
 // Way C: one fixed cmi.objectives entry per fact, id `<fact>~<count>~<value>`. Only progress facts are
 // sent, and every value must be an ID, a number or yes/no: student writing cannot fit and is never sent.
-// No score and never completed or passed: lesson_status `incomplete` goes once per visit, with the save made
-// when the visit opens, so Moodle 4.5 does not record the attempt completed on exit (gate 3, contracts section 7).
+// No score and never completed or passed: lesson_status `incomplete` is set once per visit, as the visit opens
+// (no network needed), so Moodle 4.5 does not record the attempt completed on exit (gate 3, contracts section 7).
 // Trial and lessons: generate/town-sync/README.md.
 import { upgrade, mergeProgress } from './engine.js';
 
@@ -84,6 +84,9 @@ export function createStore({ courseId, userId, api }) {
       if (String(api.LMSInitialize('')) !== 'true') return null;
       // Preview and review attempts keep nothing: read progress, but save in this browser only.
       readOnly = ['browse', 'review'].includes(api.LMSGetValue('cmi.core.lesson_mode'));
+      // Set locally, so it holds even if the student is offline until they close: the next commit or LMSFinish carries it.
+      // Once only: the player never re-sends a value it has already tried, so setting it again would not help.
+      if (!readOnly) { api.LMSSetValue('cmi.core.lesson_status', 'incomplete'); api.LMSSetValue('cmi.core.exit', 'suspend'); }
       const n = Number(api.LMSGetValue('cmi.objectives._count'));
       if (!Number.isInteger(n) || n < 0) return null;
       const raw = upgrade(null).state.progress;
@@ -119,9 +122,6 @@ export function createStore({ courseId, userId, api }) {
     const sent = {};
     let ok = true;
     try {
-      // Once per visit, set again on every retry until a commit succeeds.
-      if (!visitSent) ok = String(api.LMSSetValue('cmi.core.lesson_status', 'incomplete')) === 'true'
-        && String(api.LMSSetValue('cmi.core.exit', 'suspend')) === 'true';
       for (const [f, i, e] of list) {
         if (!ok) break;
         const id = e ?? `${f}~0~`;
