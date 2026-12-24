@@ -1,7 +1,9 @@
 // Saving the town: this browser at once, Moodle (SCORM 1.2) shortly after. Contracts sections 3, 7 and 11.
 // Way C: one fixed cmi.objectives entry per fact, id `<fact>~<count>~<value>`. Only progress facts are
 // sent, and every value must be an ID, a number or yes/no: student writing cannot fit and is never sent.
-// No score, no lesson_status, no completion. Trial and lessons: generate/town-sync/README.md.
+// No score and never completed or passed: lesson_status `incomplete` goes once per visit, with the save made
+// when the visit opens, so Moodle 4.5 does not record the attempt completed on exit (gate 3, contracts section 7).
+// Trial and lessons: generate/town-sync/README.md.
 import { upgrade, mergeProgress } from './engine.js';
 
 // Slot n in cmi.objectives always holds FACTS[n]. Never reorder: add new facts only at the end.
@@ -61,7 +63,7 @@ export function createStore({ courseId, userId, api }) {
   let live = false, latest = null, timer = null;
   let slots = 0;            // entries this session's Moodle holds (they can only be added in order)
   const known = {};         // fact → entry Moodle holds, as far as this session knows
-  let attempt = 0, failures = 0, delay = 2000, exitSet = false, readOnly = false;
+  let attempt = 0, failures = 0, delay = 2000, visitSent = false, readOnly = false;
 
   const setStatus = s => { if (s !== status) { status = s; for (const fn of listeners) fn(s); } };
   const store = s => { try { localStorage.setItem(key, JSON.stringify(s)); } catch { /* storage full or blocked: Moodle still gets progress */ } };
@@ -108,7 +110,7 @@ export function createStore({ courseId, userId, api }) {
     clearTimeout(timer); timer = null;
     if (!live || !latest) return;
     const list = todo();
-    if (!list.length) { setStatus('saved'); return; }
+    if (!list.length && visitSent) { setStatus('saved'); return; }
     if (globalThis.navigator?.onLine === false) { setStatus('offline'); retry(); return; }
     // Paused is announced once: a retry keeps it until a save succeeds. Back online after offline is a real new attempt.
     if (status !== 'paused') setStatus('saving');
@@ -117,7 +119,9 @@ export function createStore({ courseId, userId, api }) {
     const sent = {};
     let ok = true;
     try {
-      if (!exitSet) ok = String(api.LMSSetValue('cmi.core.exit', 'suspend')) === 'true';
+      // Once per visit, set again on every retry until a commit succeeds.
+      if (!visitSent) ok = String(api.LMSSetValue('cmi.core.lesson_status', 'incomplete')) === 'true'
+        && String(api.LMSSetValue('cmi.core.exit', 'suspend')) === 'true';
       for (const [f, i, e] of list) {
         if (!ok) break;
         const id = e ?? `${f}~0~`;
@@ -132,7 +136,7 @@ export function createStore({ courseId, userId, api }) {
       retry();
       return;
     }
-    exitSet = true;
+    visitSent = true;
     Object.assign(known, sent);
     attempt = 0; failures = 0; delay = 2000;
     if (todo().length) flush(); else setStatus('saved');
@@ -154,9 +158,9 @@ export function createStore({ courseId, userId, api }) {
         if (readOnly) setStatus('browser-only');
         if (live) {
           setStatus('saved');
-          // Lay out every entry now, before any change, and catch up anything saved here while offline.
-          if (slots < FACTS.length) flush();
-          else if (todo().length) { setStatus('saving'); timer = setTimeout(flush, DEBOUNCE); }
+          // The visit's first save, now even if nothing changed: it carries lesson_status, lays out every
+          // entry before any change, and catches up anything saved here while offline.
+          flush();
           const on = globalThis.addEventListener?.bind(globalThis);
           on?.('online', flush);
           on?.('visibilitychange', () => { if (globalThis.document?.visibilityState === 'hidden') flush(); });
