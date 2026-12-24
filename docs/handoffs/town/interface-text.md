@@ -16,6 +16,7 @@ lead changed the prototype's text, with the reason.
 | UI-SAVE-3 | First screen | The town is optional and gives no marks. | new |
 | UI-ELSE-1 | A piece written on another device | You wrote this on another device. Open it there to copy it, or write it again here. | new |
 | UI-REC-1 | A save that could not be read | Your saved town could not be read, so this one starts empty. The old save is kept in this browser. | new |
+| UI-LOAD-1 | The town's files fail to load (written into the package too, because the content file may be what failed) | The town could not load. Anything you saved is still there. Check your connection, then close this activity and open it again. | new: Steve approved this wording on 24 December 2026, after gate 2 |
 | UI-STAT-1 | Saving | Saving to Moodle… | new |
 | UI-STAT-2 | Saved | Saved to Moodle | new |
 | UI-STAT-3 | Offline | You are offline. Your progress is saved here and will go to Moodle later. | new |
