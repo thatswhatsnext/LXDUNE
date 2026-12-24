@@ -21,6 +21,20 @@ function findMoodle() {
   } catch { return null; }
 }
 
+// Keep the attempt open: otherwise Moodle 4.5 records it completed on exit and the next visit opens in review.
+// Sends nothing else: no objectives, no reading of progress.
+function keepAttemptOpen(api) {
+  try {
+    if (!api) return;
+    api.LMSInitialize(''); // the store may have initialised already; carry on either way
+    if (!['review', 'browse'].includes(api.LMSGetValue('cmi.core.lesson_mode'))) {
+      api.LMSSetValue('cmi.core.lesson_status', 'incomplete');
+      api.LMSSetValue('cmi.core.exit', 'suspend');
+      api.LMSCommit('');
+    }
+  } catch { /* no player, or it refused: the message still shows */ }
+}
+
 // The week a launch link asked for (generate/town-shell.js), used once and only if recent.
 function askedWeek({ courseId, userId, cmid }) {
   try {
@@ -49,6 +63,7 @@ try {
   if (moodle && !moodle.userId) {
     // In Moodle, but the signed-in account cannot be confirmed: load nothing rather than risk another person's town.
     element.textContent = content.interface['UI-STAT-4'];
+    keepAttemptOpen(moodle.api);
   } else {
     const ids = moodle ?? { courseId: 'outside-moodle', userId: 'outside-moodle', api: null };
     const store = createStore({ courseId: ids.courseId, userId: ids.userId, api: ids.api });
@@ -61,16 +76,5 @@ try {
   element.style.cssText = 'display:block;padding:1rem;max-width:40rem;font:1rem/1.5 system-ui,sans-serif;overflow-wrap:anywhere';
   element.setAttribute('role', 'alert');
   element.textContent = LOAD_FAILED;
-  // Keep the attempt open: otherwise Moodle 4.5 records it completed on exit and the next visit opens in review.
-  try {
-    const api = findMoodle()?.api;
-    if (api) {
-      api.LMSInitialize(''); // the store may have initialised already; carry on either way
-      if (!['review', 'browse'].includes(api.LMSGetValue('cmi.core.lesson_mode'))) {
-        api.LMSSetValue('cmi.core.lesson_status', 'incomplete');
-        api.LMSSetValue('cmi.core.exit', 'suspend');
-        api.LMSCommit('');
-      }
-    }
-  } catch { /* no player, or it refused: the message still shows */ }
+  keepAttemptOpen(findMoodle()?.api);
 }
