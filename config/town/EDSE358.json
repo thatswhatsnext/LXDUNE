@@ -999,6 +999,7 @@
     "UI-SAVE-3": "The town is optional and gives no marks.",
     "UI-ELSE-1": "You wrote this on another device. Open it there to copy it, or write it again here.",
     "UI-REC-1": "Your saved town could not be read, so this one starts empty. The old save is kept in this browser.",
+    "UI-LOAD-1": "The town could not load. Anything you saved is still there. Check your connection, then close this activity and open it again.",
     "UI-STAT-1": "Saving to Moodle…",
     "UI-STAT-2": "Saved to Moodle",
     "UI-STAT-3": "You are offline. Your progress is saved here and will go to Moodle later.",
