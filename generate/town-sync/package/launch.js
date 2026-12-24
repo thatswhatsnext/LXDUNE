@@ -33,21 +33,44 @@ function askedWeek({ courseId, userId, cmid }) {
 
 const json = async path => { const r = await fetch(at(path)); if (!r.ok) throw new Error(path); return r.json(); };
 const element = document.getElementById('town');
-const [content, unit, { mountTown }, { createStore }, { townLinks }] = await Promise.all([
-  json('config/town/EDSE358.json'), json('config/units/EDSE358.json'),
-  import(at('moodle-blocks/town/town.js')), import(at('moodle-blocks/town/store.js')), import(at('moodle-blocks/town/links.js')),
-]);
-const css = document.createElement('link');
-css.rel = 'stylesheet'; css.href = at('moodle-blocks/town/town.css');
-document.head.append(css);
-document.title = content.interface['UI-TITLE'];
+// UI-LOAD-1, kept here because the content file may be what failed. It must equal interface.UI-LOAD-1 (contracts section 7).
+const LOAD_FAILED = 'The town could not load. Anything you saved is still there. Check your connection, then close this activity and open it again.';
+try {
+  const [content, unit, { mountTown }, { createStore }, { townLinks }] = await Promise.all([
+    json('config/town/EDSE358.json'), json('config/units/EDSE358.json'),
+    import(at('moodle-blocks/town/town.js')), import(at('moodle-blocks/town/store.js')), import(at('moodle-blocks/town/links.js')),
+  ]);
+  const css = document.createElement('link');
+  css.rel = 'stylesheet'; css.href = at('moodle-blocks/town/town.css');
+  document.head.append(css);
+  document.title = content.interface['UI-TITLE'];
 
-const moodle = findMoodle();
-if (moodle && !moodle.userId) {
-  // In Moodle, but the signed-in account cannot be confirmed: load nothing rather than risk another person's town.
-  element.textContent = content.interface['UI-STAT-4'];
-} else {
-  const ids = moodle ?? { courseId: 'outside-moodle', userId: 'outside-moodle', api: null };
-  const store = createStore({ courseId: ids.courseId, userId: ids.userId, api: ids.api });
-  mountTown(element, { content, links: townLinks(unit, content), store, week: moodle ? askedWeek(moodle) : undefined });
+  const moodle = findMoodle();
+  if (moodle && !moodle.userId) {
+    // In Moodle, but the signed-in account cannot be confirmed: load nothing rather than risk another person's town.
+    element.textContent = content.interface['UI-STAT-4'];
+  } else {
+    const ids = moodle ?? { courseId: 'outside-moodle', userId: 'outside-moodle', api: null };
+    const store = createStore({ courseId: ids.courseId, userId: ids.userId, api: ids.api });
+    mountTown(element, { content, links: townLinks(unit, content), store, week: moodle ? askedWeek(moodle) : undefined });
+  }
+} catch (error) {
+  console.error(error);
+  // Plain text with inline style only, because town.css may be what failed.
+  document.documentElement.style.colorScheme = 'light dark';
+  element.style.cssText = 'display:block;padding:1rem;max-width:40rem;font:1rem/1.5 system-ui,sans-serif;overflow-wrap:anywhere';
+  element.setAttribute('role', 'alert');
+  element.textContent = LOAD_FAILED;
+  // Keep the attempt open: otherwise Moodle 4.5 records it completed on exit and the next visit opens in review.
+  try {
+    const api = findMoodle()?.api;
+    if (api) {
+      api.LMSInitialize(''); // the store may have initialised already; carry on either way
+      if (!['review', 'browse'].includes(api.LMSGetValue('cmi.core.lesson_mode'))) {
+        api.LMSSetValue('cmi.core.lesson_status', 'incomplete');
+        api.LMSSetValue('cmi.core.exit', 'suspend');
+        api.LMSCommit('');
+      }
+    }
+  } catch { /* no player, or it refused: the message still shows */ }
 }
