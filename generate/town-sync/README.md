@@ -1,7 +1,7 @@
 # Town: Moodle activity
 
-The town has its own SCORM 1.2 activity in Moodle. It saves progress only: no writing, no score and no
-completion.
+The town has its own SCORM 1.2 activity in Moodle. It saves progress only: no writing and no score. Its
+only status is "incomplete", sent each visit, so it never records a completion.
 
 ## What is here
 
@@ -35,6 +35,7 @@ In the Unit (or a sandpit Unit), add an activity: **SCORM package**. Upload the 
 | Appearance, Show more | Disable preview mode | Yes |
 | Appearance, Show more | Display course structure in player | Hidden |
 | Appearance, Show more | Show Navigation | No |
+| Grade | Grading method | Highest grade |
 | Grade | Maximum grade | 0 |
 | Attempts management | Number of attempts | 1 |
 | Attempts management | Force new attempt | No |
@@ -43,7 +44,7 @@ In the Unit (or a sandpit Unit), add an activity: **SCORM package**. Upload the 
 | Compatibility settings | Mastery score overrides status | No |
 | Completion conditions | Completion tracking | Do not indicate activity completion |
 
-The town never sends a score or a completion, so it never affects a grade.
+The town sends "incomplete" as its status each visit and no score, so it never affects a grade.
 
 ### 3. Paste the links
 
@@ -68,7 +69,9 @@ Use a student test account, not your own, and two browsers or devices (one of th
 
 **Checks**
 
-1. **It opens.** Open the activity. The town appears inside Moodle, with no Moodle contents page first.
+1. **It opens.** Open the activity as the student. The town appears inside Moodle, with no Moodle contents
+   page first. Staff (any account that is not a student) see Moodle's **Enter** page first, because
+   "Student skip content structure page" applies to students only.
 2. **A week link opens its place.** Use the Week 5 link: the town opens at the Model Hall.
 3. **Saving.** Make a choice at the Archive and write a line. The status shows "Saved to Moodle".
 4. **Progress travels, writing does not.** Open the activity on the second device. The choice is there.
@@ -77,28 +80,25 @@ Use a student test account, not your own, and two browsers or devices (one of th
    Back on the first, without reopening, change a different thing. Reopen on either: both changes are there.
 6. **Offline.** On one device, turn the network off, make a change, close the activity. Turn the network on
    and reopen: the change reaches Moodle (check from the other device).
-7. **Links leave the activity.** Use a Readings or Forum link. The Moodle page opens in the whole window,
-   not inside the activity.
+7. **Links open in a new tab.** Use a Readings, Lecture, Forum or Live Hub link. The page opens in a new
+   tab, and the town stays open in its own tab.
 8. **Nothing graded.** In the gradebook, the town has no grade. In Activity completion, it has none.
-9. **What Moodle records on exit.** The town sends no status. In the activity's **Reports**, look at the
-   student's attempt and note what Moodle shows as its status (for example "Not attempted", "Incomplete"
-   or "Completed") after the student closes the town. Then reopen as the student and check two things:
-   - Does the attempt carry on, with progress still there, rather than start a new empty attempt?
-   - Does the town open normally, or in **review mode**? In review mode the status line says
-     "Saved in this browser only" from the start, and nothing reaches Moodle. If that happens after a
-     "Completed" attempt, every second visit would save nothing.
+9. **What Moodle records on exit.** The town sends "incomplete" as its status each time it opens. After
+   the student closes the town, the activity's **Reports** should show the attempt as **Incomplete**. Then
+   reopen as the student: the visit carries on in the same attempt with progress still there, the town opens
+   normally (not in review mode, where the status line says "Saved in this browser only" from the start),
+   and a change saves to Moodle.
 
-   If it opens in review mode, try these settings one at a time, closing and reopening as the student after
-   each, and tell the lead which one keeps the attempt open: Compatibility settings, **Force completed: No**
-   and **Mastery score overrides status: No** (both already in the table above); Attempts management,
-   **Number of attempts: Unlimited** with **Force new attempt: No**; Attempts management, **Lock after final
-   attempt: No**. If none works, tell the lead: the town would then need to send "incomplete" as its status,
-   as the Studio's package does, and that is a change to the contract.
+   Found on 24 December 2026: when the town sent no status, Moodle 4.5 recorded the attempt as completed on
+   exit and opened the next visit in review mode, so nothing saved after the first visit. No activity setting
+   fixed it, so the town now sends "incomplete".
 10. **What staff see.** In Reports, open the attempt's track details. You should see entries such as
     `choices.arc~2~ARC-C`: places, choices and counts only, never anything the student typed.
-11. **Back button.** Open the town, use a Readings link to leave it, then press the browser's Back button.
-    If the town reappears without reloading, the status line must say "Progress is not reaching Moodle.
-    Close this activity and open it again." Reopening the activity saves to Moodle again.
+11. **Back button.** Open the town, then leave the activity through Moodle itself in the same tab (for
+    example the Unit name in the breadcrumb, if the player shows it, or any other Moodle link on that page).
+    Then press the browser's Back button. If the town reappears without reloading, the status line must say
+    "Progress is not reaching Moodle. Close this activity and open it again." Reopening the activity saves
+    to Moodle again.
 
 Known limits: if two tabs change the same thing, the one saved last stays. Outside Moodle (for example a
 file opened directly), the town saves in that browser only and says so.
@@ -181,4 +181,6 @@ Limits of C that the store must keep:
 
 - Way C is in contracts section 7 and in `moodle-blocks/town/store.js`.
 - `test/town/store.test.js` now uses a mock as strict as the trial's.
-- What Moodle does on exit with no `cmi.core.lesson_status` is step 9 of the sandpit checks above.
+- With no `cmi.core.lesson_status`, Moodle 4.5 recorded the attempt as completed on exit and opened the next
+  visit in review mode (gate 3, 24 December 2026). The town now sends "incomplete" once each visit, with the
+  save made when the visit opens; check 9 above confirms it.
