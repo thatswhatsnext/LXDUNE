@@ -28,7 +28,7 @@ function loadCss() {
   document.head.append(link);
 }
 
-export function mountTown(element, { content, links = {}, store, week } = {}) {
+export function mountTown(element, { content, links = {}, store, week, reveal } = {}) {
   const ui = content.interface;
   const t = (id, v) => fill(v && v.n === 1 && ui[`${id}-ONE`] ? ui[`${id}-ONE`] : ui[id], v);
   const places = content.places;
@@ -292,8 +292,11 @@ export function mountTown(element, { content, links = {}, store, week } = {}) {
     const panelEl = $('.tw-panel');
     $('#tw-place')?.focus({ preventScroll: true });
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!matchMedia(WIDE).matches) panelEl?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
-    else if (element.getBoundingClientRect().top < 0) element.scrollIntoView({ block: 'start' });
+    if (!matchMedia(WIDE).matches) {
+      // Chromium ignores scroll-margin when the scroll crosses into Moodle's page (contracts 7)
+      if (reveal && panelEl) reveal(panelEl, { smooth: !reduced });
+      else panelEl?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    } else if (element.getBoundingClientRect().top < 0) element.scrollIntoView({ block: 'start' });
     const cur = $('.tw-weeks [aria-current]');
     const weeks = $('.tw-weeks');
     if (cur && weeks) weeks.scrollLeft = cur.offsetLeft - weeks.offsetLeft - weeks.clientWidth / 2 + cur.offsetWidth / 2;
