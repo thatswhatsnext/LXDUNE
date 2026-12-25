@@ -16,10 +16,10 @@ const SLACK = 4; // px
 // 390-webkit is the phone in WebKit, the engine of every iPhone browser.
 test.beforeEach(({}, info) => { test.skip(!['390-light', '390-webkit'].includes(info.project.name), 'runs once per engine'); });
 
-async function open(page, width) {
+async function open(page, width, query = '') {
   await page.setViewportSize({ width, height: 780 });
   await page.route('**/generate/town-sync/package/launch.js', r => r.fulfill({ contentType: 'text/javascript', body: launcher }));
-  await page.goto('test/town/browser/scorm-host.html');
+  await page.goto(`test/town/browser/scorm-host.html${query}`);
   await expect(page.frameLocator('iframe').locator('[data-place="arc"]').first(), `${LAUNCH}: the town did not load in the frame`).toBeVisible();
 }
 
@@ -76,10 +76,12 @@ test(`${LAUNCH}: at 390 px the frame grows to the town, and the Moodle page scro
 });
 
 const TOWN_JS = 'moodle-blocks/town/town.js (town-interface)';
-for (const motion of ['no-preference', 'reduce']) {
-  test(`${LAUNCH}, ${TOWN_JS} and ${CSS}: at 390 px, motion ${motion}, choosing Week 5 lands its place ${HEADER + 8} px down, clear of Moodle's header`, async ({ page }) => {
+// The window scrolls Moodle's page, or #page does (contracts section 7: reveal scrolls whichever box does).
+for (const [scroller, query] of [['window', ''], ['#page', '?scroll=page']]) for (const motion of ['no-preference', 'reduce']) {
+  test(`${LAUNCH}, ${TOWN_JS} and ${CSS}: at 390 px, ${scroller} scrolling, motion ${motion}, choosing Week 5 lands its place ${HEADER + 8} px down, clear of Moodle's header`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: motion });
-    await open(page, 390);
+    await open(page, 390, query);
+    if (query) expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight), 'scorm-host.html: with ?scroll=page the window can still scroll').toBe(true);
     await expectGrown(page, '390 px');
     expect((await measure(page)).frameTop, `${LAUNCH}: --tw-frame-top on #town is not the header's ${HEADER} px`).toBe(`${HEADER}px`);
     const frame = page.frameLocator('iframe');

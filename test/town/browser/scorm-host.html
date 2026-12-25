@@ -7,6 +7,9 @@
   body{margin:0;font-family:sans-serif}
   nav.navbar.fixed-top{position:fixed;top:0;left:0;right:0;height:60px;background:#1d2125;color:#fff;z-index:1030}
   #page{margin-top:60px;padding:0 8px}
+  /* ?scroll=page: #page is the scrolling box and the window does not scroll. */
+  body.page-scrolls{overflow:hidden;height:100vh}
+  body.page-scrolls #page{height:calc(100vh - 60px);overflow-y:auto}
   iframe#scorm_object{border:0;width:100%;height:680px;display:block}
 </style></head>
 <body class="course-5 cmid-9">
@@ -16,6 +19,7 @@
   // ?user=none leaves the signed-in account's id off the page.
   // Leaving with the status never moved from "not attempted" records "completed", as Moodle does (gate 3).
   const params = new URLSearchParams(location.search);
+  if (params.get('scroll') === 'page') document.body.classList.add('page-scrolls'); // #page scrolls, not the window
   window.M = { cfg: params.get('user') === 'none' ? {} : { userid: 7 } };
   const mode = params.get('mode') ?? 'normal';
   window.db = { 'cmi.core.lesson_status': 'not attempted', 'cmi.core.lesson_mode': mode, 'cmi.core.entry': 'ab-initio' };
