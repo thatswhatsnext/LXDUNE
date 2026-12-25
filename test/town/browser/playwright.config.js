@@ -4,7 +4,7 @@ import { defineConfig } from '@playwright/test';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const PORT = 8137;
+const PORT = Number(process.env.TOWN_PORT ?? 8137); // TOWN_PORT lets two copies of the repo run checks at once
 const widths = [360, 390, 768, 1240];
 const schemes = ['light', 'dark'];
 
@@ -26,6 +26,7 @@ export default defineConfig({
     command: `node serve.mjs ${PORT}`, // not python3 -m http.server: see serve.mjs
     cwd: new URL('.', import.meta.url).pathname,
     url: `http://localhost:${PORT}/test/town/package.json`,
-    reuseExistingServer: !process.env.CI,
+    // Never reuse: a server left by another copy of the repo serves its files, not these, and the checks test the wrong code.
+    reuseExistingServer: false,
   },
 });
