@@ -68,7 +68,7 @@ jobs:
           cache: 'npm'
           cache-dependency-path: test/town/package-lock.json
       - run: npm ci --prefix test/town
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium webkit
         working-directory: test/town
       - name: Screens at 360, 390, 768 and 1240, light and dark
         run: npm --prefix test/town run browser
