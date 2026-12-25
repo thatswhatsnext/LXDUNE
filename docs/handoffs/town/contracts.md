@@ -181,8 +181,13 @@ drawCompanion(who, mood)      // → SVG text; mood: 'rest' | 'walk' | 'wave' | 
 ## 6. Screens: `town.js`
 
 ```js
-mountTown(element, { content, links, store, week })   // → { destroy() }
+mountTown(element, { content, links, store, week, reveal })   // → { destroy() }
 ```
+
+- `reveal` (optional, added 25 December 2026): `reveal(el, { smooth })` scrolls `el` into view on the page
+  around the town. When it is given, `town.js` calls it instead of `el.scrollIntoView` wherever it scrolls to a
+  place, passing `smooth: false` when the student asks for less motion. When it is not given, `town.js` scrolls as
+  before. `launch.js` gives it in Moodle (section 7).
 
 - `week` (optional, 1 to 11) opens that week's place: Week 5 opens the Model Hall, Weeks 9 to 11 the Testing
   House. Any other value is ignored, and the town opens where the student left off.
@@ -264,7 +269,11 @@ height (`vh`, `dvh`, `%` of the frame), or the frame and the town would grow eac
 
 `launch.js` also sets `--tw-frame-top` on `#town` to the height of the Moodle page's fixed header (`0px` when there
 is none or the page cannot be reached). `town.css` gives the place panel `scroll-margin-top` of
-`calc(var(--tw-frame-top, 0px) + 8px)`, so when choosing a week scrolls to its place, the place stays clear of the header.
+`calc(var(--tw-frame-top, 0px) + 8px)`. Chromium ignores that margin when the scroll crosses into the Moodle page, so
+in Moodle `launch.js` passes `reveal` to `mountTown` (section 6). `reveal` first fits the frame to the town's
+current height, synchronously, then scrolls the element on the Moodle side: its top lands `--tw-frame-top` + 8 px
+below the top of the screen. It scrolls whichever box scrolls the Moodle page (the window, or the first scrollable
+parent of the frame). It does not replace any built-in browser function.
 
 **Two packages from one build:** the normal one, which loads the town from the live site, and a sandpit
 one with every file inside it. The sandpit package lets Steve test in Moodle before anything is released.
@@ -332,4 +341,5 @@ The four routes, from how students used the unit in T2 2026:
 | 24 December 2026 | `UI-LOAD-1`, the failed-load message, approved by Steve after gate 2; shown by `launch.js`, which also sets `incomplete` on that path (section 7) | `town-content`, `town-moodle`, `town-testing` |
 | 24 December 2026 | When the account cannot be confirmed, `launch.js` also keeps the attempt open (`incomplete`), sending nothing else (section 7) | `town-moodle`, `town-testing` |
 | 25 December 2026 | Gate 3, UNE sandpit: on phones `launch.js` grows the Moodle frame to the town's height and sets `--tw-frame-top`; `town.css` uses it for `scroll-margin-top` on the place panel (section 7) | `town-moodle`, `town-interface`, `town-testing` |
+| 25 December 2026 | `mountTown` takes an optional `reveal(el, { smooth })`; `launch.js` gives it in Moodle so a place lands clear of Moodle's header in Chromium as well as WebKit (sections 6 and 7) | `town-interface`, `town-moodle`, `town-testing` |
 
