@@ -58,7 +58,7 @@ function fitFrame(town) {
     chain.push(el);
     if (el.id === 'scormpage') break;
   }
-  if (chain.at(-1).id !== 'scormpage') chain.length = 1; // not Moodle's player: size the frame only
+  if (chain[chain.length - 1].id !== 'scormpage') chain.length = 1; // not Moodle's player: size the frame only
   const fit = () => {
     try {
       const px = wide.matches ? '' : `${Math.ceil(document.documentElement.getBoundingClientRect().height)}px`;
@@ -102,7 +102,9 @@ function fitFrame(town) {
 
 const json = async path => { const r = await fetch(at(path)); if (!r.ok) throw new Error(path); return r.json(); };
 const element = document.getElementById('town');
-const reveal = fitFrame(element); // undefined outside Moodle
+// undefined outside Moodle. An older browser (no ResizeObserver, no matchMedia listeners) must not blank the town.
+let reveal;
+try { reveal = fitFrame(element); } catch (error) { console.error(error); reveal = undefined; }
 // UI-LOAD-1, kept here because the content file may be what failed. It must equal interface.UI-LOAD-1 (contracts section 7).
 const LOAD_FAILED = 'The town could not load. Anything you saved is still there. Check your connection, then close this activity and open it again.';
 try {
