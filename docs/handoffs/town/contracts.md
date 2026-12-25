@@ -261,8 +261,9 @@ message stays true: nothing saved is lost. The same step runs when Moodle is fou
 cannot be confirmed (`UI-STAT-4`); that path sends nothing else.
 
 **Frame height on phones** (Steve, gate 3, 25 December 2026): in Moodle, the SCORM frame is about 680 px tall and the
-one-column town about 2,300 px, so on an iPhone a swipe on the town does not scroll the Moodle page. Below the 940 px
-breakpoint (`WIDE` in `town.js`), `launch.js` watches the town's height with a `ResizeObserver` and sets `min-height`
+one-column town about 2,300 px, so on an iPhone a swipe on the town does not scroll the Moodle page. Whenever the frame itself is
+narrower than the 940 px breakpoint (`WIDE` in `town.js`; this also covers an iPad upright or Moodle's course index
+open), `launch.js` watches the town's height with a `ResizeObserver` and sets `min-height`
 on `window.frameElement` and each of its parents up to `#scormpage` to that height. At 940 px and above it clears
 them, because the wide layout uses `100vh`. Nothing in the one-column layout may size itself from the frame's
 height (`vh`, `dvh`, `%` of the frame), or the frame and the town would grow each other.
@@ -274,6 +275,8 @@ in Moodle `launch.js` passes `reveal` to `mountTown` (section 6). `reveal` first
 current height, synchronously, then scrolls the element on the Moodle side: its top lands `--tw-frame-top` + 8 px
 below the top of the screen. It scrolls whichever box scrolls the Moodle page (the window, or the first scrollable
 parent of the frame). It does not replace any built-in browser function.
+
+If anything in the frame sizing fails (an older browser), `launch.js` carries on without it and passes no `reveal`.
 
 **Two packages from one build:** the normal one, which loads the town from the live site, and a sandpit
 one with every file inside it. The sandpit package lets Steve test in Moodle before anything is released.
