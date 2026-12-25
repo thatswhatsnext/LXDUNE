@@ -255,6 +255,17 @@ content file. In Moodle, and not in review or browse mode, that path still initi
 message stays true: nothing saved is lost. The same step runs when Moodle is found but the signed-in account
 cannot be confirmed (`UI-STAT-4`); that path sends nothing else.
 
+**Frame height on phones** (Steve, gate 3, 25 December 2026): in Moodle, the SCORM frame is about 680 px tall and the
+one-column town about 2,300 px, so on an iPhone a swipe on the town does not scroll the Moodle page. Below the 940 px
+breakpoint (`WIDE` in `town.js`), `launch.js` watches the town's height with a `ResizeObserver` and sets `min-height`
+on `window.frameElement` and each of its parents up to `#scormpage` to that height. At 940 px and above it clears
+them, because the wide layout uses `100vh`. Nothing in the one-column layout may size itself from the frame's
+height (`vh`, `dvh`, `%` of the frame), or the frame and the town would grow each other.
+
+`launch.js` also sets `--tw-frame-top` on `#town` to the height of the Moodle page's fixed header (`0px` when there
+is none or the page cannot be reached). `town.css` gives the place panel `scroll-margin-top` of
+`calc(var(--tw-frame-top, 0px) + 8px)`, so when choosing a week scrolls to its place, the place stays clear of the header.
+
 **Two packages from one build:** the normal one, which loads the town from the live site, and a sandpit
 one with every file inside it. The sandpit package lets Steve test in Moodle before anything is released.
 
@@ -320,4 +331,5 @@ The four routes, from how students used the unit in T2 2026:
 | 24 December 2026 | Gate 3: the town sets `lesson_status` = `incomplete` once each visit, when it opens, and saves at once, still no score (Steve's decision, section 7). The mock Moodle records completed on exit when no status was sent, and opens the next visit in review mode | `town-moodle`, `town-testing` |
 | 24 December 2026 | `UI-LOAD-1`, the failed-load message, approved by Steve after gate 2; shown by `launch.js`, which also sets `incomplete` on that path (section 7) | `town-content`, `town-moodle`, `town-testing` |
 | 24 December 2026 | When the account cannot be confirmed, `launch.js` also keeps the attempt open (`incomplete`), sending nothing else (section 7) | `town-moodle`, `town-testing` |
+| 25 December 2026 | Gate 3, UNE sandpit: on phones `launch.js` grows the Moodle frame to the town's height and sets `--tw-frame-top`; `town.css` uses it for `scroll-margin-top` on the place panel (section 7) | `town-moodle`, `town-interface`, `town-testing` |
 
