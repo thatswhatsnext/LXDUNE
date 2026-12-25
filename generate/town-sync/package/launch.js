@@ -45,8 +45,47 @@ function askedWeek({ courseId, userId, cmid }) {
   } catch { return undefined; }
 }
 
+// Contracts section 7, "Frame height on phones". In one column the frame grows to the town's height, so a swipe
+// scrolls the Moodle page; wide, the town uses 100vh and the frame is left alone. Also gives #town --tw-frame-top,
+// the height of Moodle's fixed header, so a place scrolled to stays clear of it. Does nothing outside Moodle.
+function fitFrame(town) {
+  let frame;
+  try { frame = window.frameElement; } catch { return; }
+  if (!frame) return;
+  const wide = matchMedia('(min-width: 940px)'); // the same as WIDE in town.js
+  const chain = [];
+  for (let el = frame; el; el = el.parentElement) {
+    chain.push(el);
+    if (el.id === 'scormpage') break;
+  }
+  if (chain.at(-1).id !== 'scormpage') chain.length = 1; // not Moodle's player: size the frame only
+  const fit = () => {
+    try {
+      const px = wide.matches ? '' : `${Math.ceil(document.documentElement.getBoundingClientRect().height)}px`;
+      for (const el of chain) if (el.style.minHeight !== px) el.style.minHeight = px; // write only on change: no loop
+      const doc = frame.ownerDocument, view = doc.defaultView;
+      let top = 0;
+      for (const el of doc.querySelectorAll('.fixed-top, body > *, header, nav, #page-header')) {
+        const box = el.getBoundingClientRect();
+        if (view.getComputedStyle(el).position === 'fixed' && box.top <= 1 && box.height > 0 && box.height < view.innerHeight / 2) top = Math.max(top, box.bottom);
+      }
+      const value = `${Math.round(top)}px`;
+      if (town.style.getPropertyValue('--tw-frame-top') !== value) town.style.setProperty('--tw-frame-top', value);
+    } catch { /* the Moodle page went away or refused: leave things as they are */ }
+  };
+  fit();
+  // Choosing a place makes the town taller and scrolls to it at once, before the ResizeObserver runs. Without
+  // this, the frame scrolls inside itself, then grows and loses the place. Fit first, so the Moodle page scrolls.
+  const scrollIntoView = Element.prototype.scrollIntoView;
+  Element.prototype.scrollIntoView = function (...args) { fit(); return scrollIntoView.apply(this, args); };
+  new ResizeObserver(fit).observe(document.documentElement);
+  wide.addEventListener('change', fit);
+  addEventListener('resize', fit);
+}
+
 const json = async path => { const r = await fetch(at(path)); if (!r.ok) throw new Error(path); return r.json(); };
 const element = document.getElementById('town');
+fitFrame(element);
 // UI-LOAD-1, kept here because the content file may be what failed. It must equal interface.UI-LOAD-1 (contracts section 7).
 const LOAD_FAILED = 'The town could not load. Anything you saved is still there. Check your connection, then close this activity and open it again.';
 try {
