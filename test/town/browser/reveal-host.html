@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Town checks: reveal</title>
+<link rel="stylesheet" href="../../../moodle-blocks/town/town.css">
+<style>body{margin:0}</style></head>
+<body>
+<div id="town"></div>
+<script type="module">
+  // mountTown with a stub reveal (contracts section 6), for frame.spec.js. ?reveal=none mounts without one.
+  // Each call is recorded in window.reveals as { panel, smooth }; the stub does not scroll.
+  import { mountTown } from '../../../moodle-blocks/town/town.js';
+  import { createStore } from '../../../moodle-blocks/town/store.js';
+  window.reveals = [];
+  const reveal = (el, opts) => { reveals.push({ panel: el instanceof Element && el.matches('.tw-panel'), smooth: opts?.smooth }); };
+  const content = await (await fetch('../../../config/town/EDSE358.json')).json();
+  const store = createStore({ courseId: 'test', userId: 'test', api: null });
+  const withReveal = new URLSearchParams(location.search).get('reveal') !== 'none';
+  mountTown(document.getElementById('town'), { content, links: {}, store, ...(withReveal ? { reveal } : {}) });
+</script>
+</body>
+</html>

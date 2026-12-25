@@ -147,3 +147,32 @@ test(`${LAUNCH} and ${CSS}: at 390 px the height settles, with no feedback loop 
   expect(second.town, `${CSS}: the town's height keeps changing, so it sizes itself from the frame (vh, dvh or %)`).toBe(first.town);
   expect(second.chain, `${LAUNCH}: the frame's height keeps changing`).toEqual(first.chain);
 });
+
+// reveal (contracts section 6): mountTown with a stub, in reveal-host.html, outside Moodle's frame.
+async function chooseWeek5(page, url) {
+  await page.setViewportSize({ width: 390, height: 780 });
+  await page.goto(url);
+  const hal = page.locator('[data-place="hal"]').first();
+  await hal.scrollIntoViewIfNeeded();
+  const before = await page.evaluate(() => scrollY);
+  await hal.click();
+  await page.waitForTimeout(600); // lets any smooth scroll run
+  return before;
+}
+
+for (const motion of ['no-preference', 'reduce']) {
+  test(`${TOWN_JS}: at 390 px, motion ${motion}, choosing a week calls reveal once with the place panel, smooth ${motion !== 'reduce'}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: motion });
+    const before = await chooseWeek5(page, 'test/town/browser/reveal-host.html');
+    expect(await page.evaluate(() => reveals), `${TOWN_JS}: reveal was not called once with the place panel and smooth ${motion !== 'reduce'}`)
+      .toEqual([{ panel: true, smooth: motion !== 'reduce' }]);
+    expect(await page.evaluate(() => scrollY), `${TOWN_JS}: with reveal given, the town still scrolled the page itself`).toBe(before);
+  });
+}
+
+test(`${TOWN_JS}: at 390 px, without reveal, choosing a week still scrolls its place to the top`, async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await chooseWeek5(page, 'test/town/browser/reveal-host.html?reveal=none');
+  const top = await page.locator('.tw-panel').first().evaluate(el => el.getBoundingClientRect().top);
+  expect(Math.abs(top - 8), `${TOWN_JS} / ${CSS}: without reveal, the Week 5 place's top is at ${top} px, not 8 px (scrollIntoView with scroll-margin-top)`).toBeLessThanOrEqual(SLACK);
+});
