@@ -45,8 +45,64 @@ function askedWeek({ courseId, userId, cmid }) {
   } catch { return undefined; }
 }
 
+// Contracts section 7, "Frame height on phones". In one column the frame grows to the town's height, so a swipe
+// scrolls the Moodle page; wide, the town uses 100vh and the frame is left alone. Also gives #town --tw-frame-top,
+// the height of Moodle's fixed header, so a place scrolled to stays clear of it. Does nothing outside Moodle.
+function fitFrame(town) {
+  let frame;
+  try { frame = window.frameElement; } catch { return; }
+  if (!frame) return;
+  const wide = matchMedia('(min-width: 940px)'); // the same as WIDE in town.js
+  const chain = [];
+  for (let el = frame; el; el = el.parentElement) {
+    chain.push(el);
+    if (el.id === 'scormpage') break;
+  }
+  if (chain.at(-1).id !== 'scormpage') chain.length = 1; // not Moodle's player: size the frame only
+  const fit = () => {
+    try {
+      const px = wide.matches ? '' : `${Math.ceil(document.documentElement.getBoundingClientRect().height)}px`;
+      for (const el of chain) if (el.style.minHeight !== px) el.style.minHeight = px; // write only on change: no loop
+      const doc = frame.ownerDocument, view = doc.defaultView;
+      let top = 0;
+      for (const el of doc.querySelectorAll('.fixed-top, body > *, header, nav, #page-header')) {
+        const box = el.getBoundingClientRect();
+        if (view.getComputedStyle(el).position === 'fixed' && box.top <= 1 && box.height > 0 && box.height < view.innerHeight / 2) top = Math.max(top, box.bottom);
+      }
+      const value = `${Math.round(top)}px`;
+      if (town.style.getPropertyValue('--tw-frame-top') !== value) town.style.setProperty('--tw-frame-top', value);
+    } catch { /* the Moodle page went away or refused: leave things as they are */ }
+  };
+  fit();
+  new ResizeObserver(fit).observe(document.documentElement);
+  wide.addEventListener('change', fit);
+  addEventListener('resize', fit);
+
+  // reveal for mountTown (contracts sections 6 and 7). Choosing a place makes the town taller and scrolls at once,
+  // before the ResizeObserver runs, so fit first; then scroll the Moodle page ourselves, because Chromium ignores
+  // the place's scroll-margin-top once the scroll crosses into it. Wide, the town scrolls inside its frame as before.
+  return (el, { smooth } = {}) => {
+    const behavior = smooth ? 'smooth' : 'auto';
+    try {
+      if (wide.matches) return el.scrollIntoView({ behavior, block: 'start' });
+      fit();
+      const doc = frame.ownerDocument, view = doc.defaultView;
+      let box = frame.parentElement;
+      while (box && box !== doc.body && box !== doc.documentElement &&
+        !(/auto|scroll|overlay/.test(view.getComputedStyle(box).overflowY) && box.scrollHeight > box.clientHeight)) box = box.parentElement;
+      if (!box || box === doc.body || box === doc.documentElement) box = doc.scrollingElement;
+      const want = (parseFloat(town.style.getPropertyValue('--tw-frame-top')) || 0) + 8;
+      const now = frame.getBoundingClientRect().top + frame.clientTop + el.getBoundingClientRect().top;
+      box.scrollBy({ top: now - want, behavior });
+    } catch {
+      el.scrollIntoView({ behavior, block: 'start' });
+    }
+  };
+}
+
 const json = async path => { const r = await fetch(at(path)); if (!r.ok) throw new Error(path); return r.json(); };
 const element = document.getElementById('town');
+const reveal = fitFrame(element); // undefined outside Moodle
 // UI-LOAD-1, kept here because the content file may be what failed. It must equal interface.UI-LOAD-1 (contracts section 7).
 const LOAD_FAILED = 'The town could not load. Anything you saved is still there. Check your connection, then close this activity and open it again.';
 try {
@@ -67,7 +123,7 @@ try {
   } else {
     const ids = moodle ?? { courseId: 'outside-moodle', userId: 'outside-moodle', api: null };
     const store = createStore({ courseId: ids.courseId, userId: ids.userId, api: ids.api });
-    mountTown(element, { content, links: townLinks(unit, content), store, week: moodle ? askedWeek(moodle) : undefined });
+    mountTown(element, { content, links: townLinks(unit, content), store, week: moodle ? askedWeek(moodle) : undefined, reveal });
   }
 } catch (error) {
   console.error(error);

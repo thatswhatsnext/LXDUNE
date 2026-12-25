@@ -111,7 +111,8 @@
   .tw-mapbox svg { max-height: calc(100vh - 150px); }
 }
 
-.tw-panel { background: var(--tw-card); border-radius: 20px; padding: 18px 16px; display: grid; gap: 18px; }
+.tw-panel { background: var(--tw-card); border-radius: 20px; padding: 18px 16px; display: grid; gap: 18px;
+  scroll-margin-top: calc(var(--tw-frame-top, 0px) + 8px); }
 .tw-intro { display: grid; gap: 8px; }
 .tw-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .tw-ask { font-weight: 600; font-size: 18px; }
