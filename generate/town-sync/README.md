@@ -79,6 +79,9 @@ completed, and would open in review mode, where nothing saves.
    "Student skip content structure page" applies to students only.
 2. **A week link opens its place.** Use the Week 5 link: the town opens at the Model Hall.
 3. **Saving.** Make a choice at the Archive and write a line. The status shows "Saved to Moodle".
+   On an iPhone, also check the page scrolls: a swipe on the town scrolls the whole Moodle page, down to the
+   bottom of the town, and choosing a week on the map scrolls to its place, which is not hidden under
+   Moodle's header.
 4. **Progress travels, writing does not.** Open the activity on the second device. The choice is there.
    The Archive shows the piece as written on another device, but the text itself is not there.
 5. **An old tab does not undo newer work.** Leave the first device open. On the second, change the choice.
