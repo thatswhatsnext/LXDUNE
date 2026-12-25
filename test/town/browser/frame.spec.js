@@ -178,3 +178,39 @@ test(`${TOWN_JS}: at 390 px, without reveal, choosing a week still scrolls its p
   const top = await page.locator('.tw-panel').first().evaluate(el => el.getBoundingClientRect().top);
   expect(Math.abs(top - 8), `${TOWN_JS} / ${CSS}: without reveal, the Week 5 place's top is at ${top} px, not 8 px (scrollIntoView with scroll-margin-top)`).toBeLessThanOrEqual(SLACK);
 });
+
+// A failure inside the frame sizing (fitFrame) must not stop the town loading: the town is the lesson, the sizing a comfort.
+const ui = JSON.parse(readFileSync(new URL('config/town/EDSE358.json', root), 'utf8')).interface;
+for (const [missing, remove] of [['window.ResizeObserver', 'delete window.ResizeObserver'], ['Array.prototype.at', 'delete Array.prototype.at']]) {
+  test(`${LAUNCH}: at 390 px, without ${missing} in the town's frame, the town still loads and a place still opens`, async ({ page }) => {
+    await page.addInitScript(`if (window !== window.top) { ${remove}; }`); // the package frame only, not Moodle's page
+    await open(page, 390);
+    const frame = page.frameLocator('iframe');
+    await expect(frame.getByText(ui['UI-STAT-5']).filter({ visible: true }), `${LAUNCH}: without ${missing} the town says it saves in this browser only`).toHaveCount(0);
+    await frame.locator('[data-place="hal"]').first().click();
+    await expect(frame.locator('.tw-panel').filter({ visible: true }), `${LAUNCH}: without ${missing} choosing Week 5 does not open its place`).toHaveCount(1);
+  });
+}
+
+// WIDE in town.js and launch.js is (min-width: 940px), matched inside the frame, so the frame's own width is what counts.
+async function openFrameWidth(page, width) {
+  await open(page, width + 16); // #page has 8 px padding each side
+  for (let i = 0; i < 3; i++) { // a scrollbar on Moodle's page can take width once the frame grows
+    const inner = await page.evaluate(() => document.querySelector('iframe').contentWindow.innerWidth);
+    if (inner === width) return;
+    await page.setViewportSize({ width: page.viewportSize().width + width - inner, height: 780 });
+    await page.waitForTimeout(200);
+  }
+  throw new Error(`scorm-host.html: the frame cannot be made ${width} px wide`);
+}
+
+test(`${LAUNCH}: with the frame 939 px wide the frame grows to the town`, async ({ page }) => {
+  await openFrameWidth(page, 939);
+  await expectGrown(page, 'frame 939 px wide');
+});
+
+test(`${LAUNCH}: with the frame 940 px wide the frame stays its own ${FRAME} px`, async ({ page }) => {
+  await openFrameWidth(page, 940);
+  await page.waitForTimeout(300);
+  await expectCleared(page, 'frame 940 px wide');
+});
