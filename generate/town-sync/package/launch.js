@@ -74,18 +74,35 @@ function fitFrame(town) {
     } catch { /* the Moodle page went away or refused: leave things as they are */ }
   };
   fit();
-  // Choosing a place makes the town taller and scrolls to it at once, before the ResizeObserver runs. Without
-  // this, the frame scrolls inside itself, then grows and loses the place. Fit first, so the Moodle page scrolls.
-  const scrollIntoView = Element.prototype.scrollIntoView;
-  Element.prototype.scrollIntoView = function (...args) { fit(); return scrollIntoView.apply(this, args); };
   new ResizeObserver(fit).observe(document.documentElement);
   wide.addEventListener('change', fit);
   addEventListener('resize', fit);
+
+  // reveal for mountTown (contracts sections 6 and 7). Choosing a place makes the town taller and scrolls at once,
+  // before the ResizeObserver runs, so fit first; then scroll the Moodle page ourselves, because Chromium ignores
+  // the place's scroll-margin-top once the scroll crosses into it. Wide, the town scrolls inside its frame as before.
+  return (el, { smooth } = {}) => {
+    const behavior = smooth ? 'smooth' : 'auto';
+    try {
+      if (wide.matches) return el.scrollIntoView({ behavior, block: 'start' });
+      fit();
+      const doc = frame.ownerDocument, view = doc.defaultView;
+      let box = frame.parentElement;
+      while (box && box !== doc.body && box !== doc.documentElement &&
+        !(/auto|scroll|overlay/.test(view.getComputedStyle(box).overflowY) && box.scrollHeight > box.clientHeight)) box = box.parentElement;
+      if (!box || box === doc.body || box === doc.documentElement) box = doc.scrollingElement;
+      const want = (parseFloat(town.style.getPropertyValue('--tw-frame-top')) || 0) + 8;
+      const now = frame.getBoundingClientRect().top + frame.clientTop + el.getBoundingClientRect().top;
+      box.scrollBy({ top: now - want, behavior });
+    } catch {
+      el.scrollIntoView({ behavior, block: 'start' });
+    }
+  };
 }
 
 const json = async path => { const r = await fetch(at(path)); if (!r.ok) throw new Error(path); return r.json(); };
 const element = document.getElementById('town');
-fitFrame(element);
+const reveal = fitFrame(element); // undefined outside Moodle
 // UI-LOAD-1, kept here because the content file may be what failed. It must equal interface.UI-LOAD-1 (contracts section 7).
 const LOAD_FAILED = 'The town could not load. Anything you saved is still there. Check your connection, then close this activity and open it again.';
 try {
@@ -106,7 +123,7 @@ try {
   } else {
     const ids = moodle ?? { courseId: 'outside-moodle', userId: 'outside-moodle', api: null };
     const store = createStore({ courseId: ids.courseId, userId: ids.userId, api: ids.api });
-    mountTown(element, { content, links: townLinks(unit, content), store, week: moodle ? askedWeek(moodle) : undefined });
+    mountTown(element, { content, links: townLinks(unit, content), store, week: moodle ? askedWeek(moodle) : undefined, reveal });
   }
 } catch (error) {
   console.error(error);
