@@ -2,15 +2,19 @@
 <html lang="en-AU">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Town checks: mock Moodle player</title>
 <style>
-  /* Moodle 4.5's shape round the SCORM frame (gate 3, UNE sandpit): a fixed 60 px header, then #scormpage with
-     wrappers, then a frame Moodle sizes to about 680 px. The outer page is the one that scrolls. */
+  /* UNE's Moodle 4.5 player page (measured by Steve, 27 December 2026): a fixed 60 px header, then #scormpage with
+     wrappers, then an inline frame (so a gap of about 5 px under it) that UNE's script below sizes. The outer page scrolls. */
   body{margin:0;font-family:sans-serif}
   nav.navbar.fixed-top{position:fixed;top:0;left:0;right:0;height:60px;background:#1d2125;color:#fff;z-index:1030}
   #page{margin-top:60px;padding:0 8px}
   /* ?scroll=page: #page is the scrolling box and the window does not scroll. */
   body.page-scrolls{overflow:hidden;height:100vh;padding-top:60px;box-sizing:border-box}
   body.page-scrolls #page{margin-top:0;height:calc(100vh - 60px);overflow-y:auto}
-  iframe#scorm_object{border:0;width:100%;height:680px;display:block}
+  iframe#scorm_object{border:0;width:100%}
+  /* #scorm_content fills #scorm_layout, whose height UNE's script sets, so the frame's inline gap overflows it. */
+  #scorm_content{height:100%}
+  /* Moodle's iPhone and iPad rule; ?ios=1 puts the ios class on body, as Moodle does. */
+  .ios #scormpage #scorm_content{overflow:scroll}
 </style></head>
 <body class="course-5 cmid-9">
 <nav class="navbar fixed-top" aria-label="Site">Moodle</nav>
@@ -20,6 +24,7 @@
   // Leaving with the status never moved from "not attempted" records "completed", as Moodle does (gate 3).
   const params = new URLSearchParams(location.search);
   if (params.get('scroll') === 'page') document.body.classList.add('page-scrolls'); // #page scrolls, not the window
+  if (params.get('ios') === '1') document.body.classList.add('ios'); // iPhone or iPad
   window.M = { cfg: params.get('user') === 'none' ? {} : { userid: 7 } };
   const mode = params.get('mode') ?? 'normal';
   window.db = { 'cmi.core.lesson_status': 'not attempted', 'cmi.core.lesson_mode': mode, 'cmi.core.entry': 'ab-initio' };
@@ -42,5 +47,22 @@
 </div></div></div></div>
 <p>Below the activity.</p>
 </div>
+<script>
+  // UNE's player script (contracts section 7): every 500 ms for 10 seconds it sets height on #scorm_object, and height
+  // and min-height on #scorm_layout, then stops. It only ever grows its own value, from 680 px.
+  // shortcut: what it grows to is assumed (the town page's height, so the first place shown fits); ask Steve if UNE's
+  // real script measures something else.
+  (() => {
+    const frame = document.getElementById('scorm_object'), layout = document.getElementById('scorm_layout');
+    let h = 680;
+    const size = () => {
+      try { h = Math.max(h, frame.contentDocument.documentElement.scrollHeight); } catch { /* not loaded yet */ }
+      frame.style.height = layout.style.height = layout.style.minHeight = `${h}px`;
+    };
+    size();
+    const timer = setInterval(size, 500);
+    setTimeout(() => { clearInterval(timer); window.uneStopped = true; }, 10000);
+  })();
+</script>
 </body>
 </html>
