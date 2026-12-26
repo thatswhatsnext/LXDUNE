@@ -186,7 +186,7 @@ mountTown(element, { content, links, store, week, reveal })   // → { destroy()
 
 - `reveal` (optional, added 25 December 2026): `reveal(el, { smooth })` scrolls `el` into view on the page
   around the town. When it is given, `town.js` calls it instead of `el.scrollIntoView` wherever it scrolls to a
-  place, passing `smooth: false` when the student asks for less motion. When it is not given, `town.js` scrolls as
+  place, at every width (27 December 2026), passing `smooth: false` when the student asks for less motion. When it is not given, `town.js` scrolls as
   before. `launch.js` gives it in Moodle (section 7).
 
 - `week` (optional, 1 to 11) opens that week's place: Week 5 opens the Model Hall, Weeks 9 to 11 the Testing
@@ -260,23 +260,33 @@ content file. In Moodle, and not in review or browse mode, that path still initi
 message stays true: nothing saved is lost. The same step runs when Moodle is found but the signed-in account
 cannot be confirmed (`UI-STAT-4`); that path sends nothing else.
 
-**Frame height on phones** (Steve, gate 3, 25 December 2026): in Moodle, the SCORM frame is about 680 px tall and the
-one-column town about 2,300 px, so on an iPhone a swipe on the town does not scroll the Moodle page. Whenever the frame itself is
-narrower than the 940 px breakpoint (`WIDE` in `town.js`; this also covers an iPad upright or Moodle's course index
-open), `launch.js` watches the town's height with a `ResizeObserver` and sets `min-height`
-on `window.frameElement` and each of its parents up to `#scormpage` to that height. At 940 px and above it clears
-them, because the wide layout uses `100vh`. Nothing in the one-column layout may size itself from the frame's
-height (`vh`, `dvh`, `%` of the frame), or the frame and the town would grow each other.
+**Frame height** (Steve, gate 3; corrected 27 December 2026 from measurements on UNE's real player page). UNE's
+player script sets `height` on `#scorm_object` and `height` and `min-height` on `#scorm_layout` every 500 ms for
+10 seconds, then stops; it only ever grows them. On iPhone and iPad, Moodle's CSS (`.ios #scormpage #scorm_content`)
+sets `overflow: scroll`, and the inline frame leaves a gap of about 5 px. So a town that grows after those 10 seconds
+is cut off, at every width, and on iOS a swipe scrolls that inner box rather than the page.
+
+At **every width**, `launch.js` (`fitFrame`, Steve's change of 27 December 2026):
+- does nothing when `window.frameElement` cannot be reached or `ResizeObserver` is missing, leaving Moodle's size;
+- sets `display: block` on the frame, and `overflow: visible` on `#scorm_content` when it is in the chain;
+- sets `height` and `min-height` on the frame and on `#scorm_layout` to the height of the town's `body`, writing only
+  on change;
+- re-fits when the `body` resizes, and when anything changes the `style` of `#scorm_layout` (or of the frame when
+  there is no `#scorm_layout`), so UNE's script cannot shrink or cut it.
 
 `launch.js` also sets `--tw-frame-top` on `#town` to the height of the Moodle page's fixed header (`0px` when there
 is none or the page cannot be reached). `town.css` gives the place panel `scroll-margin-top` of
 `calc(var(--tw-frame-top, 0px) + 8px)`. Chromium ignores that margin when the scroll crosses into the Moodle page, so
-in Moodle `launch.js` passes `reveal` to `mountTown` (section 6). `reveal` first fits the frame to the town's
-current height, synchronously, then scrolls the element on the Moodle side: its top lands `--tw-frame-top` + 8 px
-below the top of the screen. It scrolls whichever box scrolls the Moodle page (the window, or the first scrollable
-parent of the frame). It does not replace any built-in browser function.
+in Moodle `launch.js` passes `reveal` to `mountTown` (section 6), and `town.js` calls it at every width. `reveal`
+first fits the frame, synchronously, then scrolls the element on the Moodle side: its top lands `--tw-frame-top` +
+8 px below the top of the screen. It scrolls whichever box scrolls the Moodle page (the window, or the first
+scrollable parent of the frame). It does not replace any built-in browser function.
 
-If anything in the frame sizing fails (an older browser), `launch.js` carries on without it and passes no `reveal`.
+Because the frame is now as tall as the town, `100vh` inside the town is the frame's height, not the screen's: in the
+wide layout the map's `max-height` cap no longer limits it (it settles at its natural size), and the sticky map no
+longer sticks. Nothing may size the town from the frame's height in a way that grows without limit.
+
+If anything in the frame sizing fails, `launch.js` carries on without it and passes no `reveal`.
 
 **Two packages from one build:** the normal one, which loads the town from the live site, and a sandpit
 one with every file inside it. The sandpit package lets Steve test in Moodle before anything is released.
@@ -345,4 +355,5 @@ The four routes, from how students used the unit in T2 2026:
 | 24 December 2026 | When the account cannot be confirmed, `launch.js` also keeps the attempt open (`incomplete`), sending nothing else (section 7) | `town-moodle`, `town-testing` |
 | 25 December 2026 | Gate 3, UNE sandpit: on phones `launch.js` grows the Moodle frame to the town's height and sets `--tw-frame-top`; `town.css` uses it for `scroll-margin-top` on the place panel (section 7) | `town-moodle`, `town-interface`, `town-testing` |
 | 25 December 2026 | `mountTown` takes an optional `reveal(el, { smooth })`; `launch.js` gives it in Moodle so a place lands clear of Moodle's header in Chromium as well as WebKit (sections 6 and 7) | `town-interface`, `town-moodle`, `town-testing` |
+| 27 December 2026 | Frame height corrected from UNE's real player: fit at every width, set `height` and `min-height` on the frame and `#scorm_layout`, re-fit when UNE's script changes them, `overflow: visible` on `#scorm_content` for iOS; `town.js` calls `reveal` at every width (sections 6 and 7) | `town-moodle`, `town-interface`, `town-testing` |
 
