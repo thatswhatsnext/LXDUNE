@@ -45,24 +45,27 @@ function askedWeek({ courseId, userId, cmid }) {
   } catch { return undefined; }
 }
 
-// Contracts section 7, "Frame height on phones". In one column the frame grows to the town's height, so a swipe
-// scrolls the Moodle page; wide, the town uses 100vh and the frame is left alone. Also gives #town --tw-frame-top,
-// the height of Moodle's fixed header, so a place scrolled to stays clear of it. Does nothing outside Moodle.
+// Contracts section 7, "Frame height". At every width the frame and #scorm_layout grow to the town's height, so
+// nothing is cut off and a swipe scrolls the Moodle page; re-fits when UNE's player script rewrites their size. Also
+// gives #town --tw-frame-top, the height of Moodle's fixed header, so a place scrolled to stays clear of it. Does
+// nothing outside Moodle.
 function fitFrame(town) {
   let frame;
   try { frame = window.frameElement; } catch { return; }
-  if (!frame) return;
-  const wide = matchMedia('(min-width: 940px)'); // the same as WIDE in town.js
+  if (!frame || !window.ResizeObserver) return; // leave Moodle's size
   const chain = [];
   for (let el = frame; el; el = el.parentElement) {
     chain.push(el);
     if (el.id === 'scormpage') break;
   }
   if (chain[chain.length - 1].id !== 'scormpage') chain.length = 1; // not Moodle's player: size the frame only
+  const layout = chain.find(el => el.id === 'scorm_layout'), content = chain.find(el => el.id === 'scorm_content');
+  frame.style.display = 'block';
+  if (content) content.style.overflow = 'visible';
   const fit = () => {
     try {
-      const px = wide.matches ? '' : `${Math.ceil(document.documentElement.getBoundingClientRect().height)}px`;
-      for (const el of chain) if (el.style.minHeight !== px) el.style.minHeight = px; // write only on change: no loop
+      const px = `${Math.ceil(document.body.getBoundingClientRect().height)}px`;
+      for (const el of [frame, layout]) if (el) for (const k of ['height', 'minHeight']) if (el.style[k] !== px) el.style[k] = px; // write only on change: no loop
       const doc = frame.ownerDocument, view = doc.defaultView;
       let top = 0;
       for (const el of doc.querySelectorAll('.fixed-top, body > *, header, nav, #page-header')) {
@@ -74,17 +77,15 @@ function fitFrame(town) {
     } catch { /* the Moodle page went away or refused: leave things as they are */ }
   };
   fit();
-  new ResizeObserver(fit).observe(document.documentElement);
-  wide.addEventListener('change', fit);
-  addEventListener('resize', fit);
+  new ResizeObserver(fit).observe(document.body);
+  new MutationObserver(fit).observe(layout ?? frame, { attributes: true, attributeFilter: ['style'] });
 
   // reveal for mountTown (contracts sections 6 and 7). Choosing a place makes the town taller and scrolls at once,
   // before the ResizeObserver runs, so fit first; then scroll the Moodle page ourselves, because Chromium ignores
-  // the place's scroll-margin-top once the scroll crosses into it. Wide, the town scrolls inside its frame as before.
+  // the place's scroll-margin-top once the scroll crosses into it.
   return (el, { smooth } = {}) => {
     const behavior = smooth ? 'smooth' : 'auto';
     try {
-      if (wide.matches) return el.scrollIntoView({ behavior, block: 'start' });
       fit();
       const doc = frame.ownerDocument, view = doc.defaultView;
       let box = frame.parentElement;
@@ -102,7 +103,7 @@ function fitFrame(town) {
 
 const json = async path => { const r = await fetch(at(path)); if (!r.ok) throw new Error(path); return r.json(); };
 const element = document.getElementById('town');
-// undefined outside Moodle. An older browser (no ResizeObserver, no matchMedia listeners) must not blank the town.
+// undefined outside Moodle. An older browser (no ResizeObserver) must not blank the town.
 let reveal;
 try { reveal = fitFrame(element); } catch (error) { console.error(error); reveal = undefined; }
 // UI-LOAD-1, kept here because the content file may be what failed. It must equal interface.UI-LOAD-1 (contracts section 7).
