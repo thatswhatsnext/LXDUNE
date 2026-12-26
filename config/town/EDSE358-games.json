@@ -1,0 +1,161 @@
+{
+  "unit": "EDSE358",
+  "version": 1,
+  "status": "draft",
+  "approvedBy": null,
+  "about": "Four optional games, one inside each of four places. New wording that Steve has not approved yet. It is separate from the 121 approved lines in EDSE358.json.",
+  "ui": {
+    "tag": "A game before you write",
+    "open": "Play {name}",
+    "close": "Close the game",
+    "again": "Play again",
+    "use": "Write your piece",
+    "note": "Nothing you do in this game is saved or sent. Your piece below is what stays.",
+    "seen": "{n} of 24 ideas seen",
+    "unseen": "You haven’t seen anyone’s idea yet.",
+    "left": "{n} half-lessons left",
+    "left1": "1 half-lesson left",
+    "cost": "{n} half-lessons",
+    "cost1": "1 half-lesson",
+    "free": "Free",
+    "minutes": "{n} min",
+    "minutesLeft": "{n} minutes left of 45",
+    "sent": "You sent: {text}",
+    "unsent": "You didn’t reply",
+    "week": "Week {n}",
+    "empty": "Empty",
+    "put": "Place it here",
+    "needs": "Needs {list} first",
+    "gives": "Gives {list}",
+    "and": " and ",
+    "found": "{n} of 4 breaks found",
+    "own": "Your own floors",
+    "dest": "From your Archive"
+  },
+  "games": {
+    "que": {
+      "kind": "order",
+      "name": "Hold Together",
+      "pitch": "Build a five-week sequence that survives a school term.",
+      "intro": "This class will build a model of equilibrium. The last card is already down, because you plan backwards. Choose a card, then a place. Tap a placed card to pick it up again.",
+      "last": { "label": "Revise and explain the final model", "needs": ["lab data", "a critique"] },
+      "cards": [
+        { "id": "a", "label": "Draw what you think happens", "needs": [], "gives": ["first ideas"] },
+        { "id": "b", "label": "Investigate a colour change in the lab", "needs": ["first ideas"], "gives": ["lab data"], "lab": true },
+        { "id": "c", "label": "Teach rates and amounts", "needs": ["first ideas"], "gives": ["the key idea"] },
+        { "id": "d", "label": "Build the model, version one", "needs": ["the key idea"], "gives": ["a first model"] },
+        { "id": "e", "label": "Test the model against the lab data", "needs": ["a first model", "lab data"], "gives": ["a critique"], "graph": true },
+        { "id": "f", "label": "Read a graph together", "needs": ["lab data"], "gives": ["graph reading"] },
+        { "id": "h", "label": "Gallery walk and peer critique", "needs": ["a first model"], "gives": ["a critique"] },
+        { "id": "q", "label": "Recall quiz", "needs": ["the key idea"], "gives": ["a check of recall"] }
+      ],
+      "disrupt": "Draw a disruption",
+      "disruptions": [
+        "Athletics carnival: Week 3 now holds one card.",
+        "The lab is booked out in Weeks 2 and 3. The carnival still stands.",
+        "Exit tickets show several learners can’t read the graph yet. Testing the model now needs graph reading too. The first two disruptions still stand."
+      ],
+      "carnival": "Athletics carnival",
+      "noLab": "No lab this week",
+      "holds": "It holds. Every card has what it needs. Now draw a disruption.",
+      "survived": "It holds after three disruptions. Why this order, and not one week earlier?",
+      "ownAsk": "What does each floor need from the one before it?"
+    },
+    "wrk": {
+      "kind": "inbox",
+      "name": "The Faculty",
+      "pitch": "Four people need something from your plan, and you have 45 minutes.",
+      "intro": "It is Monday, period 3. A full answer to everyone takes an hour. Choose what to send, then see what Tuesday looks like.",
+      "finish": "Finish the period",
+      "tuesday": "Tuesday, before school",
+      "end": "Nobody here was unreasonable, and there wasn’t time for everyone. Which reply would you change, and whose work would that affect?",
+      "messages": [
+        { "id": "ros", "from": "Ros", "role": "Head teacher", "text": "Your Year 12 outline goes to the faculty at 3. Where does the unit end up, and what do learners build?",
+          "replies": [
+            { "text": "Send the topic and the outcome code", "minutes": 5, "after": "Thanks. Two people asked what learners are building, and I couldn’t tell them." },
+            { "text": "Describe the model, the outcome and the investigation behind it", "minutes": 20, "after": "Clear. I could explain it in the meeting without you there." }
+          ], "silence": "I had to leave a gap in the faculty plan. Can you talk to it on Thursday?" },
+        { "id": "marnie", "from": "Marnie", "role": "Lab technician", "text": "The colour change practical on Thursday: which conditions are you testing, and who handles the solutions?",
+          "replies": [
+            { "text": "Whatever is easiest, thanks", "minutes": 2, "after": "I set out one warm tube for each group. They will see a colour, but have nothing to compare it with." },
+            { "text": "Three temperatures, eye protection, and I will pour", "minutes": 10, "after": "The trays are ready, with three temperatures and the risk assessment on top." }
+          ], "silence": "I didn’t hear back, so another class has the lab on Thursday." },
+        { "id": "tom", "from": "Tom", "role": "Learning support", "text": "Two of your learners are building their academic English. What will they need to say in this unit? I can prepare if I know today.",
+          "replies": [
+            { "text": "I will print simpler notes", "minutes": 5, "after": "Happy to help. Simpler notes won’t help them argue from data, though. What do you want to hear them say?" },
+            { "text": "Send the explanation I want to hear, the key words and a time to practise it aloud", "minutes": 15, "after": "Good. I will work on “rate” and “amount” with them on Wednesday and join their group." }
+          ], "silence": "I have nothing prepared yet, so I will come along and do what I can." },
+        { "id": "dev", "from": "Dev", "role": "Teaches the other class", "text": "Exams are close. Wouldn’t a week of notes be safer than all this model building?",
+          "replies": [
+            { "text": "Fair point. Let’s drop the model", "minutes": 2, "after": "OK. The plan says they build one, so what do we tell Ros?" },
+            { "text": "Explain what building a model lets learners show that notes don’t", "minutes": 15, "after": "I am not convinced yet, but I would like to see it. Can I sit in for Week 4?" }
+          ], "silence": "I have told my class we are doing notes. Our two classes may not line up now." }
+      ]
+    },
+    "hal": {
+      "kind": "class",
+      "name": "Twenty-Four Minds",
+      "pitch": "Teach a class whose thinking you can’t see.",
+      "intro": "You have eight half-lessons before the class starts its model of equilibrium. Every learner has an idea about what happens. You only see an idea if you do something that reveals it.",
+      "ideas": {
+        "s": "Both reactions keep going, at equal rates",
+        "p": "There must be equal amounts of everything",
+        "e": "The reaction stops",
+        "w": "It goes one way, then all the way back"
+      },
+      "first": "Friday is getting closer. What do you do first?",
+      "moves": [
+        { "id": "hands", "label": "Ask “Does everyone understand?”", "cost": 0, "what": "Takes a moment.", "after": "Twenty-three hands go up. You know as much as you did before." },
+        { "id": "bench", "label": "Listen in at one bench", "cost": 1, "what": "Shows six learners’ ideas.", "after": "You hear six learners talk it through. How different are they from the last person you asked?" },
+        { "id": "draw", "label": "Everyone draws the particles", "cost": 2, "what": "Shows all 24 ideas as they are now.", "after": "The drawings show 24 ideas. Which one would you respond to first?" },
+        { "id": "tell", "label": "Explain it clearly at the board", "cost": 2, "what": "Helps some learners. You won’t know which.", "after": "The explanation was clear and the class was quiet. Ideas you saw earlier may now be out of date.", "shifts": { "e": 2, "w": 1 } },
+        { "id": "compare", "label": "Compare two particle drawings", "cost": 3, "what": "Learners argue about which one fits the evidence.", "after": "The argument gets loud over whether equal rates means equal amounts. It targets one idea very well.", "shifts": { "p": 5 } },
+        { "id": "beads", "label": "Run the bead trays", "cost": 4, "what": "Learners swap beads each round and count them.", "after": "The counts settle while the beads keep moving. Several learners now have something to explain.", "shifts": { "e": 4, "w": 3 } },
+        { "id": "small", "label": "Small group, using what you saw", "cost": 2, "what": "Reaches up to eight learners whose ideas you have seen.", "after": "You work with learners whose ideas you had seen. Knowing the idea made the difference.", "none": "You gather a group, but you haven’t seen an idea to respond to. The time goes on guessing." }
+      ],
+      "go": "Start the model",
+      "result": "{ok} of 24 can explain equilibrium well enough to start their model. You had an up-to-date view of {known}.",
+      "low": "You would have started without knowing who was ready. What would you find out sooner next time?",
+      "high": "You could plan the first session around what you saw. What would you still want to know?"
+    },
+    "ass": {
+      "kind": "evidence",
+      "name": "Reasonable Doubt",
+      "pitch": "Find where the evidence stops supporting the mark.",
+      "intro": "Here is a second case, from Biology. A learner has 17 out of 20, and the report will say she can analyse data. Choose two pieces of evidence that don’t support each other, then name the problem. There are four to find.",
+      "evidence": [
+        { "id": "o", "label": "Outcome", "text": "Analyses and evaluates data (a Working Scientifically outcome)" },
+        { "id": "t", "label": "Task", "text": "Research one enzyme. Make a poster with a definition, three uses and a labelled diagram." },
+        { "id": "c", "label": "Marking criteria", "text": "Detailed poster: 15 to 20. Good poster: 10 to 14. Basic poster: 0 to 9." },
+        { "id": "a", "label": "Poster A", "text": "Accurate definition, three uses and a neat diagram. No data. Mark: 17." },
+        { "id": "m", "label": "Second marker", "text": "Gave Poster A 12, using the same criteria." },
+        { "id": "b", "label": "Learner B", "text": "Explained a graph of enzyme rate and temperature aloud, accurately. Plain poster, few words. Mark: 8." }
+      ],
+      "kinds": {
+        "Alignment": "Alignment asks whether outcome, task, evidence and criteria point to the same learning.",
+        "Validity": "Validity asks whether the evidence supports the claim made from it.",
+        "Reliability": "Reliability asks whether another careful marker would make the same judgement.",
+        "Fairness": "Fairness asks whether something that isn’t being assessed stopped a learner showing what they know."
+      },
+      "breaks": {
+        "ot": { "kind": "Alignment", "text": "The outcome needs data to analyse. The task never asks for any." },
+        "ao": { "kind": "Validity", "text": "A mark of 17 can’t support a claim about analysing data, because Poster A contains none." },
+        "cm": { "kind": "Reliability", "text": "“Detailed” and “good” let two careful markers land five marks apart." },
+        "bc": { "kind": "Fairness", "text": "The criteria reward poster writing. Learner B’s analysis had no way to count." }
+      },
+      "holds": {
+        "at": "These agree. Poster A did what the task asked, so the trouble started before the learner did.",
+        "ct": "These agree on a poster. Now check whether either mentions the outcome.",
+        "co": "Close. The criteria never mention data either. Trace it back to what the learners were told to do.",
+        "bo": "Learner B showed the outcome. Look for what stopped it from counting.",
+        "am": "The two marks differ. Which document let that happen?",
+        "bt": "The task limited what Learner B could show. The marks came from somewhere else, though."
+      },
+      "other": "No clear break between these two. Try each of them with something else.",
+      "already": "You have already found this one. Try another pair.",
+      "ask": "There is a break between these two. What kind?",
+      "again": "There is a break here, but look again.",
+      "end": "The mark is in doubt, and the learner isn’t at fault. If you could change one part of this task, which would repair the most?"
+    }
+  }
+}

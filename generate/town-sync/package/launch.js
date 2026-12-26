@@ -108,13 +108,14 @@ try { reveal = fitFrame(element); } catch (error) { console.error(error); reveal
 // UI-LOAD-1, kept here because the content file may be what failed. It must equal interface.UI-LOAD-1 (contracts section 7).
 const LOAD_FAILED = 'The town could not load. Anything you saved is still there. Check your connection, then close this activity and open it again.';
 try {
-  const [content, unit, { mountTown }, { createStore }, { townLinks }] = await Promise.all([
-    json('config/town/EDSE358.json'), json('config/units/EDSE358.json'),
+  const [content, games, unit, { mountTown }, { createStore }, { townLinks }] = await Promise.all([
+    json('config/town/EDSE358.json'), json('config/town/EDSE358-games.json').catch(() => null), // the town opens without its games
+    json('config/units/EDSE358.json'),
     import(at('moodle-blocks/town/town.js')), import(at('moodle-blocks/town/store.js')), import(at('moodle-blocks/town/links.js')),
   ]);
-  const css = document.createElement('link');
-  css.rel = 'stylesheet'; css.href = at('moodle-blocks/town/town.css');
-  document.head.append(css);
+  for (const href of [at('moodle-blocks/town/town.css'), at('moodle-blocks/town/games.css')]) {
+    document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href }));
+  }
   document.title = content.interface['UI-TITLE'];
 
   const moodle = findMoodle();
@@ -125,7 +126,7 @@ try {
   } else {
     const ids = moodle ?? { courseId: 'outside-moodle', userId: 'outside-moodle', api: null };
     const store = createStore({ courseId: ids.courseId, userId: ids.userId, api: ids.api });
-    mountTown(element, { content, links: townLinks(unit, content), store, week: moodle ? askedWeek(moodle) : undefined, reveal });
+    mountTown(element, { content, games, links: townLinks(unit, content), store, week: moodle ? askedWeek(moodle) : undefined, reveal });
   }
 } catch (error) {
   console.error(error);

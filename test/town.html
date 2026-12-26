@@ -31,16 +31,17 @@
   for (let n = 1; n <= 11; n++) select.add(new Option(`Week ${n}`, n, false, String(n) === week));
   select.addEventListener('change', () => select.form.submit());
 
-  const content = await (await fetch('../config/town/EDSE358.json')).json();
+  const json = async f => (await fetch(f)).json();
+  const [content, games, unit] = await Promise.all(['town/EDSE358', 'town/EDSE358-games', 'units/EDSE358'].map(f => json(`../config/${f}.json`)));
   let links = {};
   try {
     const { townLinks } = await import('../moodle-blocks/town/links.js');
-    links = townLinks(await (await fetch('../config/units/EDSE358.json')).json(), content);
+    links = townLinks(unit, content);
   } catch (e) {
     console.warn('Town preview: no links (links.js missing or failed)', e);
   }
   const store = createStore({ courseId: 'test', userId: 'test', api: null });
-  mountTown(document.getElementById('town'), { content, links, store, week: week ? Number(week) : undefined });
+  mountTown(document.getElementById('town'), { content, links, store, games, week: week ? Number(week) : undefined });
 </script>
 </body>
 </html>

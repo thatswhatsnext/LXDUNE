@@ -32,6 +32,7 @@ if ([...FACTS].sort().join() !== [...expected].sort().join()) {
 const SANDPIT_FILES = [
   'moodle-blocks/town/engine.js', 'moodle-blocks/town/art.js', 'moodle-blocks/town/store.js',
   'moodle-blocks/town/links.js', 'moodle-blocks/town/town.js', 'moodle-blocks/town/town.css',
+  'moodle-blocks/town/games.js', 'moodle-blocks/town/games.css', 'config/town/EDSE358-games.json',
   'moodle-blocks/studio-journey/illustrations.js', 'config/town/EDSE358.json', 'config/units/EDSE358.json',
 ];
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

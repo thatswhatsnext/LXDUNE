@@ -1,6 +1,7 @@
 // The town's screens (contracts section 6). Every word a student reads comes from the content file.
 import { reduce, view as viewOf, drafts as draftsOf, postText } from './engine.js';
 import { drawTown, drawCompanion } from './art.js';
+import { gameHtml, newGame, play, heard as gameHeard } from './games.js';
 
 const PALS = ['scholar', 'scout', 'tinker'];
 const STATUS = { saving: 'UI-STAT-1', saved: 'UI-STAT-2', offline: 'UI-STAT-3', paused: 'UI-STAT-4', 'browser-only': 'UI-STAT-5' };
@@ -21,14 +22,14 @@ const hasText = s => typeof s === 'string' && s.trim() !== '';
 const words = s => (String(s).trim().match(/\S+/g) || []).length;
 const msg = (m, n) => (n === 1 && m.one ? m.one : fill(m.text, { n }));
 
-function loadCss() {
-  const href = new URL('./town.css', import.meta.url).href;
+function loadCss(file) {
+  const href = new URL(file, import.meta.url).href;
   if ([...document.querySelectorAll('link[rel="stylesheet"]')].some(l => l.href === href)) return;
   const link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href });
   document.head.append(link);
 }
 
-export function mountTown(element, { content, links = {}, store, week, reveal } = {}) {
+export function mountTown(element, { content, links = {}, store, week, reveal, games } = {}) {
   const ui = content.interface;
   const t = (id, v) => fill(v && v.n === 1 && ui[`${id}-ONE`] ? ui[`${id}-ONE`] : ui[id], v);
   const places = content.places;
@@ -39,10 +40,12 @@ export function mountTown(element, { content, links = {}, store, week, reveal } 
   let tab = 'town';
   let firstScreen = true;
   let walkGroup = 0;
+  const open = {}; // games open in this visit, by place: never saved, never sent
   let status = '';
   let dead = false;
 
-  loadCss();
+  loadCss('./town.css');
+  if (games) loadCss('./games.css');
   element.classList.add('tw');
   // The announcer sits outside what render() replaces, so screen readers hear every change to it.
   // The recovery notice and the announcer sit outside what render() replaces, so each is spoken only when it changes.
@@ -168,6 +171,7 @@ export function mountTown(element, { content, links = {}, store, week, reveal } 
         ${btn(`sort:${s.id}:0`, `data-sort="${esc(s.id)}" data-v="0"`, esc(ui['UI-SORT-2']), pressed(pr.sort[s.id] === false))}</div>
         ${answer(pr.sort[s.id], s.opens, s.response)}</div>`).join('')}</div>`);
     }
+    if (games?.games[id]) h += gameHtml(games, id, open[id], { dest: w.pieces['ARC-P1'], floors: w.floors });
     h += step(++n, ui[p.pieces.length > 1 ? 'UI-PIECE-2' : 'UI-PIECE-1'], p.pieces.map(x => `<div class="tw-piece">
         <label for="tw-${x.id}">${esc(x.label)}</label>
         <textarea id="tw-${x.id}" data-k="piece:${x.id}" data-piece="${x.id}" placeholder="${esc(x.frame)}"
@@ -332,6 +336,18 @@ export function mountTown(element, { content, links = {}, store, week, reveal } 
     }
     const p = byId[current()];
     let heard = '';
+    if (d.play) {
+      const game = games.games[p.id];
+      if (d.play === 'use') return element.querySelector(`#tw-${p.pieces[0].id}`)?.focus();
+      if (d.play === 'close') delete open[p.id];
+      else open[p.id] = d.play === 'open' ? newGame(game) : play(game, open[p.id], d.play);
+      render();
+      // A button that has gone (open, close, a card just placed) hands focus to the game itself.
+      if (element.querySelector(`[data-k="${CSS.escape(d.k)}"]:not(:disabled)`)) refocus(d.k);
+      else element.querySelector('.tw-game button:not(:disabled)')?.focus({ preventScroll: true });
+      if (open[p.id]) { const text = gameHeard(game, open[p.id]); if (text) say(text); }
+      return undefined;
+    }
     if (d.pal) act({ type: 'companion', who: d.pal });
     else if (d.group) walkGroup = Number(d.group);
     else if (d.choose) {

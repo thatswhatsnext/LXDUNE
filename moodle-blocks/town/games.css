@@ -1,0 +1,33 @@
+/* The games inside places. Uses the town's own colours (town.css), light and dark. */
+.tw-game { background: var(--tw-wash); border-radius: 16px; padding: 16px 14px; display: grid; gap: 14px; }
+.tw-game .tw-say { background: var(--tw-pick); }
+.tw-game button { background: var(--tw-card); }
+.tw-game button.tw-go { background: var(--tw-plum); }
+.tw-game button[aria-pressed="true"] { background: var(--tw-pick); box-shadow: 0 0 0 1.5px var(--tw-plum); }
+.tw-game button:disabled { opacity: .55; cursor: default; }
+.tw-game small { font-size: 14px; color: var(--tw-soft); display: block; line-height: 1.4; }
+.tw-room { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; background: var(--town-town); border-radius: 12px; padding: 8px 6px; }
+.tw-room svg { display: block; width: 100%; height: auto; }
+.tw-g-no circle { fill: #fff; stroke: #6f7d78; stroke-width: 2; } .tw-g-no g { stroke: #4a5558; }
+.tw-g-s circle { fill: #2f6b3a; } .tw-g-p circle { fill: #2c6273; } .tw-g-e circle { fill: #9c3f22; } .tw-g-w circle { fill: #694488; }
+.tw-g-s, .tw-g-p, .tw-g-e, .tw-g-w { color: #fff; stroke: #fff; } .tw-g-s circle, .tw-g-p circle, .tw-g-e circle, .tw-g-w circle { stroke-width: 2; }
+.tw ul.tw-tally { list-style: none; padding: 0; margin-top: 6px; display: grid; gap: 6px; }
+.tw-tally li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 8px; align-items: center; }
+.tw-tally svg { width: 26px; height: 26px; }
+.tw-move { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; } .tw-move small { grid-column: 1 / -1; }
+.tw .tw-reply { display: flex; justify-content: space-between; gap: 12px; }
+.tw-cost { flex: none; color: var(--tw-plum); font-weight: 600; font-size: 14px; white-space: nowrap; }
+.tw-game .tw-card { background: var(--tw-card); }
+.tw-from { display: flex; gap: 10px; align-items: center; line-height: 1.35; }
+.tw-from svg { display: block; width: 44px; height: 44px; border-radius: 50%; background: var(--town-sea); }
+.tw-break { display: grid; gap: 8px; padding: 0 0 8px; }
+.tw .tw-found { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 6px; }
+.tw-wk { display: grid; grid-template-columns: 58px repeat(2, minmax(0, 1fr)); gap: 6px; align-items: stretch; }
+.tw-wk > b { align-self: center; font-size: 14px; }
+.tw-wk button, .tw-fixed, .tw-gone { font-size: 15px !important; line-height: 1.3 !important; padding: 8px 9px !important; border-radius: 12px; min-height: 58px; overflow-wrap: break-word; }
+.tw-fixed { border: 2px solid var(--tw-plum); background: var(--tw-card); }
+.tw-gone { border: 1.5px dashed var(--tw-line); color: var(--tw-soft); }
+.tw .tw-slot { border-style: dashed; color: var(--tw-soft); }
+.tw-need { display: block; font-size: 14px; font-weight: 600; color: var(--tw-c3); }
+.tw-hand { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.tw-hand button { font-size: 15px !important; line-height: 1.35 !important; }
