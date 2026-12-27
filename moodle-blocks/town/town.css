@@ -108,7 +108,7 @@
   .tw { padding: 20px 18px 40px; }
   .tw-town { grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr); align-items: start; }
   .tw-left { position: sticky; top: 12px; }
-  .tw-mapbox svg { max-height: calc(100vh - 150px); }
+  .tw-mapbox svg { max-height: max(460px, calc(var(--tw-screen, 100vh) - var(--tw-frame-top, 0px) - 100px)); }
 }
 
 .tw-panel { background: var(--tw-card); border-radius: 20px; padding: 18px 16px; display: grid; gap: 18px;
