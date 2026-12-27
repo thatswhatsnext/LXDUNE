@@ -55,7 +55,9 @@
   (() => {
     const frame = document.getElementById('scorm_object'), layout = document.getElementById('scorm_layout');
     let h = 680;
+    window.uneTicks = 0; // how many times it has run, for frame.spec.js
     const size = () => {
+      uneTicks++;
       try { h = Math.max(h, frame.contentDocument.documentElement.scrollHeight); } catch { /* not loaded yet */ }
       frame.style.height = layout.style.height = layout.style.minHeight = `${h}px`;
     };
