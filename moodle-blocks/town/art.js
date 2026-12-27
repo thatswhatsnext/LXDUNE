@@ -89,7 +89,7 @@ export function drawTown(content, view) {
   };
 
   // Ground: misty land ahead of the student clears once they cross to the Model Hall.
-  out.push(`<rect x="0" y="18" width="464" height="640" class="f-sea"/>`);
+  out.push(`<rect x="0" y="18" width="464" height="640" class="f-sea" stroke="none"/>`);
   const T = { land: ['land', 'land2', 'land3'], town: ['town', 'town2', 'town3'], mist: ['mist', 'mist2', 'mist3'], water: ['water', 'water2', 'water3'] };
   M.forEach((row, r) => [...row].forEach((ch, c) => {
     const [x, y] = pos(c, r), h = hex(x, y, 1), id = K[ch];
