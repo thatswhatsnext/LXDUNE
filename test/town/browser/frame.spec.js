@@ -21,8 +21,8 @@ test.beforeEach(({}, info) => { test.skip(!PROJECTS.includes(info.project.name),
 
 const heightFor = width => (width < 768 ? 780 : 900);
 
-async function open(page, width, query = '') {
-  await page.setViewportSize({ width, height: heightFor(width) });
+async function open(page, width, query = '', height = heightFor(width)) {
+  await page.setViewportSize({ width, height });
   await page.route('**/generate/town-sync/package/launch.js', r => r.fulfill({ contentType: 'text/javascript', body: launcher }));
   await page.goto(`test/town/browser/scorm-host.html${query}`);
   await expect(page.frameLocator('iframe').locator('[data-place="arc"]').first(), `${LAUNCH}: the town did not load in the frame`).toBeVisible();
@@ -89,6 +89,17 @@ async function expectLanded(page, label) {
   expect(Math.abs(top - (HEADER + 8)), `${LAUNCH} / ${TOWN_JS}: ${label}: the place's top is at ${top} px on screen, not ${HEADER + 8} px (reveal)`).toBeLessThanOrEqual(SLACK);
 }
 
+/** How far Moodle's page is scrolled, by the window or by #page. */
+const scrolled = page => page.evaluate(() => scrollY + document.getElementById('page').scrollTop);
+
+/** After choosing a place: either reveal left the page alone because the place's top was already in view below the
+ *  header and in the top half of the window, or it landed the place --tw-frame-top + 8 px down (contracts section 7). */
+async function expectRevealed(page, before, label) {
+  if (await scrolled(page) !== before) return expectLanded(page, label);
+  const [top, half] = [await panelTop(page), await page.evaluate(() => innerHeight / 2)];
+  expect(top >= HEADER && top <= half, `${LAUNCH} / ${TOWN_JS}: ${label}: the page did not scroll, but the place's top is at ${top} px, not between the ${HEADER} px header and the middle of the window`).toBe(true);
+}
+
 /** Scrolls Moodle's page to its end: the bottom of the town must be on screen. */
 async function expectBottomReachable(page, label) {
   const below = await page.evaluate(() => {
@@ -132,10 +143,11 @@ test.describe("after UNE's script has stopped", () => {  const pages = new Map()
       const page = pages.get(`${width}${ios}`);
       expect((await measure(page)).uneStopped, `${HOST}: UNE's script is still running`).toBe(true);
       const before = (await expectFits(page, `${label}, first place`)).body;
+      const y = await scrolled(page);
       await choose(page, LONG, `${label}, Week 5`);
       const m = await expectFits(page, `${label}, Week 5`);
       expect(m.body, `${HOST}: Week 5's place is not clearly taller than the first, so this check proves nothing`).toBeGreaterThan(before + 100);
-      await expectLanded(page, `${label}, Week 5`);
+      await expectRevealed(page, y, `${label}, Week 5`);
       if (ios) await expectWheelMovesPage(page, label);
       await expectBottomReachable(page, label);
       await expectSettles(page, label);
@@ -155,13 +167,14 @@ for (const width of WIDTHS) {
 
 // The window scrolls Moodle's page, or #page does (contracts section 7: reveal scrolls whichever box does).
 for (const width of WIDTHS) for (const [scroller, query] of [['window', ''], ['#page', '?scroll=page']]) for (const motion of ['no-preference', 'reduce']) {
-  test(`${LAUNCH}, ${TOWN_JS} and ${CSS}: at ${width} px, ${scroller} scrolling, motion ${motion}, choosing Week 5 lands its place ${HEADER + 8} px down, clear of Moodle's header`, async ({ page }) => {
+  test(`${LAUNCH}, ${TOWN_JS} and ${CSS}: at ${width} px, ${scroller} scrolling, motion ${motion}, choosing Week 5 lands its place ${HEADER + 8} px down, clear of Moodle's header, unless its top was already in view`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: motion });
     await open(page, width, query);
     if (query) expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight), `${HOST}: with ?scroll=page the window can still scroll`).toBe(true);
     await expectFits(page, `${width} px`);
+    const y = await scrolled(page);
     await choose(page, 'hal', `${width} px, ${scroller} scrolling, Week 5`);
-    await expectLanded(page, `${width} px, ${scroller} scrolling, Week 5`);
+    await expectRevealed(page, y, `${width} px, ${scroller} scrolling, Week 5`);
     const margin = await page.frameLocator('iframe').locator('.tw-panel').filter({ visible: true }).first().evaluate(el => getComputedStyle(el).scrollMarginTop);
     expect(margin, `${CSS}: .tw-panel scroll-margin-top is not --tw-frame-top + 8px`).toBe(`${HEADER + 8}px`);
   });
@@ -262,3 +275,153 @@ for (const width of [939, 940]) {
     await expectFits(page, `frame ${width} px wide`);
   });
 }
+
+// Steve's three gate 3 follow-ups (contracts sections 6, 7 and 11, 27 December 2026), on a 1366 × 768 laptop.
+const LAPTOP = [1366, 768];
+const places = JSON.parse(readFileSync(new URL('config/town/EDSE358.json', root), 'utf8')).places;
+const visiblePanel = page => page.frameLocator('iframe').locator('.tw-panel').filter({ visible: true });
+
+/** The wide map: its SVG's height on screen, the smallest place name's size on screen, and --tw-screen on #town. */
+const mapNow = page => page.evaluate(names => {
+  const f = document.getElementById('scorm_object');
+  const town = f.contentDocument.getElementById('town');
+  const svg = [...f.contentDocument.querySelectorAll('svg')].find(s => s.querySelector('[data-place]')); // the map
+  const labels = [...svg.querySelectorAll('text')].filter(t => names.includes(t.textContent.trim()));
+  return {
+    wide: f.contentWindow.matchMedia('(min-width: 940px)').matches,
+    height: svg.getBoundingClientRect().height,
+    smallest: Math.min(...labels.map(t => parseFloat(getComputedStyle(t).fontSize) * t.getScreenCTM().a)),
+    labels: labels.length,
+    screen: town.style.getPropertyValue('--tw-screen').trim() || getComputedStyle(town).getPropertyValue('--tw-screen').trim(),
+    inner: innerHeight,
+  };
+}, places.map(p => p.name));
+
+test(`${LAUNCH} and ${CSS}: at 1366 × 768, the wide map fits in Moodle's window below the header, place names are 13 px or larger, and --tw-screen follows the window, not the frame`, async ({ page }) => {
+  await open(page, LAPTOP[0], '', LAPTOP[1]);
+  await expectFits(page, '1366 × 768');
+  const m = await mapNow(page);
+  expect(m.wide, `${HOST}: the frame is not in the wide layout (940 px and wider), so this check proves nothing`).toBe(true);
+  expect(m.labels, `${TOWN_JS}: the map does not show every place's name as text`).toBe(places.length);
+  expect.soft(m.screen, `${LAUNCH}: --tw-screen on #town is not the Moodle window's innerHeight`).toBe(`${m.inner}px`);
+  expect.soft(m.height, `${CSS}: the map is ${m.height} px tall, more than the ${m.inner - HEADER} px of Moodle's window below its header`).toBeLessThanOrEqual(m.inner - HEADER);
+  expect.soft(m.smallest, `${CSS}: a place name on the map is ${m.smallest.toFixed(1)} px, smaller than 13 px`).toBeGreaterThanOrEqual(13);
+  // Week 5 makes the frame much taller: the map must not grow with it.
+  const frameBefore = (await measure(page)).frame;
+  await choose(page, 'hal', '1366 × 768, Week 5');
+  expect((await expectFits(page, '1366 × 768, Week 5')).frame, `${HOST}: Week 5 did not make the frame taller, so this check proves nothing`).toBeGreaterThan(frameBefore + 100);
+  expect(Math.abs((await mapNow(page)).height - m.height), `${CSS}: the map's height changed when the frame grew; it follows the frame, not the screen`).toBeLessThanOrEqual(1);
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await expect.poll(async () => (await mapNow(page)).screen, { message: `${LAUNCH}: --tw-screen did not follow the Moodle window to 900 px` }).toBe('900px');
+  const tall = await mapNow(page);
+  expect.soft(tall.height, `${CSS}: at 1366 × 900 the map is ${tall.height} px, taller than Moodle's window below its header`).toBeLessThanOrEqual(900 - HEADER);
+  expect.soft(tall.smallest, `${CSS}: at 1366 × 900 a place name is smaller than 13 px`).toBeGreaterThanOrEqual(13);
+});
+
+test(`${LAUNCH}: at 1366 × 768, choosing a place whose top is already below the header and in the top half of the window leaves the Moodle page where it is`, async ({ page }) => {
+  await open(page, LAPTOP[0], '', LAPTOP[1]);
+  await expectFits(page, '1366 × 768');
+  await page.evaluate(by => scrollBy(0, by), (await panelTop(page)) - (HEADER + 150)); // the place's top 150 px below the header
+  const [y, top] = [await scrolled(page), await panelTop(page)];
+  expect(top >= HEADER && top <= LAPTOP[1] / 2, `${HOST}: the place's top (${top} px) is not below the header and in the top half, so this check proves nothing`).toBe(true);
+  const before = await visiblePanel(page).first().innerHTML();
+  // The first place on the map that is wholly on screen, so choosing it needs no scroll to reach it.
+  const target = await page.evaluate(header => {
+    const f = document.getElementById('scorm_object');
+    const ft = f.getBoundingClientRect().top;
+    return [...f.contentDocument.querySelectorAll('svg [data-place]')].find(a => {
+      const r = a.getBoundingClientRect();
+      return a.dataset.place !== 'arc' && ft + r.top >= header && ft + r.bottom <= innerHeight;
+    })?.dataset.place;
+  }, HEADER);
+  expect(target, `${HOST}: no place on the map is on screen to choose`).toBeTruthy();
+  await choose(page, target, `1366 × 768, ${target}`);
+  expect(await visiblePanel(page).first().innerHTML(), `${HOST}: the place chosen was already open, so this check proves nothing`).not.toBe(before);
+  expect(await scrolled(page), `${LAUNCH}: the place's top was already in view at ${top} px, but reveal scrolled the Moodle page`).toBe(y);
+});
+
+const hall = places.findIndex(p => p.id === 'hal');
+for (const [width, height] of [[390, 780], LAPTOP]) for (const ios of [false, true]) {
+  const label = `${width} × ${height}${ios ? ', iOS' : ''}`;
+  test(`${LAUNCH}: ${label}: pressing Next at the bottom of the Model Hall lands the next place's top ${HEADER + 8} px down`, async ({ page }) => {
+    const next = places[hall + 1];
+    const name = ui['UI-NAV-1'].replace('{place}', next.name);
+    await open(page, width, ios ? '?ios=1' : '', height);
+    await choose(page, 'hal', `${label}, Week 5`);
+    await expectFits(page, `${label}, Week 5`);
+    // The bottom of the Model Hall's place at the bottom of the window, as after reading it through.
+    await page.evaluate(() => {
+      const f = document.getElementById('scorm_object');
+      const panel = [...f.contentDocument.querySelectorAll('.tw-panel')].find(p => p.getClientRects().length);
+      scrollBy(0, f.getBoundingClientRect().top + panel.getBoundingClientRect().bottom - innerHeight);
+    });
+    const button = visiblePanel(page).getByRole('button', { name });
+    await expect(button, `${TOWN_JS}: ${label}: the Model Hall's "${name}" button is not on screen at the bottom of its place`).toBeInViewport();
+    await button.click();
+    const settled = async () => { const a = await panelTop(page); await page.waitForTimeout(200); return a !== null && a === await panelTop(page); };
+    await expect.poll(settled, { message: `${LAUNCH} / ${TOWN_JS}: ${label}: the page never stops scrolling after Next` }).toBe(true);
+    await expect(visiblePanel(page), `${TOWN_JS}: ${label}: Next did not open the ${next.name}`).toContainText(next.name);
+    const top = await panelTop(page);
+    expect(Math.abs(top - (HEADER + 8)), `${LAUNCH} / ${TOWN_JS}: ${label}: after Next the ${next.name}'s top is at ${top} px on screen, not ${HEADER + 8} px`).toBeLessThanOrEqual(2);
+  });
+}
+
+// Until #town has content, fitFrame leaves Moodle's height alone (contracts section 7): never 0 px on a slow load.
+const UNE_START = 680; // the height UNE's script in scorm-host.html starts from, and keeps while the town is empty
+
+/** Records, on Moodle's page, the frame's and #scorm_layout's height on every frame drawn and every style change. */
+const recordHeights = page => page.addInitScript(() => {
+  if (window !== window.top) return;
+  window.heights = [];
+  addEventListener('DOMContentLoaded', () => {
+    const frame = document.getElementById('scorm_object'), layout = document.getElementById('scorm_layout');
+    const empty = () => { try { const t = frame.contentDocument.getElementById('town'); return t ? !t.childElementCount && !t.textContent.trim() : null; } catch { return null; } };
+    const note = how => heights.push({ how, empty: empty(), frame: frame.getBoundingClientRect().height, layout: layout.getBoundingClientRect().height, styles: [frame.style.height, frame.style.minHeight, layout.style.height, layout.style.minHeight] });
+    const draw = () => { note('drawn'); requestAnimationFrame(draw); };
+    requestAnimationFrame(draw);
+    const watch = new MutationObserver(() => note('style'));
+    for (const el of [frame, layout]) watch.observe(el, { attributes: true, attributeFilter: ['style'] });
+  });
+});
+
+for (const slow of ['config/town/EDSE358.json', 'moodle-blocks/town/town.js']) {
+  test(`${LAUNCH}: at 390 px, with ${slow} slow to arrive, the frame keeps Moodle's height while loading, never 0 px, then fits the town`, async ({ page }) => {
+    await recordHeights(page);
+    await page.route(`**/${slow}`, async r => { await new Promise(done => setTimeout(done, 2000)); await r.continue(); });
+    await open(page, 390);
+    await expectFits(page, `390 px, after a slow ${slow}`);
+    const all = await page.evaluate(() => heights);
+    const loading = all.filter(h => h.empty === true);
+    expect(loading.filter(h => h.how === 'style').length, `${HOST}: UNE's script did not change the style while the town was loading, so this check proves nothing`).toBeGreaterThan(1);
+    const zero = all.find(h => h.frame <= 0 || h.layout <= 0 || h.styles.includes('0px'));
+    expect(zero, `${LAUNCH}: the frame or #scorm_layout was 0 px (${JSON.stringify(zero)})`).toBeUndefined();
+    const shrunk = loading.find(h => h.frame < UNE_START - SLACK || h.layout < UNE_START - SLACK);
+    expect(shrunk, `${LAUNCH}: while #town was empty the frame or #scorm_layout lost Moodle's ${UNE_START} px height (${JSON.stringify(shrunk)})`).toBeUndefined();
+  });
+}
+
+/** The frame fits a message that stands in for the town, and is not 0 px. */
+async function expectFitsMessage(page, label) {
+  const m = await expectFits(page, label);
+  expect(m.frame, `${LAUNCH}: ${label}: the frame is 0 px`).toBeGreaterThan(0);
+  expect(m.body, `${LAUNCH}: ${label}: the town's body is 0 px, so the message is not shown`).toBeGreaterThan(0);
+}
+
+async function openPlain(page, query = '') {
+  await page.setViewportSize({ width: 390, height: 780 });
+  await page.route('**/generate/town-sync/package/launch.js', r => r.fulfill({ contentType: 'text/javascript', body: launcher }));
+  await page.goto(`test/town/browser/scorm-host.html${query}`);
+}
+
+test(`${LAUNCH}: at 390 px, with the content file missing, the frame fits UI-LOAD-1 and is not 0 px`, async ({ page }) => {
+  await page.route('**/config/town/EDSE358.json', r => r.fulfill({ status: 404, body: 'Not found' }));
+  await openPlain(page);
+  await expect(page.frameLocator('iframe').getByRole('alert'), `${LAUNCH}: UI-LOAD-1 is not shown`).toHaveText(ui['UI-LOAD-1']);
+  await expectFitsMessage(page, 'content file missing');
+});
+
+test(`${LAUNCH}: at 390 px, with the account unknown, the frame fits UI-STAT-4 and is not 0 px`, async ({ page }) => {
+  await openPlain(page, '?user=none');
+  await expect(page.frameLocator('iframe').getByText(ui['UI-STAT-4']).first(), `${LAUNCH}: UI-STAT-4 is not shown`).toBeVisible();
+  await expectFitsMessage(page, 'account unknown');
+});
