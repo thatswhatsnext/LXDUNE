@@ -45,3 +45,11 @@ test(`${A}: drawCompanion draws each companion in each mood, reusing the studio-
   }
   assert.match(readText('moodle-blocks/town/art.js'), /from\s+['"]\.\.\/studio-journey\/illustrations\.js['"]/, 'art.js does not import illustrations.js');
 });
+
+test(`${A}: the sea is drawn without an outline (stroke="none" on the f-sea rect)`, () => {
+  for (const [name, v] of Object.entries(samples)) {
+    const sea = art.drawTown(content, v).match(/<rect\b[^>]*\bclass="[^"]*\bf-sea\b[^"]*"[^>]*>/g) || [];
+    assert.ok(sea.length, `${name}: no f-sea rect on the map`);
+    for (const r of sea) assert.match(r, /\bstroke="none"/, `${name}: the sea rect gets the s-ink outline: ${r}`);
+  }
+});

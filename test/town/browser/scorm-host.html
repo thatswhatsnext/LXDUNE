@@ -2,19 +2,20 @@
 <html lang="en-AU">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Town checks: mock Moodle player</title>
 <style>
-  /* UNE's Moodle 4.5 player page (measured by Steve, 27 December 2026): a fixed 60 px header, then #scormpage with
-     wrappers, then an inline frame (so a gap of about 5 px under it) that UNE's script below sizes. The outer page scrolls. */
+  /* UNE's Moodle 4.5 player page at desktop width (measured by Steve, 27 December 2026, contracts section 7): a fixed
+     61 px header, then #scormpage with wrappers, then an inline frame that UNE's script below sizes. #scorm_content has
+     no fixed height and visible overflow. The document scrolls, not #page. */
   body{margin:0;font-family:sans-serif}
-  nav.navbar.fixed-top{position:fixed;top:0;left:0;right:0;height:60px;background:#1d2125;color:#fff;z-index:1030}
-  #page{margin-top:60px;padding:0 8px}
-  /* ?scroll=page: #page is the scrolling box and the window does not scroll. */
-  body.page-scrolls{overflow:hidden;height:100vh;padding-top:60px;box-sizing:border-box}
-  body.page-scrolls #page{margin-top:0;height:calc(100vh - 60px);overflow-y:auto}
-  iframe#scorm_object{border:0;width:100%}
-  /* #scorm_content fills #scorm_layout, whose height UNE's script sets, so the frame's inline gap overflows it. */
-  #scorm_content{height:100%}
-  /* Moodle's iPhone and iPad rule; ?ios=1 puts the ios class on body, as Moodle does. */
-  .ios #scormpage #scorm_content{overflow:scroll}
+  nav.navbar.fixed-top{position:fixed;top:0;left:0;right:0;height:61px;background:#1d2125;color:#fff;z-index:1030}
+  #page{margin-top:61px;padding:0 8px}
+  /* ?scroll=page: #page is the scrolling box and the window does not scroll (a variant, not UNE's desktop page). */
+  body.page-scrolls{overflow:hidden;height:100vh;padding-top:61px;box-sizing:border-box}
+  body.page-scrolls #page{margin-top:0;height:calc(100vh - 61px);overflow-y:auto}
+  /* shortcut: the frame's height before UNE's script first runs is assumed (680 px); ask Steve if it matters. */
+  iframe#scorm_object{border:0;width:100%;height:680px}
+  /* Moodle's iPhone and iPad rule; ?ios=1 puts the ios class on body, as Moodle does. There #scorm_content fills
+     #scorm_layout, whose height UNE's script sets, so the frame's inline gap of about 5 px overflows it and it scrolls. */
+  .ios #scormpage #scorm_content{height:100%;overflow:scroll}
 </style></head>
 <body class="course-5 cmid-9">
 <nav class="navbar fixed-top" aria-label="Site">Moodle</nav>
@@ -48,22 +49,22 @@
 <p>Below the activity.</p>
 </div>
 <script>
-  // UNE's player script (contracts section 7): every 500 ms for 10 seconds it sets height on #scorm_object, and height
-  // and min-height on #scorm_layout, then stops. It only ever grows its own value, from 680 px.
-  // shortcut: what it grows to is assumed (the town page's height, so the first place shown fits); ask Steve if UNE's
-  // real script measures something else.
+  // UNE's player script at desktop width (contracts section 7): every 500 ms, 20 times (10 seconds), it sets height on
+  // #scorm_object, and height and min-height on #scorm_layout, to the largest of body.scrollHeight, body.offsetHeight,
+  // html.clientHeight, html.scrollHeight and html.offsetHeight of the frame's document, then stops.
   (() => {
     const frame = document.getElementById('scorm_object'), layout = document.getElementById('scorm_layout');
-    let h = 680;
     window.uneTicks = 0; // how many times it has run, for frame.spec.js
     const size = () => {
       uneTicks++;
-      try { h = Math.max(h, frame.contentDocument.documentElement.scrollHeight); } catch { /* not loaded yet */ }
-      frame.style.height = layout.style.height = layout.style.minHeight = `${h}px`;
+      try {
+        const doc = frame.contentDocument, html = doc.documentElement, body = doc.body;
+        const h = Math.max(body.scrollHeight, body.offsetHeight, html.clientHeight, html.scrollHeight, html.offsetHeight);
+        frame.style.height = layout.style.height = layout.style.minHeight = `${h}px`;
+      } catch { /* not loaded yet */ }
+      if (uneTicks === 20) { clearInterval(timer); window.uneStopped = true; }
     };
-    size();
     const timer = setInterval(size, 500);
-    setTimeout(() => { clearInterval(timer); window.uneStopped = true; }, 10000);
   })();
 </script>
 </body>

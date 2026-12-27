@@ -11,7 +11,7 @@ const CSS = 'moodle-blocks/town/town.css (town-interface)';
 const TOWN_JS = 'moodle-blocks/town/town.js (town-interface)';
 const HOST = 'test/town/browser/scorm-host.html (town-testing)';
 const launcher = readFileSync(new URL('generate/town-sync/package/launch.js', root), 'utf8').replace("'__FILES__'", "'../../../'");
-const HEADER = 60; // nav.navbar.fixed-top in scorm-host.html
+const HEADER = 61; // nav.navbar.fixed-top in scorm-host.html, as on UNE's player page
 const SLACK = 4; // px
 const WIDTHS = [390, 768, 1240];
 const LONG = 'hal'; // Week 5, the Model Hall: its place is about 850 px taller than the first place shown, at every width
@@ -329,20 +329,58 @@ test(`${LAUNCH}: at 1366 × 768, choosing a place whose top is already below the
   const [y, top] = [await scrolled(page), await panelTop(page)];
   expect(top >= HEADER && top <= LAPTOP[1] / 2, `${HOST}: the place's top (${top} px) is not below the header and in the top half, so this check proves nothing`).toBe(true);
   const before = await visiblePanel(page).first().innerHTML();
-  // The first place on the map that is wholly on screen, so choosing it needs no scroll to reach it.
-  const target = await page.evaluate(header => {
-    const f = document.getElementById('scorm_object');
-    const ft = f.getBoundingClientRect().top;
-    return [...f.contentDocument.querySelectorAll('svg [data-place]')].find(a => {
-      const r = a.getBoundingClientRect();
-      return a.dataset.place !== 'arc' && ft + r.top >= header && ft + r.bottom <= innerHeight;
-    })?.dataset.place;
-  }, HEADER);
+  const target = await placeOnScreen(page);
   expect(target, `${HOST}: no place on the map is on screen to choose`).toBeTruthy();
   await choose(page, target, `1366 × 768, ${target}`);
   expect(await visiblePanel(page).first().innerHTML(), `${HOST}: the place chosen was already open, so this check proves nothing`).not.toBe(before);
   expect(await scrolled(page), `${LAUNCH}: the place's top was already in view at ${top} px, but reveal scrolled the Moodle page`).toBe(y);
 });
+
+/** The first place on the map, other than those in `except`, that is wholly on screen below the header, so choosing it needs no scroll to reach it. */
+const placeOnScreen = (page, except = ['arc']) => page.evaluate(([header, except]) => {
+  const f = document.getElementById('scorm_object');
+  const ft = f.getBoundingClientRect().top;
+  return [...f.contentDocument.querySelectorAll('svg [data-place]')].find(a => {
+    const r = a.getBoundingClientRect();
+    return !except.includes(a.dataset.place) && ft + r.top >= header && ft + r.bottom <= innerHeight;
+  })?.dataset.place;
+}, [HEADER, except]);
+
+/** Scrolls Moodle's page by `by` px: #page when it is the scrolling box (?scroll=page), otherwise the window. */
+const scrollMoodle = (page, by) => page.evaluate(by => {
+  const p = document.getElementById('page');
+  if (getComputedStyle(p).overflowY === 'auto') p.scrollTop += by; else scrollBy(0, by);
+}, by);
+
+// progress.md item 11: reveal's skip zone is the top half of the window, not all of it (a place whose top is in view
+// in the bottom half still scrolls, so a full-window limit fails), and the wide layout lands strictly with #page
+// scrolling too. Each start is set outside the skip zone after leaving the first screen, whose extra content moves the
+// place up when a place is chosen. At 1366 × 768 a place's top cannot then be in the bottom half (it is at most about
+// 290 px down), so the bottom-half start runs at phone width, where the map sits above the place.
+for (const [scroller, query] of [['window', ''], ['#page', '?scroll=page']]) for (const [[width, height], want] of [[[390, 780], 0.6], [LAPTOP, null]]) {
+  const start = want ? 'in view in the bottom half of the window' : 'under the header';
+  const label = `${width} × ${height}, ${scroller} scrolling, top ${start}`;
+  test(`${LAUNCH}: ${label}: choosing a place still scrolls and lands its top ${HEADER + 8} px down`, async ({ page }) => {
+    await open(page, width, query, height);
+    await expectFits(page, label);
+    if (!want) expect((await mapNow(page)).wide, `${HOST}: the frame is not in the wide layout (940 px and wider), so this check proves nothing`).toBe(true);
+    if (query) expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight), `${HOST}: with ?scroll=page the window can still scroll`).toBe(true);
+    await choose(page, 'hal', `${label}, leaving the first screen`);
+    await scrollMoodle(page, (await panelTop(page)) - (want ? Math.round(height * want) : HEADER - 40));
+    const top = await panelTop(page);
+    if (want) expect(top > height / 2 + 16 && top < height - 16, `${HOST}: the place's top (${top} px) is not in view in the bottom half of the window, so this check cannot tell the half-window limit from a full-window one`).toBe(true);
+    else expect(top < HEADER - 16, `${HOST}: the place's top (${top} px) is not under the header, so this check proves nothing`).toBe(true);
+    const target = await placeOnScreen(page, ['arc', 'hal']);
+    expect(target, `${HOST}: no place on the map is on screen to choose`).toBeTruthy();
+    const y = await choose(page, target, `${label}, ${target}`);
+    await expect(visiblePanel(page), `${TOWN_JS}: ${label}: choosing ${target} did not open its place`).toContainText(places.find(p => p.id === target).name);
+    const moved = await scrolled(page) - y;
+    expect(moved, `${LAUNCH}: ${label}: the place's top was at ${top} px, outside the top half below the header, but reveal left the Moodle page where it was`).not.toBe(0);
+    await expectLanded(page, label);
+    // reveal judged the top where this check set it: it scrolled by (that top - the landing), so the start held.
+    expect(Math.abs(moved + (await panelTop(page)) - top), `${HOST}: ${label}: the place's top moved from ${top} px before reveal judged it, so this check proves nothing`).toBeLessThanOrEqual(SLACK);
+  });
+}
 
 const hall = places.findIndex(p => p.id === 'hal');
 for (const [width, height] of [[390, 780], LAPTOP]) for (const ios of [false, true]) {
@@ -371,7 +409,7 @@ for (const [width, height] of [[390, 780], LAPTOP]) for (const ios of [false, tr
 }
 
 // Until #town has content, fitFrame leaves Moodle's height alone (contracts section 7): never 0 px on a slow load.
-const UNE_START = 680; // the height UNE's script in scorm-host.html starts from, and keeps while the town is empty
+const UNE_START = 680; // the frame's height in scorm-host.html before UNE's script runs; the script keeps it while the town is empty
 
 /** Records, on Moodle's page, the frame's and #scorm_layout's height on every frame drawn and every style change. */
 const recordHeights = page => page.addInitScript(() => {
