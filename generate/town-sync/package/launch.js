@@ -65,8 +65,9 @@ function fitFrame(town) {
   if (content) content.style.overflow = 'visible';
   const fit = () => {
     try {
-      if (town.hasChildNodes()) {
-        const px = `${Math.ceil(document.body.getBoundingClientRect().height)}px`;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (town.hasChildNodes() && height > 0) { // never 0 px: mountTown's empty shell measures 0 until the save loads
+        const px = `${height}px`;
         for (const el of [frame, layout]) if (el) for (const k of ['height', 'minHeight']) if (el.style[k] !== px) el.style[k] = px; // write only on change: no loop
       }
       const doc = frame.ownerDocument, view = doc.defaultView;
