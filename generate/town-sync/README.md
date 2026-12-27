@@ -34,7 +34,6 @@ In the Unit (or a sandpit Unit), add an activity: **SCORM package**. Upload the 
 | Appearance, Show more | Student skip content structure page | Always |
 | Appearance, Show more | Disable preview mode | Yes |
 | Appearance, Show more | Display course structure in player | Hidden |
-| Appearance, Show more | Show Navigation | No |
 | Grade | Grading method | Highest grade |
 | Grade | Maximum grade | 0 |
 | Attempts management | Number of attempts | 1 |
@@ -110,7 +109,7 @@ completed, and would open in review mode, where nothing saves.
     "Progress is not reaching Moodle. Close this activity and open it again." Reopening the activity saves
     to Moodle again.
 
-    If the page shows no Moodle link (with the course structure hidden and navigation off, it may not), copy
+    If the page shows no Moodle link (with the course structure hidden, it may not), copy
     the Unit's address from another tab beforehand, paste it into the address bar of the same tab and open it,
     then press Back.
 12. **If the town's files fail to load.** The activity shows "The town could not load. Anything you saved
