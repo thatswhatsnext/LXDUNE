@@ -46,9 +46,10 @@ function askedWeek({ courseId, userId, cmid }) {
 }
 
 // Contracts section 7, "Frame height". At every width the frame and #scorm_layout grow to the town's height, so
-// nothing is cut off and a swipe scrolls the Moodle page; re-fits when UNE's player script rewrites their size. Also
-// gives #town --tw-frame-top, the height of Moodle's fixed header, so a place scrolled to stays clear of it. Does
-// nothing outside Moodle.
+// nothing is cut off and a swipe scrolls the Moodle page; re-fits when UNE's player script rewrites their size. Until
+// #town has content it leaves Moodle's height alone, so a slow load never shrinks the frame. Also gives #town
+// --tw-frame-top, the height of Moodle's fixed header, so a place scrolled to stays clear of it, and --tw-screen, the
+// Moodle window's height, which caps the wide map (never the frame's height). Does nothing outside Moodle.
 function fitFrame(town) {
   let frame;
   try { frame = window.frameElement; } catch { return; }
@@ -64,9 +65,13 @@ function fitFrame(town) {
   if (content) content.style.overflow = 'visible';
   const fit = () => {
     try {
-      const px = `${Math.ceil(document.body.getBoundingClientRect().height)}px`;
-      for (const el of [frame, layout]) if (el) for (const k of ['height', 'minHeight']) if (el.style[k] !== px) el.style[k] = px; // write only on change: no loop
+      if (town.hasChildNodes()) {
+        const px = `${Math.ceil(document.body.getBoundingClientRect().height)}px`;
+        for (const el of [frame, layout]) if (el) for (const k of ['height', 'minHeight']) if (el.style[k] !== px) el.style[k] = px; // write only on change: no loop
+      }
       const doc = frame.ownerDocument, view = doc.defaultView;
+      const screen = `${view.innerHeight}px`;
+      if (town.style.getPropertyValue('--tw-screen') !== screen) town.style.setProperty('--tw-screen', screen);
       let top = 0;
       for (const el of doc.querySelectorAll('.fixed-top, body > *, header, nav, #page-header')) {
         const box = el.getBoundingClientRect();
@@ -79,6 +84,8 @@ function fitFrame(town) {
   fit();
   new ResizeObserver(fit).observe(document.body);
   new MutationObserver(fit).observe(layout ?? frame, { attributes: true, attributeFilter: ['style'] });
+  new MutationObserver(fit).observe(town, { childList: true }); // first content may not change the body's height
+  frame.ownerDocument.defaultView.addEventListener('resize', fit);
 
   // reveal for mountTown (contracts sections 6 and 7). Choosing a place makes the town taller and scrolls at once,
   // before the ResizeObserver runs, so fit first; then scroll the Moodle page ourselves, because Chromium ignores
@@ -92,8 +99,10 @@ function fitFrame(town) {
       while (box && box !== doc.body && box !== doc.documentElement &&
         !(/auto|scroll|overlay/.test(view.getComputedStyle(box).overflowY) && box.scrollHeight > box.clientHeight)) box = box.parentElement;
       if (!box || box === doc.body || box === doc.documentElement) box = doc.scrollingElement;
-      const want = (parseFloat(town.style.getPropertyValue('--tw-frame-top')) || 0) + 8;
+      const header = parseFloat(town.style.getPropertyValue('--tw-frame-top')) || 0;
       const now = frame.getBoundingClientRect().top + frame.clientTop + el.getBoundingClientRect().top;
+      if (now >= header && now <= view.innerHeight / 2) return; // top already in view below the header: leave the page still
+      const want = header + 8;
       box.scrollBy({ top: now - want, behavior });
     } catch {
       el.scrollIntoView({ behavior, block: 'start' });
