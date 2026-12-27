@@ -272,6 +272,12 @@ player script sets `height` on `#scorm_object` and `height` and `min-height` on 
 sets `overflow: scroll`, and the inline frame leaves a gap of about 5 px. So a town that grows after those 10 seconds
 is cut off, at every width, and on iOS a swipe scrolls that inner box rather than the page.
 
+At desktop width (Steve, measured on UNE's real player, 27 December 2026): the script sets the frame and
+`#scorm_layout` to the largest of `body.scrollHeight`, `body.offsetHeight`, `html.clientHeight`, `html.scrollHeight`
+and `html.offsetHeight`, every 500 ms, 20 times. `#scorm_content` has no fixed height and visible overflow. The
+document scrolls, not `#page`. Moodle's fixed header is 61 px. The test page (`test/town/browser/scorm-host.html`)
+matches this at desktop width.
+
 At **every width**, `launch.js` (`fitFrame`, Steve's change of 27 December 2026):
 - does nothing when `window.frameElement` cannot be reached or `ResizeObserver` is missing, leaving Moodle's size;
 - sets `display: block` on the frame, and `overflow: visible` on `#scorm_content` when it is in the chain;
@@ -373,4 +379,5 @@ The four routes, from how students used the unit in T2 2026:
 | 25 December 2026 | `mountTown` takes an optional `reveal(el, { smooth })`; `launch.js` gives it in Moodle so a place lands clear of Moodle's header in Chromium as well as WebKit (sections 6 and 7) | `town-interface`, `town-moodle`, `town-testing` |
 | 27 December 2026 | Frame height corrected from UNE's real player: fit at every width, set `height` and `min-height` on the frame and `#scorm_layout`, re-fit when UNE's script changes them, `overflow: visible` on `#scorm_content` for iOS; `town.js` calls `reveal` at every width (sections 6 and 7) | `town-moodle`, `town-interface`, `town-testing` |
 | 27 December 2026 | Gate 3, Steve's three follow-ups: `--tw-screen` from the Moodle window caps the wide map (sections 6 and 7); `reveal` skips the scroll when the place's top is already in view below the header and in the top half of the window (sections 6 and 7); `fitFrame` leaves Moodle's height alone until `#town` has content, and never writes 0 px (section 7). No sticky map | `town-moodle`, `town-interface`, `town-testing` |
+| 27 December 2026 | Gate 3 passed. Section 7 records UNE's real player at desktop width (the script's five measures, 20 runs, no fixed height on `#scorm_content`, the document scrolls, 61 px header); the test page matches it | `town-testing` |
 
