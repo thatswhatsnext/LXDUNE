@@ -187,7 +187,13 @@ mountTown(element, { content, links, store, week, reveal })   // → { destroy()
 - `reveal` (optional, added 25 December 2026): `reveal(el, { smooth })` scrolls `el` into view on the page
   around the town. When it is given, `town.js` calls it instead of `el.scrollIntoView` wherever it scrolls to a
   place, at every width (27 December 2026), passing `smooth: false` when the student asks for less motion. When it is not given, `town.js` scrolls as
-  before. `launch.js` gives it in Moodle (section 7).
+  before. `launch.js` gives it in Moodle (section 7). `reveal` may leave the page where it is when the place's top
+  is already in view (section 7, 27 December 2026), so `town.js` must not scroll again after calling it.
+- In the wide layout (940 px and wider) the map's height is capped at
+  `max(460px, calc(var(--tw-screen, 100vh) - var(--tw-frame-top, 0px) - 100px))` (Steve, 27 December 2026).
+  `--tw-screen` is the height of the window the student sees, set by `launch.js` in Moodle (section 7); outside
+  Moodle the cap falls back to `100vh`. The numbers may be adjusted only so that place names stay at 13 px or larger
+  on a 1366 × 768 screen. The map is never sized from the frame's height, and it is not made sticky.
 
 - `week` (optional, 1 to 11) opens that week's place: Week 5 opens the Model Hall, Weeks 9 to 11 the Testing
   House. Any other value is ignored, and the town opens where the student left off.
@@ -278,13 +284,21 @@ At **every width**, `launch.js` (`fitFrame`, Steve's change of 27 December 2026)
 is none or the page cannot be reached). `town.css` gives the place panel `scroll-margin-top` of
 `calc(var(--tw-frame-top, 0px) + 8px)`. Chromium ignores that margin when the scroll crosses into the Moodle page, so
 in Moodle `launch.js` passes `reveal` to `mountTown` (section 6), and `town.js` calls it at every width. `reveal`
-first fits the frame, synchronously, then scrolls the element on the Moodle side: its top lands `--tw-frame-top` +
-8 px below the top of the screen. It scrolls whichever box scrolls the Moodle page (the window, or the first
-scrollable parent of the frame). It does not replace any built-in browser function.
+first fits the frame, synchronously. Then, judged by the element's **top edge** only in the Moodle window: if that
+top is already below Moodle's fixed header (at or below `--tw-frame-top`) and in the top half of the window, it does
+not scroll (Steve, 27 December 2026). Otherwise it scrolls the element on the Moodle side so its top lands
+`--tw-frame-top` + 8 px below the top of the screen. It scrolls whichever box scrolls the Moodle page (the window, or
+the first scrollable parent of the frame). It does not replace any built-in browser function.
 
-Because the frame is now as tall as the town, `100vh` inside the town is the frame's height, not the screen's: in the
-wide layout the map's `max-height` cap no longer limits it (it settles at its natural size), and the sticky map no
-longer sticks. Nothing may size the town from the frame's height in a way that grows without limit.
+Because the frame is as tall as the town, `100vh` inside the town is the frame's height, not the screen's. So
+`launch.js` also sets `--tw-screen` on `#town` to the Moodle window's `innerHeight` in px, and updates it when that
+window resizes (Steve, 27 December 2026). The wide layout caps the map with it (section 6). The sticky map no longer
+sticks, and is not to be rebuilt. Nothing may size the town from the frame's height.
+
+**Until the town has content** (Steve, 27 December 2026), `fitFrame` leaves Moodle's height alone: it writes no
+`height` or `min-height` on the frame or `#scorm_layout` while `#town` is empty, including when UNE's script changes
+their style. So on a slow load the frame keeps Moodle's size and never reaches 0 px. Anything placed in `#town`
+counts as content, including the `UI-LOAD-1` and `UI-STAT-4` messages; from then on it fits as above.
 
 If anything in the frame sizing fails, `launch.js` carries on without it and passes no `reveal`.
 
@@ -356,4 +370,5 @@ The four routes, from how students used the unit in T2 2026:
 | 25 December 2026 | Gate 3, UNE sandpit: on phones `launch.js` grows the Moodle frame to the town's height and sets `--tw-frame-top`; `town.css` uses it for `scroll-margin-top` on the place panel (section 7) | `town-moodle`, `town-interface`, `town-testing` |
 | 25 December 2026 | `mountTown` takes an optional `reveal(el, { smooth })`; `launch.js` gives it in Moodle so a place lands clear of Moodle's header in Chromium as well as WebKit (sections 6 and 7) | `town-interface`, `town-moodle`, `town-testing` |
 | 27 December 2026 | Frame height corrected from UNE's real player: fit at every width, set `height` and `min-height` on the frame and `#scorm_layout`, re-fit when UNE's script changes them, `overflow: visible` on `#scorm_content` for iOS; `town.js` calls `reveal` at every width (sections 6 and 7) | `town-moodle`, `town-interface`, `town-testing` |
+| 27 December 2026 | Gate 3, Steve's three follow-ups: `--tw-screen` from the Moodle window caps the wide map (sections 6 and 7); `reveal` skips the scroll when the place's top is already in view below the header and in the top half of the window (sections 6 and 7); `fitFrame` leaves Moodle's height alone until `#town` has content (section 7). No sticky map | `town-moodle`, `town-interface`, `town-testing` |
 
