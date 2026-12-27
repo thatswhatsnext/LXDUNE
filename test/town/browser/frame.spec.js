@@ -73,11 +73,17 @@ const panelTop = page => page.evaluate(() => {
   return panel ? f.getBoundingClientRect().top + panel.getBoundingClientRect().top : null;
 });
 
-/** Chooses a place on the map and waits out any smooth scroll. */
+/** Chooses a place on the map and waits out any smooth scroll. Returns how far Moodle's page was scrolled just before
+ *  the press, after bringing the place on the map into view as a student would (Playwright's click would otherwise
+ *  scroll it there itself, and that scroll is not reveal's). */
 async function choose(page, place, label) {
-  await page.frameLocator('iframe').locator(`[data-place="${place}"]`).first().click();
+  const target = page.frameLocator('iframe').locator(`[data-place="${place}"]`).first();
+  await target.scrollIntoViewIfNeeded();
+  const before = await scrolled(page);
+  await target.click();
   const settled = async () => { const a = await panelTop(page); await page.waitForTimeout(200); return a !== null && a === await panelTop(page); };
   await expect.poll(settled, { message: `${LAUNCH} / ${TOWN_JS}: ${label}: the page never stops scrolling after choosing a place` }).toBe(true);
+  return before;
 }
 
 /** The chosen place has landed --tw-frame-top + 8 px down, clear of Moodle's header. */
@@ -143,8 +149,7 @@ test.describe("after UNE's script has stopped", () => {  const pages = new Map()
       const page = pages.get(`${width}${ios}`);
       expect((await measure(page)).uneStopped, `${HOST}: UNE's script is still running`).toBe(true);
       const before = (await expectFits(page, `${label}, first place`)).body;
-      const y = await scrolled(page);
-      await choose(page, LONG, `${label}, Week 5`);
+      const y = await choose(page, LONG, `${label}, Week 5`);
       const m = await expectFits(page, `${label}, Week 5`);
       expect(m.body, `${HOST}: Week 5's place is not clearly taller than the first, so this check proves nothing`).toBeGreaterThan(before + 100);
       await expectRevealed(page, y, `${label}, Week 5`);
@@ -172,8 +177,7 @@ for (const width of WIDTHS) for (const [scroller, query] of [['window', ''], ['#
     await open(page, width, query);
     if (query) expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight), `${HOST}: with ?scroll=page the window can still scroll`).toBe(true);
     await expectFits(page, `${width} px`);
-    const y = await scrolled(page);
-    await choose(page, 'hal', `${width} px, ${scroller} scrolling, Week 5`);
+    const y = await choose(page, 'hal', `${width} px, ${scroller} scrolling, Week 5`);
     await expectRevealed(page, y, `${width} px, ${scroller} scrolling, Week 5`);
     const margin = await page.frameLocator('iframe').locator('.tw-panel').filter({ visible: true }).first().evaluate(el => getComputedStyle(el).scrollMarginTop);
     expect(margin, `${CSS}: .tw-panel scroll-margin-top is not --tw-frame-top + 8px`).toBe(`${HEADER + 8}px`);
@@ -376,7 +380,7 @@ const recordHeights = page => page.addInitScript(() => {
   addEventListener('DOMContentLoaded', () => {
     const frame = document.getElementById('scorm_object'), layout = document.getElementById('scorm_layout');
     const empty = () => { try { const t = frame.contentDocument.getElementById('town'); return t ? !t.childElementCount && !t.textContent.trim() : null; } catch { return null; } };
-    const note = how => heights.push({ how, empty: empty(), frame: frame.getBoundingClientRect().height, layout: layout.getBoundingClientRect().height, styles: [frame.style.height, frame.style.minHeight, layout.style.height, layout.style.minHeight] });
+    const note = how => heights.push({ how, ticks: window.uneTicks, empty: empty(), frame: frame.getBoundingClientRect().height, layout: layout.getBoundingClientRect().height, styles: [frame.style.height, frame.style.minHeight, layout.style.height, layout.style.minHeight] });
     const draw = () => { note('drawn'); requestAnimationFrame(draw); };
     requestAnimationFrame(draw);
     const watch = new MutationObserver(() => note('style'));
@@ -392,7 +396,10 @@ for (const slow of ['config/town/EDSE358.json', 'moodle-blocks/town/town.js']) {
     await expectFits(page, `390 px, after a slow ${slow}`);
     const all = await page.evaluate(() => heights);
     const loading = all.filter(h => h.empty === true);
-    expect(loading.filter(h => h.how === 'style').length, `${HOST}: UNE's script did not change the style while the town was loading, so this check proves nothing`).toBeGreaterThan(1);
+    // UNE's script rewrites the same height while the town is empty, which is no style change, so count its runs instead.
+    const ticks = loading.map(h => h.ticks);
+    expect(Math.max(...ticks) - Math.min(...ticks), `${HOST}: UNE's script did not run while the town was loading, so this check proves nothing`).toBeGreaterThanOrEqual(2);
+    // Seen 27 December 2026: mountTown first places an empty shell in #town, and fitting that writes 0 px (WebKit draws it).
     const zero = all.find(h => h.frame <= 0 || h.layout <= 0 || h.styles.includes('0px'));
     expect(zero, `${LAUNCH}: the frame or #scorm_layout was 0 px (${JSON.stringify(zero)})`).toBeUndefined();
     const shrunk = loading.find(h => h.frame < UNE_START - SLACK || h.layout < UNE_START - SLACK);
