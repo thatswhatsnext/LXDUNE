@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-64 -72 128 144">
+<g class="s-commonsink" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">
+<path d="M-42 14Q-15 9 24 9L43 5Q51 14 39 21Q15 29 -15 26Q-42 27 -45 19Z" class="f-commonsshade" stroke="none"/>
+<path d="M-42 15Q-24 11 1 12L38 10Q41 17 30 22Q5 27 -20 23Q-40 23 -42 19Z" class="f-commonsstone" stroke="none"/>
+<path d="M-35 -8H30V16H-35Z" class="f-commonscream"/>
+<path d="M30 -8L42 -13V10L30 16Z" class="f-commonsside"/>
+<path d="M-40 -6Q-34 -14 -22 -24H13L29 -6Q-7 -4 -40 -6Z" class="f-commonsroof"/>
+<path d="M13 -24L42 -13 46 -10 29 -6Z" class="f-commonsroofside"/>
+<path d="M-40 -6Q-6 -4 29 -6L46 -10" fill="none" stroke-width="3.1"/>
+<path d="M-21 -22L-30 -9M-7 -22L-11 -8M8 -22L17 -9" fill="none" class="s-commonsrooflight" stroke-width="1.8"/>
+<path d="M-31 14V1Q-31 -4 -26 -4H-4Q2 -4 2 1V14Z" class="f-commonsframe"/>
+<path d="M-28 3V0Q-28 -2 -24 -2H-5Q-1 -2 -1 1V3Z" class="f-commonsglass" stroke="none"/>
+<path d="M-28 4H-1V12H-28Z" class="f-commonswindow" stroke="none"/>
+<path d="M-24 4V7M-18 4V7M-11 4V7M-5 4V7M-28 8H-1M-20 8V12M-10 8V12" fill="none" class="s-commonsframe" stroke-width="1.9"/>
+<path d="M-32 14H3L0 17H-29Z" class="f-commonsside" stroke-width="1.7"/>
+<path d="M11 16V2Q11 -3 19 -3T27 2V16Z" class="f-commonsdoor"/>
+<path d="M13 3Q19 -1 25 3V6H13Z" class="f-commonswindow" stroke="none"/>
+<path d="M19 7V15" fill="none" class="s-commonsframe" stroke-width="1.7"/>
+<circle cx="23" cy="10" r="1.6" class="f-commonsfinish" stroke="none"/>
+<path d="M34 0L39 -3V6L34 9Z" class="f-commonswindow" stroke-width="1.6"/>
+<path d="M10 18H27L32 22H7Z" class="f-commonsstone" stroke-width="1.7"/>
+<path d="M-37 13Q-44 10 -46 5Q-44 3 -41 6Q-41 -1 -37 1Q-32 4 -35 9Q-30 7 -30 12Z" class="f-commonsleaf" stroke-width="1.6"/>
+<path d="M-43 13H-34L-35 19H-41Z" class="f-commonsplantpot" stroke-width="1.6"/>
+<path d="M33 20Q36 15 39 17Q41 11 45 14Q46 17 44 20Z" class="f-commonsleaf" stroke-width="1.5"/>
+<path d="M-37 20Q-24 23 -12 20" fill="none" class="s-commonsshade" stroke-width="1.6"/>
+</g></svg>

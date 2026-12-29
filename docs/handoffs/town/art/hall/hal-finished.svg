@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-64 -72 128 144"><g class="s-groveink" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M-36 -31Q-32 -36 -16 -38Q-13 -49 0 -49Q13 -49 16 -38Q32 -36 36 -31Z" class="f-commonsroof"/>
+<path d="M-14 -36Q-11 -46 0 -49Q11 -46 14 -36Z" class="f-dome"/>
+<path d="M0 -47V-38" fill="none" class="s-commonsglass" stroke-width="3"/>
+<path d="M-35 -34H35V-31H-35Z" class="f-hallgold"/>
+<path d="M-4 -49L0 -54L4 -49L0 -45Z" class="f-hallgold"/>
+<path d="M-46 22V-6L-41 -12L-36 -6V22ZM36 22V-6L41 -12L46 -6V22Z" class="f-commonsroof"/>
+<path d="M-44 -4H-38V6L-41 10L-44 6ZM38 -4H44V6L41 10L38 6Z" class="f-hallgold"/>
+</g></svg>

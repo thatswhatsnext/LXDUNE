@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-9 -24 18 26">
+<g class="s-commonsink" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="0" cy="0" rx="6.2" ry="1.4" class="f-commonsshade" stroke="none"/>
+<path d="M-3 -9H3L5 -1H2L0 -7 -3 -1H-6L-5 -2Z" class="f-commonspants"/>
+<path d="M-4 -14Q0 -17 4 -14L5 -9H-5Z" class="f-moss"/>
+<path d="M-5 -15L-7 -13 -6 -8 -3 -9 -3 -14Z" class="f-commonswood"/>
+<path d="M4 -14L6 -10 7 -11" fill="none" class="s-commonsink" stroke-width="2.7"/>
+<path d="M4 -14L6 -10" fill="none" class="s-moss" stroke-width="1.5"/>
+<circle cx="0" cy="-18.2" r="3.3" class="f-skin5"/>
+<path d="M-3.4 -18Q-5 -21 -2 -22Q0 -23 3 -22Q5 -21 3.4 -18Q0 -20 -3.4 -18Z" class="f-hair3"/>
+</g></svg>

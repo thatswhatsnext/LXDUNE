@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-9 -24 18 26">
+<g class="s-commonsink" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="0" cy="0" rx="6.4" ry="1.4" class="f-commonsshade" stroke="none"/>
+<path d="M-3 -9H3L4 -2 6 -1H2L0 -7 -2 -1H-5L-4 -2Z" class="f-commonsnavy"/>
+<path d="M-4 -16Q0 -18 4 -16L4 -9 -3 -9Z" class="f-rust"/>
+<path d="M-4 -15L-6 -11 -3 -10M4 -15L6 -12 3 -11" fill="none" class="s-commonsink" stroke-width="2.5"/>
+<circle cx="0" cy="-19.5" r="3" class="f-skin0"/>
+<path d="M-3 -19Q-4 -23 0 -23Q4 -23 3 -19Q0 -21 -3 -19Z" class="f-hair0"/>
+<path d="M-4 -11L0 -13 5 -12 4 -8 0 -9 -4 -8Z" class="f-commonsbook" stroke-width="1.1"/>
+</g></svg>

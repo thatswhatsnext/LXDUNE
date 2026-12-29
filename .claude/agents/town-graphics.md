@@ -19,8 +19,9 @@ Start every task the same way:
 **Your job**
 
 - Write `drawTown` and `drawCompanion` from section 5 of the contracts.
-- Keep the look of the prototype: storybook hexagon map, warm ink outline (`#4a4338`), rounded shapes. Steve
-  chose this look and the party-member companions, so refine them and do not restyle them.
+- Use the approved River Commons art in `docs/handoffs/town/art/` for buildings, tiles and learners (Steve,
+  29 December 2026). Copy its shapes with a script, never by retyping, and do not redraw or adjust them.
+- Do not restyle the companions, the 21 hexagons or the name labels.
 - Give each building an empty, started and finished state that can be told apart without colour. The five
   floors of the Model Hall and the repairs to the Testing House should show the student's own work.
 - Make labels readable on a 360 pixel phone.

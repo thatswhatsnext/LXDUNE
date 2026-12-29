@@ -174,6 +174,14 @@ drawCompanion(who, mood)      // → SVG text; mood: 'rest' | 'walk' | 'wave' | 
 - Each place is a link-like target in the SVG with `data-place="<id>"`, a visible name and a spoken name
   that includes its week and state. The target is at least 44 by 44 CSS pixels on a 360 pixel phone.
 - Every building has three states that can be told apart without colour.
+- The look is River Commons, chosen by Steve on 29 December 2026. The approved shapes are in
+  `docs/handoffs/town/art/`, one SVG for each part, with `palette.json`, `hall/windows.json` and `DECISIONS.md`.
+  `art.js` holds those shapes exactly. Buildings, tiles and learners may be restyled only when Steve approves
+  new art there first. The companions, the 21 hexagons and the name labels stay as they are.
+- `0,0` in each part is the centre of its hexagon, or where a learner's feet or wheels meet the ground. Model
+  Hall is drawn as base, then each storey with its five windows, then `hal-started` or `hal-finished`. Testing
+  House is base, walls (`structure`), roof (`feedback`), windows (`light`), door (`door`), then `tes-started` or
+  `tes-finished`.
 - Reuse the companions already in `moodle-blocks/studio-journey/illustrations.js` by importing it. Do not
   change that file or draw new characters.
 - Colours come from CSS custom properties set in `town.css`, with fallbacks, so light and dark both work.
@@ -380,4 +388,4 @@ The four routes, from how students used the unit in T2 2026:
 | 27 December 2026 | Frame height corrected from UNE's real player: fit at every width, set `height` and `min-height` on the frame and `#scorm_layout`, re-fit when UNE's script changes them, `overflow: visible` on `#scorm_content` for iOS; `town.js` calls `reveal` at every width (sections 6 and 7) | `town-moodle`, `town-interface`, `town-testing` |
 | 27 December 2026 | Gate 3, Steve's three follow-ups: `--tw-screen` from the Moodle window caps the wide map (sections 6 and 7); `reveal` skips the scroll when the place's top is already in view below the header and in the top half of the window (sections 6 and 7); `fitFrame` leaves Moodle's height alone until `#town` has content, and never writes 0 px (section 7). No sticky map | `town-moodle`, `town-interface`, `town-testing` |
 | 27 December 2026 | Gate 3 passed. Section 7 records UNE's real player at desktop width (the script's five measures, 20 runs, no fixed height on `#scorm_content`, the document scrolls, 61 px header); the test page matches it | `town-testing` |
-
+| 29 December 2026 | Steve changed one earlier decision: buildings, tiles and learners may be restyled. He chose the River Commons art. The companions and the label layout stay (section 5). `town.css` gains the new `--town-*` colours for light and dark | `town-graphics`, `town-interface`, `town-testing` |

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-64 -72 128 144"><g class="s-groveink" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+<path d="M-43 15Q-28 9 30 8Q58 9 42 19Q24 28 -15 24Q-44 24 -43 15Z" class="f-commonsshade" stroke="none"/>
+<path d="M-35 -5H29V17H-35Z" class="f-commonscream"/>
+<path d="M29 -5L39 -9V12L29 17Z" class="f-commonsside"/>
+<path d="M-41 -4L-16 -23V-11L9 -23V-11L27 -19L43 -8L29 -4Z" class="f-plum"/>
+<path d="M-33 -7L-20 -17V-7ZM-9 -7L4 -17V-7Z" class="f-commonsglass"/>
+<path d="M22 -12V-26H32V-10Z" class="f-clay"/>
+<path d="M20 -26H34V-21H20Z" class="f-timber"/>
+<path d="M-28 17V0H0V17Z" class="f-nightglass"/>
+<path d="M-34 0L-27 -2V17L-34 20ZM0 -2L7 0V20L0 17Z" class="f-lavender"/>
+<path d="M-24 7H-5V12H-24Z" class="f-timber"/>
+<path d="M-22 13V16M-8 13V16M-16 6V2H-11" fill="none" class="s-commonswindow" stroke-width="3"/>
+<path d="M11 0H25V9H11Z" class="f-commonswindow"/>
+<path d="M18 1V9M9 11H27" fill="none"/>
+<path d="M-26 18H0L5 22H-31Z" class="f-commonsstone"/>
+<path d="M34 17V4H41V17Z" class="f-rail"/>
+</g></svg>

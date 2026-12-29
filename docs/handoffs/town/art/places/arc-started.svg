@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-64 -72 128 144">
+<g class="s-commonsink" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">
+<path d="M-42 14Q-15 9 24 9L43 5Q51 14 39 21Q15 29 -15 26Q-42 27 -45 19Z" class="f-commonsshade" stroke="none"/>
+<path d="M-40 16Q-20 13 2 13L37 11 32 19Q0 24 -31 21Z" class="f-commonsside"/>
+<path d="M-35 -8H4V16H-35Z" class="f-commonscream"/>
+<path d="M-31 14V1Q-31 -4 -26 -4H-4Q2 -4 2 1V14Z" class="f-commonsframe"/>
+<path d="M-28 11V1H-1V11Z" class="f-commonsglass"/>
+<path d="M-28 7H-1" fill="none" class="s-commonsframe" stroke-width="2.2"/>
+<path d="M-40 -6Q-34 -14 -22 -24H-6L8 -6Q-15 -4 -40 -6Z" class="f-commonsroof"/>
+<path d="M-21 -22L-31 -9M-8 -22L-10 -8" fill="none" class="s-commonsrooflight" stroke-width="1.8"/>
+<path d="M-6 -24H13L42 -13 46 -10 29 -6H8M13 -24L29 -6" fill="none" class="s-commonsplanbuilt" stroke-width="2.4" stroke-dasharray="5 4"/>
+<path d="M4 -6V16M29 -6V16M42 -13V10M4 -6H29L42 -13M5 16L29 -6M29 16L42 10" fill="none" class="s-commonsink" stroke-width="4.8"/>
+<path d="M4 -6V16M29 -6V16M42 -13V10M4 -6H29L42 -13M5 16L29 -6M29 16L42 10" fill="none" class="s-commonswood" stroke-width="2.4"/>
+<path d="M10 22H26L30 19H13Z" class="f-commonswood" stroke-width="1.7"/>
+<path d="M-37 12L-43 17H-30L-25 13Z" class="f-commonsstone" stroke-width="1.6"/>
+<path d="M35 13H42V20H35Z" class="f-commonswood" stroke-width="1.6"/>
+</g></svg>

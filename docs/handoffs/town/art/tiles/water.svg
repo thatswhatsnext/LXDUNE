@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-64 -72 128 144"><g class="s-bankline" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M-64 27L0 54 64 27V40L0 67 -64 40Z" class="f-deep"/>
+<path d="M0 -54L64 -27V27L0 54 -64 27V-27Z" class="f-river"/>
+<path d="M-63 -26L0 -52 63 -26V-11C26 -11 30 -37 -7 -31S-40 -11 -63 -11ZM-63 20Q-27 14 5 28T63 20V26L0 52 -63 26Z" class="f-deep" stroke="none"/>
+<path d="M-63 -7C-20 -7 -18 -32 23 -16Q40 -7 63 -7V0C20 0 19 -21 -13 -10Q-38 1 -63 0ZM-63 11Q-42 4 -6 13T63 11V16Q31 31 -9 18T-63 16Z" class="f-shoal" stroke="none"/>
+<path d="M-49 -15q9 1 17 -4M-28 -21l6 -2M12 6q10 4 26 0M44 5l5 -1M-37 7l9 -1M-9 34q8 3 17 2" fill="none" class="s-foam"/>
+</g></svg>

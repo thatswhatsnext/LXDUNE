@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-64 -72 128 144">
+<g class="s-townink" stroke-width="2.2" stroke-linejoin="round">
+<path d="M-64 27L0 54 64 27V40L0 67 -64 40Z" class="f-commonsgroundedge"/>
+<path d="M0 -54L64 -27V27L0 54 -64 27V-27Z" class="f-commonsgrass"/>
+<path d="M-44 -14Q-29 -31 -4 -28Q16 -26 34 -23Q54 -20 57 -5Q59 12 38 20Q14 36 -8 32Q-28 29 -43 18Q-61 7 -44 -14Z" class="f-commonsground" stroke="none"/>
+<path d="M0 -52L32 -39Q18 -37 8 -40Q-3 -43 -18 -32L-43 -34Z" class="f-commonsgrasslight" stroke="none"/>
+<path d="M-62 22Q-46 22 -29 35L0 51 22 41Q9 41 -7 36Q-28 29 -41 25Q-54 15 -62 18Z" class="f-commonsgrassshade" stroke="none"/>
+<path d="M-56 -16q3 -7 6 0m-2 2 4 -5M48 17q4 -7 6 0m1 2 4 -5" fill="none" class="s-commonsleaf" stroke-width="2.2" stroke-linecap="round"/>
+<ellipse cx="-50" cy="10" rx="3.4" ry="2" class="f-commonsstone" stroke="none"/>
+<ellipse cx="51" cy="-1" rx="3.4" ry="2" class="f-commonsstone" stroke="none"/>
+</g></svg>

@@ -1,0 +1,230 @@
+{
+  "bankink": [
+    "#625b49",
+    "#aebfa7"
+  ],
+  "commonsink": [
+    "#393025",
+    "#302a25"
+  ],
+  "commonsmist": [
+    "#dae3ce",
+    "#506762"
+  ],
+  "commonsmistshade": [
+    "#c4d4b8",
+    "#3f5650"
+  ],
+  "commonsmistlight": [
+    "#e8ebd7",
+    "#637c72"
+  ],
+  "commonsmistedge": [
+    "#aaba96",
+    "#344b45"
+  ],
+  "commonsground": [
+    "#e8d9b2",
+    "#b7a581"
+  ],
+  "commonsgroundedge": [
+    "#b5a37d",
+    "#756c53"
+  ],
+  "commonsgrass": [
+    "#afc38b",
+    "#819574"
+  ],
+  "commonsgrassshade": [
+    "#8ca86d",
+    "#647d59"
+  ],
+  "commonsstone": [
+    "#f6e9cd",
+    "#e2d3ab"
+  ],
+  "commonsshade": [
+    "#b5a17a",
+    "#726a55"
+  ],
+  "commonscream": [
+    "#f5e5c3",
+    "#f0dcb2"
+  ],
+  "commonsside": [
+    "#d3bc90",
+    "#c2a77b"
+  ],
+  "commonsroof": [
+    "#5f9290",
+    "#8ebbb1"
+  ],
+  "commonsroofside": [
+    "#567f7d",
+    "#729b91"
+  ],
+  "commonsrooflight": [
+    "#91b8ad",
+    "#b3d1bf"
+  ],
+  "commonswindow": [
+    "#e9c982",
+    "#f4d28b"
+  ],
+  "commonswood": [
+    "#a87743",
+    "#b78851"
+  ],
+  "commonsframe": [
+    "#674b35",
+    "#604531"
+  ],
+  "commonsplan": [
+    "#475749",
+    "#e7edda"
+  ],
+  "commonsfinish": [
+    "#dbaa46",
+    "#f0cf79"
+  ],
+  "commonsdoor": [
+    "#b37348",
+    "#ad7753"
+  ],
+  "commonspants": [
+    "#607183",
+    "#899caa"
+  ],
+  "commonsnavy": [
+    "#45576d",
+    "#8395aa"
+  ],
+  "commonsshoe": [
+    "#443b35",
+    "#e5dbbf"
+  ],
+  "commonsbook": [
+    "#f5e6c5",
+    "#f5e6c5"
+  ],
+  "townink": [
+    "#625b49",
+    "#453d2f"
+  ],
+  "commonsplanbuilt": [
+    "#4d594c",
+    "#39483a"
+  ],
+  "commonsgrasslight": [
+    "#c7d6a7",
+    "#9cae89"
+  ],
+  "commonsglass": [
+    "#b6cac0",
+    "#d5d5a7"
+  ],
+  "commonsheather": [
+    "#9a7b96",
+    "#c19ebb"
+  ],
+  "commonsleaf": [
+    "#5e804d",
+    "#83a16b"
+  ],
+  "commonsplantpot": [
+    "#b77853",
+    "#d39b71"
+  ],
+  "bankline": [
+    "#322c24",
+    "#231f1c"
+  ],
+  "groveink": [
+    "#30291f",
+    "#201c19"
+  ],
+  "grove": [
+    "#638850",
+    "#749766"
+  ],
+  "lime": [
+    "#9ebf63",
+    "#a1b869"
+  ],
+  "pine": [
+    "#57867a",
+    "#659384"
+  ],
+  "sunleaf": [
+    "#cdda83",
+    "#c8d889"
+  ],
+  "river": [
+    "#54acb3",
+    "#498e91"
+  ],
+  "deep": [
+    "#398e99",
+    "#417e83"
+  ],
+  "foam": [
+    "#c7f3dd",
+    "#9fd8c6"
+  ],
+  "shoal": [
+    "#83cec4",
+    "#5eaaa8"
+  ],
+  "timber": [
+    "#e0b278",
+    "#e8c48f"
+  ],
+  "rail": [
+    "#a8784c",
+    "#ba8856"
+  ],
+  "glade": [
+    "#c7d6a7",
+    "#819574"
+  ],
+  "clay": [
+    "#cf704a",
+    "#df9366"
+  ],
+  "apricot": [
+    "#f5ad69",
+    "#f8c880"
+  ],
+  "plum": [
+    "#987aa8",
+    "#bc9bc2"
+  ],
+  "lavender": [
+    "#d1b6d0",
+    "#e4cadd"
+  ],
+  "nightglass": [
+    "#474146",
+    "#373337"
+  ],
+  "hallgold": [
+    "#ffd362",
+    "#ffea85"
+  ],
+  "chalk": [
+    "#554630",
+    "#372f25"
+  ],
+  "dome": [
+    "#63a2aa",
+    "#90c6c0"
+  ],
+  "slate": [
+    "#71695e",
+    "#756e63"
+  ],
+  "weathered": [
+    "#918675",
+    "#968978"
+  ]
+}

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-64 -72 128 144"><g class="s-groveink" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+<path d="M-43 15Q-28 9 30 8Q58 9 42 19Q24 28 -15 24Q-44 24 -43 15Z" class="f-commonsshade" stroke="none"/>
+<path d="M-35 -12H-21V15H-35ZM21 -12H35V15H21Z" class="f-commonscream"/>
+<path d="M-22 -11Q0 -33 22 -11V0Q0 -24 -22 0Z" class="f-timber"/>
+<path d="M-40 -10L-28 -24L-16 -10ZM16 -10L28 -24L40 -10Z" class="f-clay"/>
+<path d="M-21 -6L-41 1V19L-21 12ZM21 -6L41 1V19L21 12Z" class="f-dome"/>
+<path d="M-34 1V15M-28 -1V13M34 1V15M28 -1V13" fill="none"/>
+<path d="M-15 1H15L31 22H-31Z" class="f-commonsstone"/>
+<path d="M-15 1L-26 22H-33L-18 1ZM15 1L26 22H33L18 1Z" class="f-timber"/>
+<path d="M-5 -20L0 -23L5 -20L3 -13H-3Z" class="f-commonsfinish"/>
+</g></svg>

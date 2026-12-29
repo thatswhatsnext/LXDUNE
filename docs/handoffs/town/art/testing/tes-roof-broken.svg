@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-64 -72 128 144"><g class="s-groveink" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+<path d="M-44 -7L-32 -22L-25 -20L-21 -23H24L30 -18L35 -19L44 -7L29 -9L26 -6Z" class="f-weathered"/>
+<path d="M-19 -8L0 -31L19 -8Z" class="f-weathered"/>
+<path d="M-22 -8L0 -34L22 -8H15L0 -26L-15 -8Z" class="f-rail"/>
+<path d="M-5 -15A5 5 0 1 0 5 -15A5 5 0 1 0 -5 -15Z" class="f-nightglass"/>
+<path d="M-33 -12L-28 -19L-21 -16L-25 -10ZM22 -12L25 -17L31 -13L29 -10Z" class="f-nightglass"/>
+</g></svg>

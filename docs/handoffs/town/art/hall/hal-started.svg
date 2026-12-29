@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-64 -72 128 144"><g class="s-groveink" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M-44 21V-32H-40V21ZM-37 -32H-33V-11H-37Z" class="f-rail"/>
+<path d="M-45 -35H-15V-32H-45ZM-45 -11H-33V-7H-45Z" class="f-timber"/>
+<path d="M-41 -11L-35 -27M-41 -26L-35 -12M-41 13H-36M-41 5H-36M-41 -3H-36" fill="none"/>
+<g transform="translate(36 -17)"><path d="M0 0h14v37H0Z" class="f-commonsground"/>
+<path d="M0 0H5V31L9 0H14V37h-5V6L5 37H0Z" class="f-rail"/>
+</g></g></svg>
