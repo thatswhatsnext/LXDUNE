@@ -24,3 +24,7 @@ Keep the ten code-rendered labels at their original positions in the 464 × 640 
 The kit checker found 81 of 81 SVGs with no faults. The largest standard sample used 62,630 of 110,000 characters. The two 336 × 464 PNGs show the finished sample rendered from the checker SVGs. Browser typography may vary.
 
 The opening crowd overlaps at the Archive. The Assay Office label covers the upper bridge entrance. At 336 px wide, the existing 17-unit type renders at 12.3 px, below the 13 px target. Test 18 units with the longest labels and review crowd placement in Moodle before changing the layout. No game code changed. The checker does not certify contrast or silhouette recognition.
+
+## Change after approval
+
+29 December 2026, approved by Steve: unwritten Model Hall storeys use a new colour, `hallplan`. Light is unchanged (`#f6e9cd`); dark is `#726a55`, so that a written storey can be told from an unwritten one without colour.

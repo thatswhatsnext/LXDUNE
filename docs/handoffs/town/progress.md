@@ -65,3 +65,4 @@ See section 11 of `contracts.md`: `store.load()` returns `recovered`; saving use
 | 27 December 2026 | The wide map capped by the window's height; no scroll when a place's top is already in view; Moodle's height kept until the town loads; no sticky map |
 | 27 December 2026 | Gate 3 passed. No tablet fix (no wobble seen). The sea loses its outline. Don't merge `feature/town-games`; stop before gate 4 |
 | 29 December 2026 | River Commons art chosen (made with ChatGPT). Buildings, tiles and learners restyled; companions and labels unchanged. Built on `feature/town-art`; stop before gate 4 |
+| 29 December 2026 | Darken unwritten Model Hall storeys in dark mode (`hallplan`), then rebuild both packages |
