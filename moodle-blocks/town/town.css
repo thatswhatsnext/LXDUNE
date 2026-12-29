@@ -30,7 +30,7 @@
   --town-deep: #398e99; --town-foam: #c7f3dd; --town-shoal: #83cec4; --town-timber: #e0b278; --town-rail: #a8784c;
   --town-glade: #c7d6a7; --town-clay: #cf704a; --town-apricot: #f5ad69; --town-lavender: #d1b6d0;
   --town-nightglass: #474146; --town-hallgold: #ffd362; --town-chalk: #554630; --town-dome: #63a2aa;
-  --town-slate: #71695e; --town-weathered: #918675;
+  --town-slate: #71695e; --town-weathered: #918675; --town-hallplan: #f6e9cd;
   --tw-bg: #dbe8e6; --tw-card: #ffffff; --tw-ink: #1f2a30; --tw-soft: #4a5558; --tw-line: #c9d3cf; --tw-pick: #efe7f5;
   --tw-plum: #694488; --tw-on: #ffffff; --tw-good: #e4eedb; --tw-wash: #f1f4ef;
   --tw-c0: #694488; --tw-c1: #2c6273; --tw-c2: #426b2c; --tw-c3: #8d4f14;
@@ -67,6 +67,7 @@
     --town-shoal: #5eaaa8; --town-timber: #e8c48f; --town-rail: #ba8856; --town-glade: #819574; --town-clay: #df9366;
     --town-apricot: #f8c880; --town-lavender: #e4cadd; --town-nightglass: #373337; --town-hallgold: #ffea85;
     --town-chalk: #372f25; --town-dome: #90c6c0; --town-slate: #756e63; --town-weathered: #968978;
+    --town-hallplan: #726a55;
     --tw-bg: #14262a; --tw-card: #1d3236; --tw-ink: #eef3ee; --tw-soft: #b9c7c4; --tw-line: #3a5257; --tw-pick: #3d3150;
     --tw-plum: #c9aee2; --tw-on: #1c1426; --tw-good: #2a4230; --tw-wash: #243c40;
     --tw-c0: #c9aee2; --tw-c1: #8cc6d6; --tw-c2: #a7cf8e; --tw-c3: #e6b078;
